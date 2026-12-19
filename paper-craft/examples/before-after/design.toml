@@ -1,0 +1,45 @@
+# Design brief for one paper. Fill it in at step 4e of paper-craft (before the first figure is drawn),
+# keep it next to the manuscript, and check against it with
+#     python paper-craft/scripts/design_audit.py --brief design.toml --paper paper.pdf --tex paper.tex \
+#            --figures figures/*.pdf
+# Rules and reasons: paper-craft/references/design/paper-design.md. Every value below is checked by
+# design_audit.py unless the comment says "documentation only".
+
+[paper]
+# Text family of the body. Figures must use the same family (rule D2). Matched against the font names
+# embedded in the PDFs after removing subset prefixes and style suffixes; "Computer Modern" also covers
+# Latin Modern, CMU and the cm-super fonts.
+font_family = "Computer Modern"
+body_size_pt = 10            # body text size of the document class (amsart: 10)
+text_width_mm = 125          # \textwidth; widths below must not exceed it, except "wide" figures
+max_heading_depth = 2        # 1 = \section only, 2 = + \subsection, 3 = + \subsubsection (rule D9)
+main_result_by_page = 1      # a short note states its result on page 1 (template default: 2)
+max_words_between_anchors = 700   # longest run of prose with no display, statement, figure or table (D7)
+max_pages_figure_after_ref = 1    # a figure appears at most this many pages after its first mention (D10)
+
+[figures]
+widths_mm = [100, 125]   # single and full text width of amsart
+width_tolerance_mm = 1.5
+max_font_sizes = 3           # per figure (rule D3)
+min_font_pt = 7              # smallest text in a figure as printed
+max_font_pt = 10             # no figure text larger than the body text
+min_raster_dpi = 300         # embedded bitmaps, at their printed size (rule D5)
+included_at_natural_size = true   # \includegraphics without width=/scale= (rule D1b): fonts stay at their design size
+
+[palette]
+# Every non-grey colour in every figure must be one of these (rule D4). Greys and black are always allowed.
+# Give each colour one meaning and keep it for the whole paper: the roles are documentation only, but the
+# figures and captions must agree with them.
+colors = ["#2E5C8A", "#C8553D", "#E0A458"]
+tolerance = 0.06             # max distance in RGB (0-1 scale) still counted as the same colour
+
+[palette.roles]
+"#2E5C8A" = "the object under study (graphs, curves, data)"
+"#C8553D" = "the extremal or highlighted case; the one thing the eye should find first"
+"#E0A458" = "a bound or a reference curve"
+
+[notation]
+# Documentation only: one symbol per object for the whole paper, listed once (see paper-design.md, section 5).
+"G" = "a finite simple graph"
+"n" = "number of vertices"
+"e(G)" = "number of edges"

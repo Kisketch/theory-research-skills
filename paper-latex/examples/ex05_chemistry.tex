@@ -1,0 +1,24 @@
+% Reaction scheme with chemfig + inline equations with mhchem.
+\documentclass[border=6pt]{standalone}  % fixed-width minipage, not varwidth: varwidth adds space after displays
+\usepackage[T1]{fontenc}
+\usepackage[scaled]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{chemfig}
+\usepackage[version=4]{mhchem}
+\usepackage{xcolor,siunitx}
+\renewcommand*\printatom[1]{\ensuremath{\mathsf{#1}}}  % sans-serif atom labels to match the text
+\input{pc-style}
+\setchemfig{atom sep=1.9em, bond style={line width=0.6pt, pcink}, arrow coeff=1.2,
+  arrow style={line width=0.6pt, pcgreydark}}
+\begin{document}\begin{minipage}{16cm}
+\schemestart
+  \chemfig{*6(=-=(-CH_2OH)-=-)}
+  \arrow{->[\small\color{pcred}\ce{MnO2}][\small CH$_2$Cl$_2$, rt, 2 h]}
+  \chemfig{*6(=-=(-\color{pcred}{CHO})-=-)}
+  \arrow{->[\small \ce{NaBH4}][\small MeOH, \qty[mode=text]{0}{\celsius}]}
+  \chemfig{*6(=-=(-CH_2OH)-=-)}
+\schemestop
+
+\medskip
+{\small\color{pcgreydark} Inline with \texttt{mhchem}:\ \ \ce{2 H2 + O2 -> 2 H2O},\ \ \ce{Fe^{3+} + e- <=> Fe^{2+}},\ \ \ce{CO2 (g) <=>> CO2 (aq)}}
+\end{minipage}\end{document}

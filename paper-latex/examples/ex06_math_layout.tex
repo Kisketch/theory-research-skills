@@ -1,0 +1,41 @@
+% Before/after: displayed maths and theorem layout.
+\documentclass[border=6pt]{standalone}  % fixed-width minipage, not varwidth: varwidth adds space after displays
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}   % amsthm must be loaded BEFORE newtxmath
+\usepackage{newtxtext,newtxmath}
+\usepackage[scaled=0.9]{helvet}  % sans for labels
+\usepackage{microtype,mathtools,xcolor,tcolorbox}
+\input{pc-style}
+\newtheorem{theorem}{Theorem}
+\renewcommand{\qedsymbol}{\(\blacksquare\)}
+\newtcolorbox{panel}[2]{colback=white,colframe=#1,boxrule=0.6pt,arc=1pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,width=8.6cm,nobeforeafter,box align=top,
+  title={\sffamily\bfseries\small #2},coltitle=white,colbacktitle=#1}
+\DeclareMathOperator{\rank}{rank}
+\begin{document}\begin{minipage}{17.8cm}
+\noindent
+\begin{panel}{pcgrey}{Before}\small
+\textbf{Theorem 1.} \textit{Let $T$ be a tensor. Then $rank(T) \geq \max(rank(T_A),rank(T_B))$ where}
+\begin{eqnarray}
+T_A & = & \sum_{i} T(i,:,:) \nonumber\\
+rank(T) & \leq & dim(A) dim(B)
+\end{eqnarray}
+\textit{Proof.} Obvious from the definitions. QED
+\end{panel}\hspace{0.4cm}
+\begin{panel}{pcblue}{After}\small\setcounter{equation}{0}\setcounter{theorem}{0}
+\begin{theorem}\label{thm:flat}
+Let $T\in A\otimes B\otimes C$. Then
+\[ \rank T \;\ge\; \max\{\rank T_A,\ \rank T_B\}, \]
+where $T_A\colon A^{*}\to B\otimes C$ is the flattening of $T$. Moreover
+\begin{equation}
+  \rank T \le (\dim A)(\dim B). \label{eq:upper}
+\end{equation}
+\end{theorem}
+\begin{proof}
+A rank-one tensor has rank-one flattenings, and rank is subadditive.
+\end{proof}
+\end{panel}
+
+\vspace{3pt}\noindent{\sffamily\footnotesize\color{pcgreydark}
+Fixed: \texttt{\textbackslash DeclareMathOperator\{\textbackslash rank\}}; \texttt{eqnarray} (bad spacing) $\to$ \texttt{\textbackslash[\ \textbackslash]}/\texttt{equation}; define every symbol; \texttt{\textbackslash colon} for maps; \texttt{proof} environment with automatic end-of-proof mark; a one-line proof idea instead of ``obvious''.}
+\end{minipage}\end{document}

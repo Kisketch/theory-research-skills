@@ -1,0 +1,500 @@
+{
+ "about": "Structural features of 13 widely cited papers from top venues, recorded by reading each paper's arXiv version through a text extraction (December 2026). Counts are approximate (word counts of abstracts to within about 10 percent; page counts from the arXiv PDF). Descriptions are our own words; no text of the papers is reproduced. Fields: abstract_roles lists what each abstract sentence does; main_result_para is the paragraph of the introduction where the main result is first stated as a theorem (null if not stated in the introduction); intro lists which parts the introduction contains. Page counts are null where the extraction did not show the whole paper; ML page counts are main text only.",
+ "families": {
+  "math-journal": "Pure mathematics journals: Annals of Mathematics, Journal of the AMS",
+  "tcs-conference": "Theoretical computer science conferences: STOC, FOCS (full arXiv versions)",
+  "ml-conference": "Machine learning conferences: NeurIPS"
+ },
+ "papers": [
+  {
+   "key": "huang2019",
+   "title": "Induced subgraphs of hypercubes and a proof of the Sensitivity Conjecture",
+   "authors": "H. Huang",
+   "venue": "Annals of Mathematics",
+   "year": 2019,
+   "family": "math-journal",
+   "arxiv": "1907.00847",
+   "doi": "10.4007/annals.2019.190.3.6",
+   "pages": 6,
+   "abstract_words": 75,
+   "abstract_sentences": 3,
+   "abstract_roles": [
+    "result",
+    "context",
+    "consequence"
+   ],
+   "main_result_para": 2,
+   "main_result_displayed": true,
+   "intro": {
+    "history": true,
+    "results": true,
+    "overview": false,
+    "prior_comparison": true,
+    "organization": false,
+    "open_problems": false
+   },
+   "top_sections": 3,
+   "technical_overview_section": false,
+   "figures": 0,
+   "tables": 0,
+   "numbering": "shared-by-section",
+   "note": "Six pages, three sections. The result comes in the second paragraph, the proof is a short spectral argument in one section, and open questions are kept for a closing section. Length follows content."
+  },
+  {
+   "key": "maynard2015",
+   "title": "Small gaps between primes",
+   "authors": "J. Maynard",
+   "venue": "Annals of Mathematics",
+   "year": 2015,
+   "family": "math-journal",
+   "arxiv": "1311.4600",
+   "doi": "10.4007/annals.2015.181.1.7",
+   "pages": 25,
+   "abstract_words": 80,
+   "abstract_sentences": 4,
+   "abstract_roles": [
+    "method",
+    "result",
+    "consequence",
+    "numbers"
+   ],
+   "main_result_para": 6,
+   "main_result_displayed": true,
+   "intro": {
+    "history": true,
+    "results": true,
+    "overview": true,
+    "prior_comparison": true,
+    "organization": false,
+    "open_problems": false
+   },
+   "top_sections": 8,
+   "technical_overview_section": true,
+   "figures": 0,
+   "tables": 0,
+   "numbering": "shared-by-section",
+   "note": "History of the sieve method first (several paragraphs), then the result. A dedicated section on the improved method and a separate 'outline of the proof' section come before the technical estimates. The new ingredient is named in one sentence and non-optimal constants are admitted."
+  },
+  {
+   "key": "viazovska2017",
+   "title": "The sphere packing problem in dimension 8",
+   "authors": "M. S. Viazovska",
+   "venue": "Annals of Mathematics",
+   "year": 2017,
+   "family": "math-journal",
+   "arxiv": "1603.04246",
+   "doi": "10.4007/annals.2017.185.3.7",
+   "pages": 24,
+   "abstract_words": 24,
+   "abstract_sentences": 1,
+   "abstract_roles": [
+    "result"
+   ],
+   "main_result_para": 3,
+   "main_result_displayed": true,
+   "intro": {
+    "history": true,
+    "results": true,
+    "overview": true,
+    "prior_comparison": true,
+    "organization": true,
+    "open_problems": false
+   },
+   "top_sections": 5,
+   "technical_overview_section": true,
+   "figures": 2,
+   "tables": 0,
+   "numbering": "global",
+   "note": "One-sentence abstract. Section titles name the tools in order (linear programming bounds, modular forms, the eigenfunction construction, the proof). Two plots appear only where they support a sign inequality in the final proof."
+  },
+  {
+   "key": "greenelobb2021",
+   "title": "The rectangular peg problem",
+   "authors": "J. E. Greene, A. Lobb",
+   "venue": "Annals of Mathematics",
+   "year": 2021,
+   "family": "math-journal",
+   "arxiv": "2005.09193",
+   "doi": "10.4007/annals.2021.194.2.4",
+   "pages": null,
+   "abstract_words": 47,
+   "abstract_sentences": 2,
+   "abstract_roles": [
+    "result",
+    "method"
+   ],
+   "main_result_para": 2,
+   "main_result_displayed": true,
+   "intro": {
+    "history": false,
+    "results": true,
+    "overview": false,
+    "prior_comparison": false,
+    "organization": false,
+    "open_problems": false
+   },
+   "top_sections": 2,
+   "technical_overview_section": false,
+   "figures": null,
+   "tables": 0,
+   "numbering": "shared-by-section",
+   "note": "No introduction section: the theorem follows the abstract almost at once and the proof follows the theorem. History, credit and the authors' route to the idea come at the end, in a Discussion section. A pattern for a short paper whose result needs no motivation."
+  },
+  {
+   "key": "parkpham2024",
+   "title": "A proof of the Kahn-Kalai conjecture",
+   "authors": "J. Park, H. T. Pham",
+   "venue": "Journal of the AMS",
+   "year": 2024,
+   "family": "math-journal",
+   "arxiv": "2203.17207",
+   "doi": "10.1090/jams/1028",
+   "pages": 11,
+   "abstract_words": 50,
+   "abstract_sentences": 2,
+   "abstract_roles": [
+    "result",
+    "definitions"
+   ],
+   "main_result_para": 3,
+   "main_result_displayed": true,
+   "intro": {
+    "history": true,
+    "results": true,
+    "overview": true,
+    "prior_comparison": true,
+    "organization": true,
+    "open_problems": true
+   },
+   "top_sections": 2,
+   "technical_overview_section": false,
+   "figures": 0,
+   "tables": 0,
+   "numbering": "shared-by-section",
+   "note": "The conjecture is stated in full, then resolved. A reformulation is stated as the theorem actually proved, with a short derivation of the original from it. Run-in bold headings (for example for notation) structure a short introduction without subsections."
+  },
+  {
+   "key": "cgms2026",
+   "title": "An exponential improvement for diagonal Ramsey",
+   "authors": "M. Campos, S. Griffiths, R. Morris, J. Sahasrabudhe",
+   "venue": "Annals of Mathematics",
+   "year": 2026,
+   "family": "math-journal",
+   "arxiv": "2303.09521",
+   "doi": null,
+   "pages": 50,
+   "abstract_words": 63,
+   "abstract_sentences": 3,
+   "abstract_roles": [
+    "context",
+    "result",
+    "consequence"
+   ],
+   "main_result_para": 3,
+   "main_result_displayed": true,
+   "intro": {
+    "history": true,
+    "results": true,
+    "overview": true,
+    "prior_comparison": true,
+    "organization": true,
+    "open_problems": false
+   },
+   "top_sections": 14,
+   "technical_overview_section": true,
+   "figures": 5,
+   "tables": 0,
+   "numbering": "shared-by-section",
+   "note": "A whole section outlines the algorithm before any proof, ending with the organisation of the paper. Section titles state what the section shows (one title is itself a claim). Five schematic figures: the sets the algorithm maintains, and regions of a parameter plane where an argument works or fails."
+  },
+  {
+   "key": "kelleymeka2023",
+   "title": "Strong bounds for 3-progressions",
+   "authors": "Z. Kelley, R. Meka",
+   "venue": "FOCS 2023",
+   "year": 2023,
+   "family": "tcs-conference",
+   "arxiv": "2302.05537",
+   "doi": null,
+   "pages": null,
+   "abstract_words": 84,
+   "abstract_sentences": 3,
+   "abstract_roles": [
+    "result",
+    "context",
+    "method"
+   ],
+   "main_result_para": 2,
+   "main_result_displayed": true,
+   "intro": {
+    "history": true,
+    "results": true,
+    "overview": true,
+    "prior_comparison": true,
+    "organization": true,
+    "open_problems": false
+   },
+   "top_sections": 8,
+   "technical_overview_section": true,
+   "figures": 0,
+   "tables": 0,
+   "numbering": "shared-by-section",
+   "note": "Result in the second paragraph, then a history of bounds since Roth. A separate 'technical introduction' section explains the method in three steps before the preliminaries, and a later section gives an overview for the integer case. Says plainly where its results are weaker than known ones."
+  },
+  {
+   "key": "babai2016",
+   "title": "Graph isomorphism in quasipolynomial time",
+   "authors": "L. Babai",
+   "venue": "STOC 2016",
+   "year": 2016,
+   "family": "tcs-conference",
+   "arxiv": "1512.03547",
+   "doi": null,
+   "pages": 85,
+   "abstract_words": 220,
+   "abstract_sentences": 8,
+   "abstract_roles": [
+    "result",
+    "context",
+    "method",
+    "method",
+    "method",
+    "definitions",
+    "method",
+    "note"
+   ],
+   "main_result_para": 3,
+   "main_result_displayed": true,
+   "intro": {
+    "history": true,
+    "results": true,
+    "overview": true,
+    "prior_comparison": true,
+    "organization": false,
+    "open_problems": false
+   },
+   "top_sections": 13,
+   "technical_overview_section": true,
+   "figures": 0,
+   "tables": 0,
+   "numbering": "shared-by-section",
+   "note": "The introduction itself has subsections for results, philosophy, strategy and ingredients, so the reader gets the whole plan before any preliminaries. Open problems are kept for a final outlook section."
+  },
+  {
+   "key": "chen2022",
+   "title": "Maximum flow and minimum-cost flow in almost-linear time",
+   "authors": "L. Chen, R. Kyng, Y. P. Liu, R. Peng, M. Probst Gutenberg, S. Sachdeva",
+   "venue": "FOCS 2022",
+   "year": 2022,
+   "family": "tcs-conference",
+   "arxiv": "2203.00671",
+   "doi": null,
+   "pages": 110,
+   "abstract_words": 115,
+   "abstract_sentences": 4,
+   "abstract_roles": [
+    "result",
+    "method",
+    "generalization",
+    "applications"
+   ],
+   "main_result_para": 3,
+   "main_result_displayed": true,
+   "intro": {
+    "history": true,
+    "results": true,
+    "overview": true,
+    "prior_comparison": true,
+    "organization": true,
+    "open_problems": false
+   },
+   "top_sections": 12,
+   "technical_overview_section": true,
+   "figures": 4,
+   "tables": 1,
+   "numbering": "shared-by-section",
+   "note": "Introduction subsections: applications, key technical contributions (as informal theorems), organization. A long overview section with four explanatory figures precedes the preliminaries, and a table collects the notation of the data structure."
+  },
+  {
+   "key": "dwz2023",
+   "title": "Faster matrix multiplication via asymmetric hashing",
+   "authors": "R. Duan, H. Wu, R. Zhou",
+   "venue": "FOCS 2023",
+   "year": 2023,
+   "family": "tcs-conference",
+   "arxiv": "2210.10173",
+   "doi": null,
+   "pages": null,
+   "abstract_words": 135,
+   "abstract_sentences": 6,
+   "abstract_roles": [
+    "context",
+    "definitions",
+    "topic",
+    "method",
+    "result",
+    "consequence"
+   ],
+   "main_result_para": null,
+   "main_result_displayed": false,
+   "intro": {
+    "history": true,
+    "results": true,
+    "overview": true,
+    "prior_comparison": true,
+    "organization": true,
+    "open_problems": false
+   },
+   "top_sections": 7,
+   "technical_overview_section": true,
+   "figures": 1,
+   "tables": 1,
+   "numbering": "shared-by-section",
+   "note": "The new bound is given inline in the seventh paragraph, after a history of bounds since Strassen, not as a displayed theorem. The technical overview names the loss that earlier analyses suffered and how it is compensated. One coloured figure and a notation table."
+  },
+  {
+   "key": "jacot2018",
+   "title": "Neural tangent kernel: convergence and generalization in neural networks",
+   "authors": "A. Jacot, F. Gabriel, C. Hongler",
+   "venue": "NeurIPS 2018",
+   "year": 2018,
+   "family": "ml-conference",
+   "arxiv": "1806.07572",
+   "doi": null,
+   "pages": 9,
+   "abstract_words": 250,
+   "abstract_sentences": 10,
+   "abstract_roles": [
+    "context",
+    "result",
+    "result",
+    "result",
+    "result",
+    "consequence",
+    "experiments"
+   ],
+   "main_result_para": null,
+   "main_result_displayed": false,
+   "intro": {
+    "history": true,
+    "results": true,
+    "overview": false,
+    "prior_comparison": true,
+    "organization": false,
+    "open_problems": false
+   },
+   "top_sections": 7,
+   "technical_overview_section": false,
+   "figures": 3,
+   "tables": 0,
+   "numbering": "per-type",
+   "note": "A bulleted contributions list closes the introduction; formal theorems come later. Experiments in their own section check the theory with three figures."
+  },
+  {
+   "key": "ho2020",
+   "title": "Denoising diffusion probabilistic models",
+   "authors": "J. Ho, A. Jain, P. Abbeel",
+   "venue": "NeurIPS 2020",
+   "year": 2020,
+   "family": "ml-conference",
+   "arxiv": "2006.11239",
+   "doi": null,
+   "pages": 9,
+   "abstract_words": 115,
+   "abstract_sentences": 5,
+   "abstract_roles": [
+    "context",
+    "method",
+    "numbers",
+    "numbers",
+    "code"
+   ],
+   "main_result_para": null,
+   "main_result_displayed": false,
+   "intro": {
+    "history": true,
+    "results": true,
+    "overview": true,
+    "prior_comparison": true,
+    "organization": false,
+    "open_problems": false
+   },
+   "top_sections": 6,
+   "technical_overview_section": false,
+   "figures": 8,
+   "tables": 2,
+   "numbering": "per-type",
+   "note": "Page 1 carries a figure of results. A graphical model on page 2, algorithms as numbered boxes, a comparison table and an ablation table. Related work comes after the experiments."
+  },
+  {
+   "key": "vaswani2017",
+   "title": "Attention is all you need",
+   "authors": "A. Vaswani et al.",
+   "venue": "NeurIPS 2017",
+   "year": 2017,
+   "family": "ml-conference",
+   "arxiv": "1706.03762",
+   "doi": null,
+   "pages": 10,
+   "abstract_words": 169,
+   "abstract_sentences": 7,
+   "abstract_roles": [
+    "context",
+    "context",
+    "method",
+    "result",
+    "numbers",
+    "numbers",
+    "generalization"
+   ],
+   "main_result_para": null,
+   "main_result_displayed": false,
+   "intro": {
+    "history": true,
+    "results": true,
+    "overview": true,
+    "prior_comparison": true,
+    "organization": false,
+    "open_problems": false
+   },
+   "top_sections": 7,
+   "technical_overview_section": false,
+   "figures": 2,
+   "tables": 4,
+   "numbering": "per-type",
+   "note": "A three-paragraph introduction. One architecture figure carries the method; tables carry every comparison (complexity, quality and cost, ablations). Only three displayed equations are numbered."
+  }
+ ],
+ "venue_rules": [
+  {
+   "venue": "STOC 2026",
+   "source": "https://acm-stoc.org/stoc2026/stoc2026-cfp.html",
+   "read": "2026-12-19",
+   "rules": [
+    "No page limit; the full version may be submitted, but only the abstract, table of contents and the first 12 pages after the title page are sure to be read.",
+    "Those first 12 pages must explain the merit and importance relative to prior work and the key technical ideas, for a broad theory audience.",
+    "11-point or larger font, single column, 1-inch margins, letter paper; double-blind; generative-AI content must be disclosed."
+   ]
+  },
+  {
+   "venue": "NeurIPS 2025",
+   "source": "https://neurips.cc/Conferences/2025/CallForPapers",
+   "read": "2026-12-19",
+   "rules": [
+    "Nine content pages including figures and tables; references, checklist and appendices do not count.",
+    "The NeurIPS style file is mandatory; changing margins or font sizes may lead to rejection without review.",
+    "A paper checklist (reproducibility, ethics, impact) is mandatory; double-blind."
+   ]
+  },
+  {
+   "venue": "Annals of Mathematics",
+   "source": "https://annals.math.princeton.edu/submission-guidelines",
+   "read": "2026-12-19",
+   "rules": [
+    "A self-contained abstract of about 200 words or less that does not cite the bibliography.",
+    "Figures and tables captioned and numbered so that they can float; vector files for accepted papers.",
+    "The aomart LaTeX class is encouraged; an AI-use declaration is required; no page limit is stated."
+   ]
+  }
+ ]
+}

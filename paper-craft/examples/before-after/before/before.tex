@@ -1,0 +1,86 @@
+% BEFORE: a first draft written the way an unguided model tends to write it.
+% Same mathematics as ../after/after.tex. Every problem in this file is deliberate; the
+% findings of proselint.py, texlint.py --layout and design_audit.py are listed in ../README.md.
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,graphicx}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{A Comprehensive Study of Triangle-Free Graphs and Their Edge Counts}
+\author{Anonymous}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In this paper, we delve into the intricate realm of triangle-free graphs. Graph theory plays a crucial role in
+modern mathematics, and extremal problems are a cornerstone of the field. We present a novel and elegant proof
+of a very powerful result, which sheds new light on the structure of such graphs. Our comprehensive analysis
+showcases the pivotal interplay between degrees and edges, and paves the way for future research.
+\end{abstract}
+
+\section{Introduction}
+
+\subsection{Background}
+Graphs are ubiquitous in mathematics and computer science. In today's ever-evolving landscape of combinatorics,
+it is worth noting that understanding the number of edges a graph can have without containing certain
+substructures is of paramount importance. It is well known that this question has a long history. Moreover, a
+wide range of techniques has been developed in order to tackle it. Furthermore, these techniques leverage
+algebraic, probabilistic and analytic tools. Additionally, they have applications to Ramsey theory, coding
+theory and theoretical computer science, where triangle-free graphs serve as a foundation for many
+constructions. Moreover, the study of extremal graphs is highly relevant to network design. Furthermore, it
+should be noted that a lot of open problems remain. Additionally, we will show that our method is
+significantly simpler than previous ones. In this paper, we will prove a result about triangle-free graphs that
+is remarkable in its simplicity. We will also present numerical experiments that underscore the main result.
+Thus our work serves as a cornerstone for a deeper understanding of the topic. Thus we hope it will be of
+interest to a lot of readers, and that it will inspire further work in this exciting area of research. We also
+discuss the experiments in detail. We also explain why the bound is sharp. We also give some remarks at the
+end. It's our hope that the reader finds the exposition clear and the arguments convincing.
+
+\section{Preliminaries}
+$G$ denotes a simple graph with vertex set $V$ and edge set $E$. $n=|V|$ and $e=|E|$. For a vertex $v$, $N(v)$
+is its neighbourhood and $d(v)=|N(v)|$ its degree. $G$ is triangle-free if $\nexists$ $x,y,z\in V$ that are
+pairwise adjacent. We have that $\sum_{v} d(v)=2e$, since every edge is counted twice. This is easy.
+
+\section{Main Results}
+
+\subsection{The theorem}
+\subsubsection{Statement}
+\begin{theorem}
+Let $G$ be triangle-free. Then $e\le n^2/4$.
+\end{theorem}
+
+\subsubsection{Proof}
+\begin{proof}
+$$\sum_{xy\in E}(d(x)+d(y))=\sum_{v\in V}d(v)^2$$
+\begin{equation}
+d(x)+d(y)\le n
+\end{equation}
+\begin{equation}
+\sum_{v\in V}d(v)^2\le ne
+\end{equation}
+\begin{equation}
+\sum_{v\in V}d(v)^2\ge\frac{1}{n}\Big(\sum_{v\in V}d(v)\Big)^2
+\end{equation}
+\begin{equation}
+\frac{4e^2}{n}\le ne
+\end{equation}
+Clearly, $e\le n^2/4$. $\forall$ edge $xy$, $N(x)\cap N(y)=\emptyset$ $\Rightarrow$ the inequality holds.
+Obviously this is sharp.
+\end{proof}
+
+\section{Numerical Experiments}
+We have that the experiments confirm the theorem. This is shown in Figure~\ref{fig:exp}. It is easy to see that
+the random graphs have significantly fewer edges than the bound, which highlights the importance of the result.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{fig-before.pdf}
+\caption{Experiment results.}
+\label{fig:exp}
+\end{figure}
+
+\section{Conclusion}
+In conclusion, we have presented a comprehensive and novel treatment of triangle-free graphs. Our results
+underscore the pivotal role of degree sums. In summary, this work paves the way for future research.
+
+\end{document}

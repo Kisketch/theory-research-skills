@@ -1,0 +1,156 @@
+---
+name: research-blueteam
+description: >-
+  Blue-team (adversarial review) rules: before a research claim is promoted to results, cited in a
+  paper or released, an independent agent with a fresh context tries specifically to refute it.
+  Covers the independence protocol, attack checklists by claim type (including written papers),
+  severity levels, the report format, rules for the author's response, and re-review. Use when a claim
+  in a research-os project is about to be promoted, when the user asks to stress-test, refute,
+  blue-team or referee a proof, computation or result, or before citing a result in a paper.
+license: Apache-2.0 (see LICENSE)
+---
+
+# Blue-team rules
+
+The blue team's job is to **refute** the claim, not to approve it. It asks whether a finished claim is
+true. Whether a plan or a line of work is worth the time is a different question, answered by the red
+team (`research-redteam`); a red-team GO is never evidence for a claim, and a blue-team report never
+decides how many rounds a line of work gets.
+
+A report that finds no problems is acceptable, but it MUST list which attacks were tried and how.
+
+## 1. Independence protocol
+
+1. **Fresh context.** The blue team is an agent (or person) that did not take part in the claim. In
+   Claude Code, use the project's `blue-team` subagent or open a new session. "Switching roles" in the
+   same session does not count.
+2. **Statement first, argument second.** First read only the claim statement (`ledger.py show C###`) and
+   the definitions in `RESEARCH.md`. Before reading the author's proof or code, write down:
+   - what you expect to see in small cases (compute 2–3 small examples yourself first);
+   - where you plan to attack;
+   - if the claim is false, where it is most likely to be wrong.
+3. **Independent recomputation.** Rerunning the author's script is not a check. Write your own minimal
+   checking code and put it in `evidence/C###/bt/`.
+4. **Write only to your own places.** The report goes in `blueteam/BT###-C###.md`, recomputation code in
+   `evidence/C###/bt/`. MUST NOT write to `results/`, the research log or the claims ledger (the ledger
+   entry in section 6 is made with `ledger.py evidence`, not by editing files).
+
+## 2. Attack checklists
+
+Go through every list that applies to the claim's type. For each item, record in the report's
+section 2 what you did and what you found; an item you skip MUST be listed with the reason.
+
+All claims:
+- [ ] The statement itself: quantifier order, domains, implicit hypotheses, "exists/for all" swapped;
+      consistent with the definitions in `RESEARCH.md`
+- [ ] Statement drift: the statement in the ledger, the statement proved in the evidence and the statement
+      written in the paper are the same
+- [ ] Dependencies: every known result used is in the ledger (literature or verified), and its conditions are actually met
+- [ ] Circular reasoning: the claim, or an equivalent form of it, is not used in its own proof
+- [ ] Boundary and degenerate cases: n = 0, 1, 2; zero, identity, empty set; characteristic 2 and 3;
+      the noncommutative case; symmetric cases
+- [ ] Priority and novelty: is this already a known result? (If so, its type should be changed to literature.)
+
+Proofs (lemma / theorem):
+- [ ] Can each step be tested on a concrete small example? Pick the most suspicious step and actually compute it
+- [ ] What is hidden behind "obviously", "it is easy to verify", "similarly"
+- [ ] The case split is exhaustive
+- [ ] Conditions for interchanging limits, sums and integrals
+- [ ] The base case of an induction and the range of the induction hypothesis
+
+Computations (computation / counterexample / nonexistence):
+- [ ] The assertion the code checks is the one to be proved (not a weaker one that checks only some conditions)
+- [ ] Exact arithmetic: no floating point, no integer overflow, no forgotten reduction modulo
+- [ ] Symmetry reductions are proved and cannot lose solutions
+- [ ] The search actually ran to completion: look at the counts and logs, not at "no error"
+- [ ] The input data are the ones claimed (check the hashes)
+- [ ] The independent implementation is really independent (shared functions, copied code, or the same
+      function of the same library do not count)
+- [ ] Nonexistence claims: is the evidence a certificate/proof, or only "the search found nothing"?
+
+Numerical (numerical):
+- [ ] The coverage plot does not miss key regions (boundaries, neighbourhoods of singularities)
+- [ ] How close the result is to the decision threshold, and whether the precision is sufficient
+- [ ] It has not been written up as a theorem
+
+Lean (formal):
+- [ ] Re-run `lean_audit.py verify` yourself on a fresh checkout; do not trust the recorded report. It
+      must end with `lean_audit verify: PASS`, and its toolchain and Mathlib commit must match the report.
+      If you cannot run Lean, the claim stays open: say so as a major issue
+- [ ] Nothing faked (lean-formal, section 4): no `sorry`, custom axiom, native evaluation, macro or local
+      instance outside a reviewed file; no statement that is `True` or has impossible hypotheses; the
+      witness really instantiates every hypothesis of the theorem
+- [ ] The formal statement is compared item by item with the informal statement (the most common hole:
+      a weaker or different statement was proved)
+- [ ] Definitions are Mathlib's standard ones; a home-made definition does not quietly simplify the problem
+- [ ] Only Lean core, Mathlib and the packages Mathlib pins are used (`lean_audit.py deps`), unless the
+      user approved another library in `policy.toml`
+
+Written papers (a claim as it appears in a draft, before submission or release):
+- [ ] Unexplained leaps: a step whose motivation or justification is missing. Mark every step where a
+      reader cannot tell why it was taken (no stated reason, analogy, special case or earlier failure
+      leads to it) or why it holds (no proof, citation or computation is given or referenced). Quote the
+      sentence and say which of the two is missing. Severity: major if the missing piece is the
+      justification, minor if only the motivation is missing.
+- [ ] Figures that misrepresent the general case: a degenerate or special instance drawn as if it were
+      generic (for example a symmetric configuration, coincident points, a right angle, n = 2, or a
+      lucky parameter value standing in for the general one). Check every figure that illustrates a
+      general statement: does the drawn instance have a property the general case lacks, and does the
+      text or caption rely on it? Severity: major if the argument relies on the special property, minor
+      if only the caption fails to say the instance is special.
+- [ ] The theorem as stated in the paper matches the ledger statement word for word in its hypotheses
+      and conclusion (this is the statement-drift item above, checked against the paper text).
+- [ ] Language and design checks: `paper-latex/scripts/proselint.py`, `paper-latex/scripts/texlint.py
+      --layout` and `paper-craft/scripts/design_audit.py` (with the paper's `design.toml`) were run on the
+      current draft, and every remaining finding has a written reason. Report the counts. Severity: minor,
+      except a hidden step ("clearly", rule L2) at a point the proof needs, which is the unexplained-leap
+      item above.
+
+## 3. Severity
+
+| Level | Meaning | Blocks promotion? |
+|---|---|---|
+| critical | The claim is false, or the proof/computation has a hole that cannot be repaired | Yes |
+| major | A genuine gap that needs substantial work to close; or the evidence does not support the statement | Yes |
+| minor | A problem of wording, record-keeping or reproducibility that does not affect correctness | No |
+| note | A suggestion | No |
+
+When unsure, choose the more severe level. "I could not verify this" is itself a major issue, unless the
+report explains why verification is not needed.
+
+## 4. Report
+
+Use `templates/blueteam-report.md`. For each issue write: ID, level, location (file and line, or which
+step of the proof), what the problem is, how to reproduce or test it, and a suggested fix. The last
+section states the **number of open critical and open major issues**.
+
+## 5. Author's response
+
+The author responds to every issue. Only three responses are acceptable:
+
+- **Fixed**: say what was changed and attach new evidence. If the statement changed, run
+  `ledger.py restate` (all earlier evidence becomes void).
+- **Rebutted with evidence**: give a computation, citation or derivation showing it is not a problem.
+  "I think it is fine" does not count.
+- **Accepted as a limitation**: narrow the scope of the statement (restate), or state the limitation in
+  the result. Only minor and note issues may be accepted without narrowing the statement.
+
+## 6. Re-review
+
+After the author responds, the blue team (preferably the same blue-team agent, or another fresh-context
+agent) re-reviews: mark each issue "resolved / still open" and write a new report (new number).
+**Only the latest report counts.** Record it in the ledger:
+
+```bash
+python tools/research-os/ledger.py evidence C### --kind blue-team --by blue-team-<session or name> \
+  --artifact blueteam/BT###-C###.md --open-critical 0 --open-major 0
+```
+
+`--by` cannot be the claim's author; the ledger refuses it.
+
+## 7. When a blue-team review is required
+
+- Before every `promote` (for the claim types that policy requires);
+- Before a claim is written into a paper, if it has changed since the last blue-team review;
+- When a result contradicts the literature or intuition (the larger the contradiction, the more you must
+  attack your own result first).

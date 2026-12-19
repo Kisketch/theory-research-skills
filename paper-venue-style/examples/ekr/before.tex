@@ -1,0 +1,89 @@
+% BEFORE: the same mathematics, written the way style_match.py flags (see README.md for the list).
+\documentclass{amsart}
+\usepackage{amssymb,graphicx}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newcommand{\F}{\mathcal{F}}
+
+\title{On intersecting families of finite sets}
+\author{A.~Sample}
+\begin{document}
+\begin{abstract}
+In this paper we study intersecting families of finite sets, a classical topic going back to
+\cite{EKR1961}. We consider families of $k$-element subsets of an $n$-element set in which any two members
+intersect. Such families have been investigated by many authors over several decades and many variants are
+known. We develop a remarkable and powerful framework based on cyclic orders. Using this framework we
+obtain several results. In particular we recover a bound on the size of such families. We also discuss
+some related questions and possible extensions. Our approach may be of independent interest.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Extremal set theory is a large area of combinatorics with many applications in computer science,
+probability and geometry. One of its central themes is the study of families of sets with prescribed
+intersection properties.
+
+Intersecting families have a long history. They were introduced in the paper of Erd\H{o}s, Ko and Rado,
+which was written in 1938 and published much later, and they have attracted the attention of many
+researchers since then.
+
+Many generalizations have been studied, including families with larger pairwise intersections, families
+of permutations, families of vector spaces and families satisfying cross-intersecting conditions.
+
+Stability versions have also been investigated. For example Hilton and Milner~\cite{HM1967} studied
+families that are not contained in a star.
+
+There are also several different proofs of the basic bound, using shifting, linear algebra, and cyclic
+orders~\cite{Katona1972}. In this paper we revisit this circle of ideas.
+
+The main result of this paper is the following.
+
+\begin{theorem}\label{thm:ekr}
+Let $n\ge 2k$ and let $\F$ be an intersecting family of $k$-element subsets of $[n]$. Then
+$|\F|\le \binom{n-1}{k-1}$.
+\end{theorem}
+
+\section{Main Results}
+
+We first need some definitions. A cyclic order is a bijection $\sigma$ from $\{0,\dots,n-1\}$ to $[n]$, and
+its arcs are $A_i=\{\sigma(i),\dots,\sigma(i+k-1)\}$ with indices modulo $n$.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics{fig-cycle.pdf}
+  \caption{Arcs.}
+\end{figure}
+
+\section{Lemmas}
+
+\begin{lemma}\label{lem:arcs}
+If $n\ge 2k$ and $\F$ is intersecting, at most $k$ arcs of $\sigma$ are in $\F$.
+\end{lemma}
+
+\begin{proof}
+If $A_0\in\F$, other arcs in $\F$ are $A_j$ with $1\le|j|\le k-1$, and $A_j$, $A_{j-k}$ are disjoint for
+$1\le j\le k-1$ since $n\ge 2k$. So at most $k$ arcs lie in $\F$.
+\end{proof}
+
+\begin{proposition}
+Each $k$-set is an arc of exactly $n\,k!\,(n-k)!$ bijections.
+\end{proposition}
+
+\section{Proofs}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ekr}]
+Double counting pairs $(\sigma,A)$ gives $|\F|\,n\,k!(n-k)!\le k\,n!$.
+\end{proof}
+
+\section{Discussion}
+
+It would be interesting to extend these results.
+
+\section{Further remarks}
+
+Other proofs exist.
+
+\input{refs}
+\end{document}

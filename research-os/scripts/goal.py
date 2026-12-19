@@ -1,0 +1,400 @@
+#!/usr/bin/env python3
+"""Goal contract: the user's goal is the only finish line.
+
+Some models split a task into small parts, finish one part (for example, writing the problem down
+formally), report, and wait to be told to continue. This script records what the user actually asked
+for and how to tell when it is done, and refuses to let the agent call the work finished, or stop,
+before then. A finished sub-step is never a reason to stop.
+
+    goal.py set --goal "the user's request, in their words" --source "where they said it" \
+            --done-when "file:paper/main.pdf" --done-when "claim:C004 OR claim:C004=refuted" \
+            [--done-when "cmd:python code/check.py"] [--done-when "judge:what a person would accept"] \
+            [--by human:<name>]            (a second goal, or a change, needs --by human:<name>)
+    goal.py meet K3 --evidence "path or claim id, and why it shows K3 holds"   (judge criteria only)
+    goal.py pause --reason needs-human|blocked|budget|external-wait|session-limit --detail "..." \
+            [--question "the one question for the human, with your recommended answer"] \
+            [--tried "what you tried"] [--unblock "what would unblock it"]
+    goal.py done --summary "what was delivered"   (refused while any criterion fails)
+    goal.py status           # the goal, each criterion PASS/FAIL, the last pause
+    goal.py next             # what to do now: the first unmet criterion and the log's last "next"
+    goal.py check-stop       # exit 0: stopping is allowed now; exit 2: it is not (prints why and what to do)
+    goal.py check            # the log's hash chain and the goal records are consistent
+
+Criteria (`--done-when`), each checked from the files, not from what the agent says:
+    file:<path>               the file exists and is not empty
+    claim:<id>[=status]       the ledger claim has that status (default verified; also refuted, retracted)
+    cmd:<command>             the command exits 0 when run from the project root
+    judge:<text> (or no prefix) a judgement; it counts only after `meet` with evidence naming an existing
+                              file or a ledger claim
+    "A OR B"                  either alternative (for example: prove it, or find a counterexample)
+
+The Claude Code Stop hook `stop_gate.py` runs `check-stop` every time the agent tries to end its turn and
+sends it back to work when the answer is no. Source of truth: log/events.jsonl. Rules: policy.toml [goal].
+"""
+from __future__ import annotations
+
+import argparse
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _store as st  # noqa: E402
+
+REASONS = ("needs-human", "blocked", "budget", "external-wait", "session-limit")
+DEFAULTS = {"cmd_timeout": 600, "min_failed_attempts_for_blocked": 2, "max_idle_blocks": 3}
+# Words that describe a step on the way, not an end state. A criterion made only of these is a warning sign.
+INTERMEDIATE = re.compile(r"\b(formali[sz](e|ed|ation)|restate|outline|plan|framework|set ?up|sketch|"
+                          r"understand|survey|literature|notation|define|definitions?|approach|strategy|"
+                          r"first step|preliminar(y|ies)|scaffold|skeleton)\b", re.I)
+PROGRESS_KINDS = {"round_open", "round_close", "attempt", "step_open", "step_close", "lesson", "correct",
+                  "bet_open", "bet_review", "bet_response", "bet_close", "goal_meet", "goal_set"}
+
+
+def die(msg, code=1):
+    print(f"goal: {msg}", file=sys.stderr)
+    sys.exit(code)
+
+
+def log_path(root):
+    return root / "log" / "events.jsonl"
+
+
+def policy(root):
+    try:
+        import tomllib
+        got = tomllib.loads((root / "policy.toml").read_text(encoding="utf-8")).get("goal", {})
+    except Exception:
+        got = {}
+    return {**DEFAULTS, **got}
+
+
+def parse_criterion(text, k):
+    text = text.strip()
+    alts = []
+    for part in re.split(r"\s+OR\s+", text):
+        m = re.match(r"^(file|claim|cmd|judge):\s*(.+)$", part.strip(), re.S)
+        kind, spec = (m.group(1), m.group(2).strip()) if m else ("judge", part.strip())
+        if kind == "claim" and not re.match(r"^[A-Za-z]+\d+(=(verified|refuted|retracted))?$", spec):
+            die(f"{k}: claim criterion must look like claim:C004 or claim:C004=refuted, got {spec!r}")
+        if not spec:
+            die(f"{k}: empty criterion")
+        alts.append({"kind": kind, "spec": spec})
+    if any(a["kind"] == "judge" for a in alts) and len(alts) > 1:
+        die(f"{k}: a judge criterion cannot be one side of OR; split it or make both sides checkable")
+    return {"k": k, "text": text, "alts": alts}
+
+
+def load(root):
+    """Replay the log. Returns (goal or None, every record, last seq)."""
+    recs = st.read(log_path(root))
+    goal = None
+    for e in recs:
+        kind = e["kind"]
+        if kind == "goal_set":
+            goal = {"set": e, "criteria": e["criteria"], "met": {}, "pauses": [], "done": None,
+                    "stalls": []}
+        elif goal is None:
+            continue
+        elif kind == "goal_meet":
+            goal["met"][e["k"]] = e
+        elif kind == "goal_pause":
+            goal["pauses"].append(e)
+        elif kind == "goal_stall":
+            goal["stalls"].append(e)
+        elif kind == "goal_done":
+            goal["done"] = e
+    return goal, recs, (recs[-1]["seq"] if recs else 0)
+
+
+def claim_status(root, cid):
+    try:
+        import ledger
+    except Exception:
+        return None
+    try:
+        c = ledger.claims(root).get(cid)
+    except SystemExit:
+        return None
+    return c["status"] if c else None
+
+
+def _evidence_ok(root, text):
+    if re.search(r"\b[A-Z]{1,3}\d{2,}\b", text) and any(
+            claim_status(root, m) for m in re.findall(r"\b[A-Z]{1,3}\d{2,}\b", text)):
+        return True
+    for tok in re.findall(r"[\w./-]+", text):
+        if "/" in tok or "." in tok:
+            p = (root / tok)
+            if p.exists() and (p.is_dir() or p.stat().st_size > 0):
+                return True
+    return False
+
+
+def evaluate(root, goal, run_cmds=True):
+    """One (ok, detail) per criterion."""
+    pol, out = policy(root), []
+    for c in goal["criteria"]:
+        oks, details = [], []
+        for a in c["alts"]:
+            kind, spec = a["kind"], a["spec"]
+            if kind == "file":
+                p = root / spec
+                ok = p.exists() and (p.is_dir() and any(p.iterdir()) or p.is_file() and p.stat().st_size > 0)
+                details.append(f"{spec} {'exists' if ok else 'missing or empty'}")
+            elif kind == "claim":
+                cid, _, want = spec.partition("=")
+                want = want or "verified"
+                got = claim_status(root, cid)
+                ok = got == want
+                details.append(f"{cid} is {got or 'not in the ledger'} (need {want})")
+            elif kind == "cmd":
+                if not run_cmds:
+                    ok, d = False, "not run"
+                else:
+                    try:
+                        r = subprocess.run(spec, shell=True, cwd=root, capture_output=True, text=True,
+                                           timeout=pol["cmd_timeout"])
+                        ok = r.returncode == 0
+                        tail = (r.stdout + r.stderr).strip().splitlines()[-1:] or [""]
+                        d = f"exit {r.returncode}" + (f": {tail[0][:120]}" if tail[0] else "")
+                    except subprocess.TimeoutExpired:
+                        ok, d = False, f"timed out after {pol['cmd_timeout']} s"
+                details.append(f"`{spec}` {d}")
+            else:
+                m = goal["met"].get(c["k"])
+                ok = bool(m)
+                details.append(f"met: {m['evidence']}" if m else "not yet shown (goal.py meet)")
+            oks.append(ok)
+        out.append((any(oks), "; ".join(details)))
+    return out
+
+
+def require_goal(root):
+    goal, recs, last = load(root)
+    if goal is None:
+        die("no goal recorded. Record the user's request first: goal.py set --goal ... --done-when ...")
+    return goal, recs, last
+
+
+def lint(criteria):
+    warns = []
+    checkable = [c for c in criteria if any(a["kind"] != "judge" for a in c["alts"])]
+    if not checkable:
+        warns.append("every criterion is a judgement; add at least one that a file, a claim or a command "
+                     "can show (file:..., claim:..., cmd:...)")
+    for c in criteria:
+        if INTERMEDIATE.search(c["text"]):
+            warns.append(f"{c['k']} ({c['text']!r}) reads like a step on the way, not the end state the user "
+                         "asked for. Done means the user's goal is met, not that a stage of the work is.")
+    return warns
+
+
+def cmd_set(a, root):
+    goal, recs, _ = load(root)
+    if goal and not goal["done"] and not (a.by or "").startswith("human:"):
+        die(f"a goal is already open ({goal['set']['id']}). Changing it needs --by human:<name> and the "
+            "human's words in --source: a goal is never narrowed by the agent.")
+    if not a.done_when:
+        die("give at least one --done-when")
+    if not a.source:
+        die("--source: where the user said this (for example 'user message 2026-12-19 06:08')")
+    n = 1 + sum(1 for e in recs if e["kind"] == "goal_set")
+    gid = f"G{n}"
+    crit = [parse_criterion(t, f"K{i}") for i, t in enumerate(a.done_when, 1)]
+    for w in lint(crit):
+        print(f"WARNING {w}")
+    st.append(log_path(root), {"kind": "goal_set", "id": gid, "goal": a.goal, "source": a.source,
+                               "criteria": crit, "by": a.by or "agent",
+                               "supersedes": goal["set"]["id"] if goal and not goal["done"] else None})
+    print(f"{gid} recorded with {len(crit)} criteria. Work until `goal.py done` succeeds; finishing a "
+          "sub-step is not a reason to stop.")
+
+
+def cmd_meet(a, root):
+    goal, _, _ = require_goal(root)
+    c = next((c for c in goal["criteria"] if c["k"] == a.k), None)
+    if c is None:
+        die(f"no criterion {a.k}")
+    if c["alts"][0]["kind"] != "judge":
+        die(f"{a.k} is checked from the files ({c['text']}); `meet` is only for judge criteria")
+    if not _evidence_ok(root, a.evidence):
+        die("the evidence must name an existing, non-empty file in the project or a ledger claim id")
+    st.append(log_path(root), {"kind": "goal_meet", "goal": goal["set"]["id"], "k": a.k,
+                               "evidence": a.evidence})
+    print(f"{a.k} met.")
+
+
+def _failed_attempts_since(recs, seq):
+    return [e for e in recs if e["kind"] == "attempt" and e["seq"] > seq and e.get("result") in
+            ("failed", "partial", "inconclusive", "abandoned")]
+
+
+def cmd_pause(a, root):
+    goal, recs, _ = require_goal(root)
+    pol = policy(root)
+    if goal["done"]:
+        die("the goal is already done")
+    if len(a.detail.split()) < 6:
+        die("--detail must say concretely why the work cannot go on (at least six words)")
+    if a.reason == "needs-human" and not a.question:
+        die("needs-human: give --question, the one decision only the human can make, with your recommended answer")
+    if a.reason == "blocked":
+        if not (a.tried and a.unblock):
+            die("blocked: give --tried (what you tried) and --unblock (what would unblock it)")
+        last_pause = max([p["seq"] for p in goal["pauses"]] + [goal["set"]["seq"]])
+        n = len(_failed_attempts_since(recs, last_pause))
+        if n < pol["min_failed_attempts_for_blocked"]:
+            die(f"blocked needs at least {pol['min_failed_attempts_for_blocked']} logged failed attempts since "
+                f"the goal or the last pause (found {n}). Try another route first, or run `kb.py stuck`.")
+    if a.reason == "session-limit" and not a.unblock:
+        die("session-limit: give --unblock with the exact command the next session starts with")
+    st.append(log_path(root), {"kind": "goal_pause", "goal": goal["set"]["id"], "reason": a.reason,
+                               "detail": a.detail, "question": a.question or "", "tried": a.tried or "",
+                               "unblock": a.unblock or ""})
+    print(f"pause recorded ({a.reason}). It lets you stop only until the next piece of work is logged.")
+
+
+def cmd_done(a, root):
+    goal, _, _ = require_goal(root)
+    if goal["done"]:
+        die("already done")
+    res = evaluate(root, goal)
+    bad = [(c, d) for c, (ok, d) in zip(goal["criteria"], res) if not ok]
+    if bad:
+        for c, d in bad:
+            print(f"FAIL {c['k']} {c['text']}: {d}")
+        die("the goal is not met; keep working on the criteria above", 2)
+    st.append(log_path(root), {"kind": "goal_done", "goal": goal["set"]["id"], "summary": a.summary})
+    print(f"{goal['set']['id']} done.")
+
+
+def stop_decision(root, run_cmds=True):
+    """(allowed, message). Used by check-stop and by the Stop hook."""
+    goal, recs, last = load(root)
+    if goal is None:
+        return True, ("No goal is recorded in this project. If the user gave you a task, record it with "
+                      "goal.py set before you continue.")
+    if goal["done"]:
+        return True, f"{goal['set']['id']} is done."
+    res = evaluate(root, goal, run_cmds=run_cmds)
+    unmet = [(c, d) for c, (ok, d) in zip(goal["criteria"], res) if not ok]
+    if not unmet:
+        return True, "Every criterion passes. Run `goal.py done --summary ...` and report the result."
+    if goal["pauses"] and goal["pauses"][-1]["seq"] == last:
+        p = goal["pauses"][-1]
+        return True, f"Paused ({p['reason']}): {p['detail']}"
+    nxt = next_hint(root, recs)
+    lines = [f"The user's goal is not met yet, so do not stop and do not wait for instructions. "
+             f"Goal {goal['set']['id']}: {goal['set']['goal']}",
+             "Unmet:"] + [f"  {c['k']} {c['text']} -> {d}" for c, d in unmet]
+    if nxt:
+        lines.append(f"Last recorded next step: {nxt}")
+    lines += ["Continue with the first unmet criterion now. Finishing a sub-step (restating or formalizing "
+              "the problem, a plan, one lemma, one section) is not a reason to stop. Report progress in the "
+              "log and keep working in the same turn.",
+              "Stop only for a reason that goal.py pause accepts: needs-human (a decision only the human can "
+              "make), blocked (after logged failed attempts), budget, external-wait or session-limit."]
+    return False, "\n".join(lines)
+
+
+def next_hint(root, recs):
+    for e in reversed(recs):
+        if e["kind"] == "round_close" and e.get("next"):
+            return f"{e['id']}: {e['next']}"
+    return ""
+
+
+def cmd_status(a, root):
+    goal, _, last = require_goal(root)
+    print(f"{goal['set']['id']}: {goal['set']['goal']}")
+    print(f"  source: {goal['set']['source']}")
+    for c, (ok, d) in zip(goal["criteria"], evaluate(root, goal, run_cmds=not a.no_cmd)):
+        print(f"  {'PASS' if ok else 'FAIL'} {c['k']} {c['text']}  [{d}]")
+    if goal["done"]:
+        print(f"  DONE: {goal['done']['summary']}")
+    elif goal["pauses"]:
+        p = goal["pauses"][-1]
+        live = "in force" if p["seq"] == last else "lapsed (work was logged after it)"
+        print(f"  last pause: {p['reason']} ({live}): {p['detail']}")
+    if goal["stalls"]:
+        print(f"  WARNING the agent stopped {len(goal['stalls'])} time(s) without finishing and without a "
+              "valid reason (see goal_stall in the log)")
+
+
+def cmd_next(a, root):
+    goal, recs, _ = require_goal(root)
+    if goal["done"]:
+        print(f"{goal['set']['id']} is done. Ask the human for the next goal.")
+        return
+    res = evaluate(root, goal, run_cmds=not a.no_cmd)
+    unmet = [c for c, (ok, _) in zip(goal["criteria"], res) if not ok]
+    print(f"Goal {goal['set']['id']}: {goal['set']['goal']}")
+    if unmet:
+        print(f"Work on: {unmet[0]['k']} {unmet[0]['text']}")
+        for c in unmet[1:]:
+            print(f"   then: {c['k']} {c['text']}")
+    else:
+        print("All criteria pass: run goal.py done.")
+    h = next_hint(root, recs)
+    if h:
+        print(f"Last recorded next step: {h}")
+
+
+def cmd_check_stop(a, root):
+    ok, msg = stop_decision(root, run_cmds=not a.no_cmd)
+    print(msg)
+    sys.exit(0 if ok else 2)
+
+
+def cmd_check(a, root):
+    probs = st.verify_chain(log_path(root))
+    goal, recs, _ = load(root)
+    ids = [e["id"] for e in recs if e["kind"] == "goal_set"]
+    if len(ids) != len(set(ids)):
+        probs.append("two goal_set records share an id")
+    for e in recs:
+        if e["kind"] == "goal_set" and e.get("supersedes") and not str(e.get("by", "")).startswith("human:"):
+            probs.append(f"{e['id']} replaced an open goal without the human")
+    for p in probs:
+        print(f"ERROR {p}")
+    if not probs:
+        print("goal: OK" + (f" ({goal['set']['id']}{', done' if goal and goal['done'] else ''})" if goal else
+                            " (no goal recorded)"))
+    sys.exit(1 if probs else 0)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--root")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("set")
+    s.add_argument("--goal", required=True)
+    s.add_argument("--source", default="")
+    s.add_argument("--done-when", action="append", default=[])
+    s.add_argument("--by")
+    s = sub.add_parser("meet")
+    s.add_argument("k")
+    s.add_argument("--evidence", required=True)
+    s = sub.add_parser("pause")
+    s.add_argument("--reason", required=True, choices=REASONS)
+    s.add_argument("--detail", required=True)
+    s.add_argument("--question")
+    s.add_argument("--tried")
+    s.add_argument("--unblock")
+    s = sub.add_parser("done")
+    s.add_argument("--summary", required=True)
+    for name in ("status", "next", "check-stop"):
+        s = sub.add_parser(name)
+        s.add_argument("--no-cmd", action="store_true", help="do not run cmd: criteria (they count as unmet)")
+    sub.add_parser("check")
+    a = ap.parse_args(argv)
+    root = Path(a.root).resolve() if a.root else st.find_root()
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    {"set": cmd_set, "meet": cmd_meet, "pause": cmd_pause, "done": cmd_done, "status": cmd_status,
+     "next": cmd_next, "check-stop": cmd_check_stop, "check": cmd_check}[a.cmd](a, root)
+
+
+if __name__ == "__main__":
+    main()

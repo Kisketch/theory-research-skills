@@ -1,0 +1,42 @@
+% Skeleton for a Physical Review Letter (REVTeX 4.2).
+\documentclass[aps,prl,reprint,superscriptaddress,amsmath,amssymb]{revtex4-2}
+\usepackage{graphicx}
+\usepackage{siunitx}
+\usepackage[colorlinks,allcolors=blue]{hyperref}
+
+\begin{document}
+\title{Title stating the finding}
+\author{Author Name}
+\email{author@example.org}
+\affiliation{Department, University, City, Country}
+\date{\today}
+
+\begin{abstract}
+% One paragraph, self-contained, no displayed equations, no numbered references.
+\end{abstract}
+\maketitle
+
+% Intro: 1-3 paragraphs. Last paragraph: "Here we show ..." + main result.
+
+% Model / setup, then results. Cite figures as Fig.~\ref{fig:main}(a).
+\begin{figure}[t]
+  \includegraphics[width=\columnwidth]{example-image}% replace with your fig1.pdf
+  \caption{\label{fig:main}One-sentence statement of what the figure shows and what the reader should take away.
+  (a) What this panel shows and what to notice. (b) The next step, and how it follows from (a).
+  Define every symbol, line style, colour and error bar that appears.}
+\end{figure}
+
+Replace this paragraph with the result that Fig.~\ref{fig:main} supports, stated in one sentence first.
+
+% Conclusion: one paragraph.
+
+\begin{acknowledgments}
+% Funding. AI-use disclosure if substantive.
+\end{acknowledgments}
+
+% Data availability statement (required by APS).
+
+\bibliography{refs}
+
+% \section*{End Matter}  % up to two extra pages of appendix-type material (PRL)
+\end{document}

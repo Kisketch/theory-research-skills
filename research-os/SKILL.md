@@ -1,0 +1,220 @@
+---
+name: research-os
+description: >-
+  An integrated, automated workflow for theoretical research (mathematics, theoretical physics,
+  theoretical computer science): P0 framing → P1 literature → P2 plan → P3 exploration and computation
+  → P4 conjecture → P5 proof and Lean → P6 independent verification and blue team → P7 promotion →
+  P8 paper. It keeps a research log (what each step, round and attempt did, whether it worked, why,
+  what it taught, and where each idea came from), a claims ledger with a promotion gate, long-term
+  memory (case library, methods, theorem catalog, research handbook), and thinking aids (conjectures
+  with credences, ranking next moves when stuck, cross-project analogies, scope changes, exploratory
+  figures), and two roles with opposite temperaments: an optimistic explorer that proposes and tries, and
+  a pessimistic red team that reviews every committed line of work (a bet with a budget and kill
+  criteria) and sends it back with GO / REVISE / KILL. A goal contract (goal.py and a Stop hook) keeps the
+  agent working until the user's goal is met instead of stopping after each sub-step. Use when the user wants to start, continue, organise or audit a research project, record
+  failed attempts, set verification rules, run a blue-team review, remember and reuse past methods and
+  theorems, or let an AI work on an open problem over many sessions.
+license: Apache-2.0 (see LICENSE)
+---
+
+# Research OS
+
+A research project runs for hundreds of sessions. Context is lost when a session ends, the same mistake
+gets made twice, and unchecked material leaks into the paper. This skill keeps the research process in
+four append-only, hash-chained files, maintained only by scripts:
+
+| File | Tool | What it holds |
+|---|---|---|
+| `log/events.jsonl` | `rlog.py` | Step S03 → round S03.R02 → attempt S03.R02.A1: what was done, whether it worked, why, the lesson, and where the idea came from (`--origin`) |
+| `ledger/claims.jsonl` | `ledger.py` | Each claim's type, evidence and credence. `promote` is the only way into `results/`; it refuses anything that fails the gate in `policy.toml` |
+| `log/events.jsonl` (bets) | `bets.py` | Bets: committed lines of work with a probability, a budget in rounds, kill criteria, a milestone, red-team verdicts and the explorer's responses. `rlog.py round open --bet` refuses rounds the bet has not been granted |
+| `log/events.jsonl` (goal) | `goal.py` | The user's goal in their words, the conditions that show it is done, pauses with their reasons. The Stop hook `stop_gate.py` refuses to end a turn while the goal is unmet |
+| `knowledge/entries.jsonl` | `kb.py` | Cases, methods, theorems, pitfalls. `render` writes the research handbook `knowledge/HANDBOOK.md` |
+| `results/` | `ledger.py promote` | Only claims that passed the gate |
+
+The hook `guard_writes.py` blocks direct edits to these files, and the `check` commands detect
+edits made by hand afterwards. `rlog.py render` also writes `log/provenance.md`, the table of where every
+idea came from; the paper's exposition is built from it (P8).
+
+## Starting
+
+```bash
+python <this skill>/scripts/rinit.py new ~/research/problem-name --title "..." --git   # new project
+python <this skill>/scripts/rinit.py adopt ~/research/existing-folder --git          # take over a folder: adds, never overwrites
+```
+
+At the start of every session, in the project root, with `R=tools/research-os`:
+
+```bash
+python $R/rlog.py check && python $R/ledger.py check && python $R/kb.py check && python $R/bets.py check && python $R/goal.py check
+python $R/kb.py brief "<goal of the current step>"
+python $R/bets.py status
+python $R/goal.py next          # the user's goal and the first unmet criterion: work on that
+```
+
+Then read `RESEARCH.md`, `plan/plan.md`, the quick-reference part of `knowledge/HANDBOOK.md`, and the
+end of `log/LOG.md`. If any `check` prints ERROR, fix that before anything else.
+
+## The user's goal is the only finish line
+
+Read `references/persistence.md` once. In short:
+
+1. When the user gives a task, record it before working: `goal.py set --goal "<their words>" --source
+   "<where>" --done-when <end-state criterion> ...`. Criteria describe the end state the user asked for
+   (`claim:C004 OR claim:C004=refuted`, `file:paper/main.pdf`, `cmd:...`), never a stage of the work.
+2. Splitting the task into parts is for planning. When a part is done, log it, run `goal.py next` and
+   start the next part in the same turn. Restating or formalizing the problem, a plan, one lemma or one
+   section is never the end.
+3. Stop early only with `goal.py pause` and a reason it accepts: needs-human (with the question and your
+   recommended answer), blocked (after logged failed attempts), budget, external-wait, session-limit.
+4. Before ending a turn, `goal.py check-stop` must exit 0. In Claude Code the Stop hook enforces this.
+
+## Phases
+
+| Phase | What it MUST produce before moving on |
+|---|---|
+| P0 framing | Quantifiers, definitions, success criterion and scope agreed with the human and written in `RESEARCH.md`, and the goal recorded with `goal.py set` |
+| P1 literature | For every result you will use: its exact hypotheses, read in the original (level L) |
+| P2 plan | `plan/plan.md`, with the step most likely to overturn the plan scheduled first, a bet (budget, p, kill criteria, milestone) for every approach longer than one round, and a red-team plan review answered in `plan/decisions.md` |
+| P3 exploration and computation | Data, exploratory figures (below) and candidate patterns, each attempt logged with `--origin` |
+| P4 conjecture | Precise, falsifiable statements in the ledger with credences, after a cheap counterexample search |
+| P5 proof and Lean | Proofs in `evidence/C###/`; Lean via `lean-formal` where feasible |
+| P6 independent verification and blue team | Independent review and a `research-blueteam` report with no open critical or major item |
+| P7 promotion | `ledger.py promote` succeeds |
+| P8 paper | A paper written with `paper-craft` (structure checked against the target venue with `paper-venue-style`) from `results/` only, with its exposition built from `log/provenance.md`, and a red-team review of its framing (significance, novelty, generality) answered before it is shared |
+
+The phases are not a line: when P6 finds a problem, go back to P3–P5. The upstream skills each phase can
+call are listed in `references/integrations.md`.
+
+## One round
+
+```bash
+python $R/rlog.py round open S03 --goal "..." --hypothesis "mode (exploration/proof) + why this route"   # prints a brief
+python $R/rlog.py attempt S03.R02 --method "..." --expected worked --tag move:specialize \
+       --origin "special case n=3 of C012, suggested by the sweep in scratch/figures/ratio-n1-10.png" \
+       --artifact scratch/figures/ratio-n1-10.png \
+       --result failed --why "root cause" --lesson "what this teaches" --revive-if "when a retry is worth it"
+python $R/rlog.py attempt S03.R02 --method "..." --origin "..." --result worked --artifact code/x.py --evidence "..."
+python $R/rlog.py round close S03.R02 --summary "credence changes, surprises, is the plan still right" --next "..."
+```
+
+Rules for every entry:
+
+1. A failed attempt MUST have `--why` (the mechanism that failed, not the symptom) and `--lesson`
+   (something true about the problem, not "try harder"). A worked attempt MUST have `--evidence`.
+2. Every attempt SHOULD have `--origin`: the concrete source of the idea, naming the thing itself
+   (`analogy with KM004`, `special case of C012`, `pattern in scratch/figures/f3.png`,
+   `failure of S02.R01.A2`, `[Smith 2019, Lemma 3]`). "Intuition" or "standard approach" is not an origin.
+   If you genuinely do not know, leave the flag out and `provenance.md` will say "(not recorded)".
+3. A figure that gave or changed an idea MUST be passed as `--artifact` on the attempt it influenced.
+4. Entries are never edited. A wrong entry gets `rlog.py correct --target <id> --text "..."`.
+5. Every 3 closed rounds (`policy.toml [knowledge]`) you are reminded to curate: `kb.py pending` → turn
+   items into cases, methods, theorems or pitfalls → `kb.py render`. This can be given to a `librarian`
+   subagent.
+6. When a step exceeds its round budget: narrow the scope, or close it as abandoned with a revive-if.
+
+## Two roles: the optimistic explorer and the pessimistic red team
+
+Models differ in temperament: some overrate every approach and sink time into dead ends, others reject
+most plans before trying them and explore almost nothing. The suite does not rely on the model's own
+temperament. It fixes one per role. Full rules: `references/roles.md` (explorer) and the
+`research-redteam` skill (red team).
+
+- **The explorer (you, the main agent) is optimistic.** Before ranking options, write at least three
+  candidate approaches, one of them a long shot (p below 0.2, large payoff). Never drop an idea only
+  because it is risky or hard: drop it after a failed probe, a fired kill criterion or an unrebutted
+  red-team KILL. Prefer a quick probe to an argument about whether something might work.
+- **Probes are free.** A round opened without `--bet` is a probe. Nobody can veto it.
+- **Anything longer than one round is a bet**, opened with `bets.py open`: what it delivers, why that
+  matters, your honest probability `--p`, a budget in rounds, kill criteria fixed in advance, and a
+  milestone for half the budget. Its rounds are opened with `rlog.py round open <step> --bet B##`.
+- **The red team is pessimistic.** A fresh-context `red-team` subagent reviews the bet when its free
+  round is spent and again when its granted rounds are spent. It gives at least three testable
+  objections and a verdict: GO (with the evidence it relied on), REVISE, or KILL.
+- **A KILL sends the work back; it does not end it.** Answer it with one rebuttal probe aimed at the red
+  team's strongest objection, a revision, or a drop. Two KILLs in a row park the bet with a revive-if.
+- **Time is capped.** `rlog.py` refuses rounds the bet has not been granted. A kill criterion that fires
+  ends the bet the same round (`bets.py kill`). No bet passes `max_rounds_per_bet` (12) without the human.
+- **Both sides are scored.** `bets.py calibration` says whether the explorer's probabilities are too
+  optimistic and whether the red team is too harsh or too soft.
+
+## Thinking on your own
+
+The agent decides its own next move; the rules only govern what counts as established. Details are in
+`references/thinking.md`.
+
+- **Draw before you derive.** In P3, make at least one exploratory figure for each new object or
+  inequality: plot the quantity, sweep a parameter, draw the smallest configurations. Save it in
+  `scratch/figures/` next to the script that made it. Figures are how human researchers get ideas; they
+  are never evidence. Kinds of figure and the GeoGebra/Desmos route are in
+  `../paper-craft/references/figures/explanatory-figures.md` (paths are relative to this skill folder).
+- **Conjectures** come from data, from transformations of the problem (specialize, generalize, converse,
+  drop a hypothesis, …), from analogies and from failures. Register each with a credence:
+  `ledger.py belief C021 --p 0.6 --why "..."`. Look for a counterexample before trying to prove it.
+- **Analogies**: `kb.py analogies <keywords>` searches this project's handbook and the cross-project library.
+- **Stuck**: `kb.py stuck S03` puts the failures side by side and ranks the next moves: the most uncertain
+  claims, the thinking moves not yet tried (including `move:draw`), and related methods.
+- **Calibration**: write `--expected` before an attempt; `rlog.py calibration` and `ledger.py calibration`
+  show whether your judgement is reliable.
+- **Scope**: generalize when a special case was easy and its proof did not use the special structure;
+  narrow when repeated failures hit the same obstacle. Record the decision in `plan/decisions.md`.
+  Changing `RESEARCH.md` requires the human.
+
+## Hard rules
+
+1. `results/` is written only by `ledger.py promote`. The gate refuses when: the evidence kind or level is
+   insufficient; evidence that must be independent comes from the author; the latest blue-team report has
+   an unresolved critical or major item; the statement or an evidence file changed after it was recorded;
+   a dependency is not verified; the claim was reopened after a retraction (all earlier evidence is void).
+2. "The search found nothing" is not "it does not exist". A floating-point result is not a proof.
+   A theorem that is not formalised is labelled NOT FORMALISED.
+3. Credences, analogies, conjectures, figures and knowledge-base entries are leads, never evidence.
+4. Verification levels: V1 self-check · V2 independent review · V3 survived attack (blue team,
+   counterexample search) · V4 machine-checkable (certificate, Lean) · V5 external confirmation ·
+   L read in the original. The requirements per claim type are in `policy.toml`. They may be tightened;
+   loosening them requires the human.
+5. Red team (`research-redteam`) decides how much time a line of work gets; it never counts as evidence.
+   Blue team: `research-blueteam`, run by an independent agent with fresh context. Lean: `lean-formal`.
+   A Lean file counts only after `lean_audit.py verify` ends with PASS. Never report a Lean proof as
+   working without that line from a run you did; if Lean is not installed, say NOT COMPILED. Lean proofs
+   use only Lean core, Mathlib and what Mathlib pins, unless the user approves another library.
+   Exact computation and certificates: `references/computation.md`.
+6. The user's goal decides when the work is finished, not the agent's sense of having done a part.
+   `goal.py done` is refused while a criterion fails; only the human can replace or narrow the goal.
+
+## When to stop and ask the human (everything else is automatic)
+
+- Changing the research question, a definition, the scope or the success criterion.
+- Loosening `policy.toml`.
+- Any action that leaves the project folder: submitting, posting, publishing, contacting anyone.
+- Services that cost money or need account keys.
+- A result that passed the gate contradicts an accepted result.
+
+When you ask, give your recommended answer and the reason.
+
+## Ending a session
+
+Run `goal.py check-stop`: if it exits 2, do not end the session; continue with what it prints, or record a
+pause it accepts (`session-limit` needs the exact command the next session starts with). Then close the open round → close every bet of a finished step (`bets.py close`) → `rlog.py render` → (at a curation point, curate and `kb.py render`) → the five
+`check` commands → commit, with a commit message that starts with the round id. Anything not written to
+a file is unknown to the next session.
+
+## Read when needed
+
+| File | When to read it |
+|---|---|
+| `references/persistence.md` | Recording the goal, what counts as done, valid reasons to pause, the Stop hook |
+| `references/thinking.md` | Choosing a direction, drawing exploratory figures, proposing conjectures, being stuck, widening or narrowing scope, recording origins |
+| `references/roles.md` | The explorer's rules, bets, budgets, kill criteria, how a red-team verdict is resolved, a full cycle |
+| `../research-redteam/SKILL.md` | Red-team rules: temperament, objections, verdicts, plan and paper reviews, report format |
+| `references/research-log.md` | How to write log entries, ids, examples |
+| `references/verification.md` | What counts as enough checking for each claim type; when to re-verify |
+| `references/write-rules.md` | Full write rules for every folder |
+| `references/computation.md` | Exact computation, certificates, independent implementations, counterexample search, numerical grades |
+| `references/knowledge.md` | Knowledge base: entries, relations, search, curation, cross-project use, optional external memory tools |
+| `references/project-layout.md` | Folder structure (including where figures go), large projects, adopting an old project |
+| `references/methodology.md` | Methods distilled from upstream projects |
+| `references/integrations.md` | Upstream skills and tools: licences, versions, installation (`scripts/install_upstream.py`) |
+| `../paper-craft/references/figures/explanatory-figures.md` | Exploratory figures in P3; derivation storyboards for P8 |
+| `../paper-craft/references/writing/exposition.md` | Turning `log/provenance.md` into motivation and "how we found this" remarks in P8 |
+| `examples/strassen-demo/` | A small project run from start to finish |

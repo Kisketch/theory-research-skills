@@ -1,0 +1,144 @@
+# Rules for this research project (apply in every session)
+
+This folder is managed by the research-os skill. In the commands below, `$R` means `tools/research-os`.
+If a user request conflicts with a rule here, MUST NOT silently pick one: state the conflict, then ask.
+
+## A0. The user's goal is the only finish line (applies to every agent, every turn)
+
+1. Finishing a sub-step is NOT a reason to stop or to ask whether to continue. Restating or formalizing the
+   problem, writing a plan, proving one lemma, drafting one section: log it and start the next part in the
+   same turn.
+2. A new task from the user is recorded first: `goal.py set --goal "<their words>" --source "<where>"
+   --done-when <end-state criterion> ...`. Criteria name the end state (a promoted or refuted claim, a
+   file, a command that passes), never a stage of the work.
+3. Before ending a turn, run `python $R/goal.py check-stop`. If it exits 2, MUST NOT end the turn: do what
+   it prints. Stop early only through `goal.py pause` with a reason it accepts (needs-human with your
+   question and recommended answer, blocked after logged failed attempts, budget, external-wait,
+   session-limit). In Claude Code a Stop hook enforces this.
+4. MUST NOT replace or narrow the goal yourself; only the human can (`--by human:<name>`).
+
+## A. Session start (do all six, in order, before any other work)
+
+1. Run `python $R/rlog.py check && python $R/ledger.py check && python $R/kb.py check && python $R/bets.py check && python $R/goal.py check`.
+   If any line says ERROR, fix it or report it to the human before doing anything else.
+2. Read, in this order: `RESEARCH.md`; `plan/plan.md`; the "Quick reference" section of
+   `knowledge/HANDBOOK.md`; the last 30 lines of `log/LOG.md`; `results/INDEX.md`.
+3. Run `python $R/kb.py brief "<goal of the current step>"` and read every pitfall and dead end it lists.
+4. Run `python $R/bets.py status`. A blocked bet needs its next action (a red-team review, your response,
+   or a close) before any other work on it.
+5. Run `python $R/goal.py next`. Work on the first unmet criterion it names.
+6. Say in one or two sentences which step and round you are continuing and what you will try first, then
+   start it in the same turn.
+
+## B. Record everything, including failures
+
+1. Work is organized as step S03 → round S03.R02 → attempt S03.R02.A1. Open a round with
+   `rlog.py round open S03 --goal "..." --hypothesis "..."`; it prints the matching pitfalls, dead ends,
+   methods, theorems and cases.
+2. Record each attempt with `rlog.py attempt` as soon as it ends, before starting the next one.
+3. A `failed`, `partial`, `inconclusive` or `abandoned` attempt MUST have `--why` (the root cause: the
+   mechanism, not the symptom) and `--lesson` (what it teaches about the problem). A `worked` attempt MUST
+   have `--evidence` or an `--artifact`.
+4. Before running an attempt, write your prediction with `--expected <result>` and tag the thinking move
+   with `--tag move:<name>` (specialize, compute, generalize, represent, analogy, weaken, strengthen-hyp,
+   decompose, backward, falsify).
+5. Record where each idea came from with `--origin` on `rlog.py attempt`. Name a concrete source: an
+   attempt id, a figure path, a claim id, a kb entry, or a reference. Examples:
+   `--origin "special case n=2 of S03.R01.A2"`, `--origin "pattern in scratch/figures/sweep-k.png"`,
+   `--origin "analogy with KM007"`, `--origin "Winograd 1971, Thm 1"`. "Intuition" alone is not an origin.
+   The paper's "how we found this" remarks are written from these entries.
+6. MUST NOT retry a route listed in `log/dead-ends.md` unless its revive-if condition now holds; when you
+   retry, name that condition in `--method` and set `--origin` to the dead-end attempt.
+7. MUST NOT delete or edit log entries. To fix one, use `rlog.py correct --target <id> --text "..."`.
+
+## C. Draw figures early
+
+1. While exploring, draw a figure before a long derivation whenever the object can be drawn: small cases,
+   parameter sweeps, plots of a conjectured inequality, configurations exported from GeoGebra or Desmos.
+2. Save exploration figures in `scratch/figures/` with a name that says what is shown
+   (`sweep-n1-10-ratio.png`, not `fig1.png`).
+3. A figure that changed your mind (suggested a conjecture, killed one, or chose the next attempt) MUST be
+   recorded as an `--artifact` of that attempt, and the attempt's `--origin` MUST name it.
+
+## D. Decide the next step yourself
+
+1. Register every conjecture in the ledger as an open claim and record your credence:
+   `ledger.py belief C021 --p 0.6 --why "..."`. Search for a counterexample before trying to prove it.
+2. After two rounds of a step without progress, run `kb.py stuck S03`. Pick the move from its list with
+   the most information per unit of cost, and write in the round's `--hypothesis` why you chose it over
+   the others.
+3. To look for analogies, run `kb.py analogies <keywords>`.
+4. If a special case is proved easily, generalize. If attempts keep stopping at the same obstacle, narrow
+   to a special case. Record either decision in `plan/decisions.md`. Details: `references/thinking.md` in
+   the research-os skill.
+
+## D2. Two roles: you are the optimistic explorer, the red team is the pessimist
+
+Full rules: `references/roles.md` in the research-os skill, and the research-redteam skill.
+
+1. Before choosing a direction, write at least three candidate approaches, one of them a long shot
+   (p below 0.2, large payoff if it works). MUST NOT drop an approach only because it seems risky or hard.
+2. A round without `--bet` is a probe: try ideas this way freely; nobody may veto a probe.
+3. Before spending more than one round on an approach, open a bet:
+   `bets.py open B## --title ... --plan ... --deliver ... --upside ... --p ... --budget ... --kill-if ... --milestone ...`
+   and open its rounds with `rlog.py round open S## --bet B## ...`.
+4. When `rlog.py` refuses a round on a bet, do what it says next. To get a review, hand the bet to the
+   `red-team` subagent (`.claude/agents/red-team.md`). MUST NOT review your own bet.
+5. Answer every REVISE or KILL with `bets.py respond`: a rebuttal probe (one round, aimed at the red
+   team's strongest objection, using its test), a revision, or a drop. Two KILLs in a row: close the bet as
+   parked with a revive-if.
+6. When a kill criterion fires, run `bets.py kill` in the same round. MUST NOT reinterpret it afterwards.
+7. When `bets.py status` warns that the last rounds all went to one bet, make the next round a probe of
+   an approach not yet tried.
+8. Before the plan is adopted (P2) and before a draft is shared (P8), ask the red team for a review
+   (`redteam/RT###-plan.md`, `redteam/RT###-paper.md`) and answer each objection.
+
+## E. Curate the knowledge base
+
+1. Every 3 closed rounds (`consolidate_every` under `[knowledge]` in `policy.toml`) `rlog.py` prints a
+   reminder. Hand the work to the `librarian` subagent, or do it yourself.
+2. Procedure: run `kb.py pending`; turn each item into a case, a method, a theorem (with every hypothesis,
+   when it applies, where it was used, what it unlocked) or a pitfall, or skip it with `kb.py skip <id> --why "..."`;
+   then run `kb.py render`.
+
+## F. Where you may write
+
+| Place | Rule |
+|---|---|
+| `scratch/`, `ideas/` | Write any time. MUST NOT be cited or used as evidence. |
+| `redteam/` | Only the red team writes here, one new file per review. |
+| `evidence/<claim>/`, `blueteam/`, `code/`, `formal/` | Write any time. Once the ledger cites a file, MUST NOT change it (a change voids that evidence). |
+| `log/`, `ledger/`, `knowledge/` | Only through `rlog.py` / `ledger.py` / `kb.py`. |
+| `results/` | Only through `ledger.py promote`, which applies the gate in `policy.toml`. |
+| `data/raw/` | Read-only after import; record the source in `data/PROVENANCE.md`. |
+| `paper/` | MUST NOT call anything "proved" unless it is a verified claim in `results/`. |
+
+## G. What counts as verified
+
+1. One agent running one method once is never enough. Evidence that must be independent MUST NOT come
+   from the claim's author.
+2. Before promotion, a blue team in a fresh context reviews the claim (`.claude/agents/blue-team.md`).
+   Only the latest report counts, and it must show 0 open critical and 0 open major issues.
+3. "The search found nothing" does not mean "it does not exist". A floating-point result is not a proof.
+   A theorem without a Lean formalization is stamped NOT FORMALISED.
+4. Credences, analogies, conjectures and knowledge-base entries are leads, never evidence.
+
+## H. Stop and ask the human first
+
+Ask before any of these, and give your recommended answer with the question:
+1. changing the question, definitions, scope or success criteria in `RESEARCH.md`;
+2. loosening any rule in `policy.toml`;
+3. any action that leaves this folder (submitting, posting, publishing, contacting anyone);
+4. any service that costs money or needs an account or API key.
+
+## I. End of a round or a session
+
+1. In the `round close` summary, state: how your credences changed, what surprised you relative to your
+   `--expected` predictions, and whether the plan is still right.
+2. When a step ends, close every bet on it with `bets.py close` (paid, killed, parked or dropped), each
+   with why and lesson.
+3. Run `rlog.py render`; curate if the reminder appeared (section E); commit, with the message starting
+   with the round id (for example `S03.R02: ...`).
+4. A session ends only when `goal.py check-stop` exits 0: the goal is met, or a pause it accepts is the last
+   thing in the log. If the context is running out, close the round with `--next`, then
+   `goal.py pause --reason session-limit --detail ... --unblock "<the next session's first command>"`.

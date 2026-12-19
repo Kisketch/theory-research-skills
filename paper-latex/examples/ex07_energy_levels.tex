@@ -1,0 +1,31 @@
+% Physics schematic: three-level Lambda system drawn in TikZ.
+% Levels are thick black lines; the two lasers use the accent colours; decay is a grey wavy arrow.
+\documentclass[border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathmorphing,calc}
+\input{pc-style}
+\tikzset{
+  level/.style={line width=1.2pt, pcink},
+  laser/.style={-{Stealth[length=2.4mm]}, line width=1.1pt},
+  decay/.style={-{Stealth[length=2mm]}, line width=0.6pt, pcgrey,
+    decorate, decoration={snake, amplitude=0.6mm, segment length=2.4mm, post length=2mm}},
+}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm, font=\small]
+  % levels
+  \draw[level] (-0.4,4) -- (2.6,4);   \node[above] at (1.1,4) {$\lvert e\rangle$};
+  \draw[level] (-2.0,0.6) -- (0.6,0.6); \node[below] at (-0.7,0.6) {$\lvert g_1\rangle$};
+  \draw[level] (1.8,0) -- (4.4,0);     \node[below] at (3.1,0) {$\lvert g_2\rangle$};
+  % virtual level and detuning
+  \draw[pcgrey, dashed, line width=0.5pt] (0.0,3.55) -- (2.2,3.55);
+  \draw[{Stealth[length=1.5mm]}-{Stealth[length=1.5mm]}, line width=0.4pt, pcgreydark]
+    (2.45,3.55) -- (2.45,4) node[midway, right=1pt] {$\Delta$};
+  % lasers
+  \draw[laser, pcblue] (-0.3,0.6) -- (0.9,3.55) node[pos=0.45, right=1pt] {$\Omega_p$};
+  \draw[laser, pcred]  (2.9,0) -- (1.5,3.55) node[pos=0.45, right=3pt] {$\Omega_c$};
+  % spontaneous decay
+  \draw[decay] (-0.3,3.95) -- (-1.5,0.7) node[pos=0.5, left=3pt] {$\Gamma$};
+\end{tikzpicture}
+\end{document}

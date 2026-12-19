@@ -1,0 +1,8 @@
+Theory-research skill suite
+Copyright 2026 the theory-research-skills contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It contains no code from the third-party repositories listed in CREDITS.md and
+research-os/references/integrations.md. research-os/scripts/install_upstream.py downloads those
+repositories from their original locations, under their own licences, at the user's request.

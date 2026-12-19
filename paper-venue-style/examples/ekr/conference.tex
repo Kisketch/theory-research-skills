@@ -1,0 +1,102 @@
+% HOUSE STYLE: theoretical computer science conference (STOC / FOCS family).
+% A style specimen with the same mathematics as journal.tex, laid out in the pattern of the STOC/FOCS
+% papers in data/corpus.json: result in paragraph 2, technical overview and organization in the
+% introduction, preliminaries, then the proof. 11pt, single column, 1-inch margins (STOC 2026 rules).
+\documentclass[11pt]{article}
+\usepackage[margin=1in,letterpaper]{geometry}
+\usepackage{amsmath,amssymb,amsthm,graphicx}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\F}{\mathcal{F}}
+
+\title{Intersecting Families via Cyclic Orders}
+\author{Anonymous submission}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+An intersecting family of $k$-element subsets of an $n$-element set has at most $\binom{n-1}{k-1}$ members
+when $n\ge 2k$, and stars show that this is tight. We present a two-step proof. First, for any cyclic order
+of the ground set, at most $k$ of its $n$ intervals of length $k$ can belong to the family. Second, averaging
+over all cyclic orders turns this local bound into the global one. The argument is self-contained and fits
+on one page.
+\end{abstract}
+
+\section{Introduction}
+
+How many $k$-element subsets of $[n]=\{1,\dots,n\}$ can we choose so that every two of them share an
+element? All $k$-sets that contain a fixed element form such a family, a \emph{star}, with
+$\binom{n-1}{k-1}$ members. For $n<2k$ any two $k$-sets meet, so we assume $n\ge 2k$.
+
+\begin{theorem}[Erd\H{o}s--Ko--Rado~\cite{EKR1961}]\label{thm:ekr}
+For $n\ge 2k$, every intersecting family $\F$ of $k$-subsets of $[n]$ satisfies
+$|\F|\le\binom{n-1}{k-1}$.
+\end{theorem}
+
+The theorem is from 1961~\cite{EKR1961}. Hilton and Milner~\cite{HM1967} showed that for $n>2k$ the stars
+are the only extremal families. The proof we present is Katona's~\cite{Katona1972}; we use it to show the
+layout of a conference paper, not as a new result.
+
+\subsection{Technical overview}
+
+The family $\F$ is hard to see whole, so we look at it through many small windows. A cyclic order of $[n]$
+has exactly $n$ intervals of length $k$, which we call \emph{arcs}. Two observations finish the proof.
+\begin{enumerate}
+\item \emph{Local bound.} An intersecting family contains at most $k$ arcs of any one cyclic order, because
+  the arcs that meet a given arc pair up into $k-1$ disjoint pairs (Lemma~\ref{lem:arcs}, Figure~\ref{fig:cycle}).
+\item \emph{Averaging.} Every $k$-set is an arc of the same number of cyclic orders, so the local bound,
+  summed over all orders, bounds $|\F|$ (Section~\ref{sec:proof}).
+\end{enumerate}
+
+\subsection{Organization}
+
+Section~\ref{sec:prelim} defines cyclic orders and arcs. Section~\ref{sec:local} proves the local bound and
+Section~\ref{sec:proof} completes the proof. Section~\ref{sec:open} lists related questions.
+
+\section{Preliminaries}\label{sec:prelim}
+
+\begin{definition}
+A \emph{cyclic order} is a bijection $\sigma\colon\mathbb{Z}_n\to[n]$. Its arcs are the sets
+$A_i=\{\sigma(i),\dots,\sigma(i+k-1)\}$ for $i\in\mathbb{Z}_n$.
+\end{definition}
+
+Since $k<n$, a cyclic order has exactly $n$ distinct arcs.
+
+\section{At most $k$ arcs per cyclic order}\label{sec:local}
+
+\begin{lemma}\label{lem:arcs}
+If $n\ge 2k$ and $\F$ is intersecting, then for every cyclic order at most $k$ arcs belong to $\F$.
+\end{lemma}
+
+\begin{proof}
+Assume some arc is in $\F$ and shift indices so that it is $A_0$. Any other arc in $\F$ meets $A_0$, so it is
+$A_j$ with $1\le|j|\le k-1$. For $1\le j\le k-1$, the arcs $A_j$ and $A_{j-k}$ occupy $2k\le n$ consecutive
+positions without overlap, so they are disjoint and at most one is in $\F$. Hence at most $1+(k-1)=k$ arcs are
+in $\F$.
+\end{proof}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{fig-cycle.pdf}
+  \caption{The pairing in Lemma~\ref{lem:arcs} for $n=8$, $k=3$: both arcs of each pair meet $A_0$, and
+  they are disjoint from each other.}
+  \label{fig:cycle}
+\end{figure}
+
+\section{Averaging over cyclic orders}\label{sec:proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ekr}]
+Count pairs $(\sigma,A)$ with $A\in\F$ an arc of $\sigma$. Lemma~\ref{lem:arcs} gives at most $k\cdot n!$
+pairs. A fixed $k$-set is an arc of exactly $n\cdot k!(n-k)!$ cyclic orders, so
+$|\F|\,n\,k!(n-k)!\le k\,n!$, which is $|\F|\le\binom{n-1}{k-1}$.
+\end{proof}
+
+\section{Related questions}\label{sec:open}
+
+The same averaging gives bounds for families in which every two members meet in at least $t$ elements,
+and for families of permutations; the cyclic-order trick has to be replaced there by other symmetric
+structures. Which of these extremal problems admit a one-page averaging proof is a natural question.
+
+\input{refs}
+\end{document}

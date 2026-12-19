@@ -1,0 +1,41 @@
+% Proof-dependency graph (the "argument tree" of a maths paper) + a commutative diagram.
+\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{tikz,tikz-cd}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\input{pc-style}
+\tikzset{
+  res/.style={draw=pcgrey, line width=0.6pt, rounded corners=2pt, fill=white,
+    minimum height=7mm, inner xsep=6pt, font=\small, text=pcink},
+  main/.style={res, draw=pcred, fill=pcred!7, line width=1pt, font=\small\bfseries},
+  known/.style={res, dashed, text=pcgreydark},
+  dep/.style={-{Stealth[length=2.2mm]}, line width=0.6pt, pcgreydark},
+}
+\begin{document}
+\begin{tikzpicture}[node distance=9mm and 6mm]
+  \node[main] (thm) {Theorem 1.1\ \ $\operatorname{rank}\langle 3,3,3\rangle \ge 19$};
+  \node[res, below left=of thm, xshift=10mm] (p31) {Prop.~3.1 (flattening)};
+  \node[res, below right=of thm, xshift=-10mm] (p42) {Prop.~4.2 (border case)};
+  \node[res, below=of p31, xshift=-14mm] (l21) {Lemma 2.1};
+  \node[res, right=of l21] (l23) {Lemma 2.3};
+  \node[res, below=of p42, xshift=6mm] (l41) {Lemma 4.1};
+  \node[known, below=of l21, xshift=12mm] (lit) {Known: substitution method};
+  \draw[dep] (p31) -- (thm); \draw[dep] (p42) -- (thm);
+  \draw[dep] (l21) -- (p31); \draw[dep] (l23) -- (p31); \draw[dep] (l23) -- (p42);
+  \draw[dep] (l41) -- (p42); \draw[dep] (lit) -- (l21); \draw[dep] (lit) -- (l23);
+  \node[anchor=north west, font=\footnotesize, text=pcgreydark, align=left] at ($(lit.south west)+(0,-3mm)$)
+    {Read bottom-up: arrows point from what is used to what it proves.\\
+     Red = main result; dashed = cited from the literature.\\
+     (Structure is illustrative, not a real proof.)};
+\end{tikzpicture}\hspace{14mm}%
+\begin{tikzpicture}[baseline=(cd.center)]
+  \node (cd) {%
+    \begin{tikzcd}[column sep=large, row sep=large, arrows={line width=0.5pt}]
+      A \otimes B \arrow[r, "f\otimes g"] \arrow[d, "\mu"'] & A' \otimes B' \arrow[d, "\mu'"] \\
+      C \arrow[r, "h"', color=pcred] & C'
+    \end{tikzcd}};
+  \node[below=2mm of cd, font=\footnotesize, text=pcgreydark, align=center]
+    {tikz-cd: the new map $h$ in the accent colour};
+\end{tikzpicture}
+\end{document}

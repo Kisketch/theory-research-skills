@@ -1,0 +1,35 @@
+% Before/after: the same paragraph with common typographic slips, then fixed.
+\documentclass[border=6pt]{standalone}  % fixed-width minipage, not varwidth: varwidth adds space after displays
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[scaled=0.9]{helvet}  % sans for labels
+\usepackage{microtype}
+\usepackage{siunitx}
+\usepackage{xcolor,tcolorbox}
+\usepackage{amsmath,mathtools}
+\input{pc-style}
+\newtcolorbox{panel}[2]{colback=white,colframe=#1,boxrule=0.6pt,arc=1pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,width=8.2cm,nobeforeafter,box align=top,equal height group=ba,
+  title={\sffamily\bfseries\small #2},coltitle=white,colbacktitle=#1}
+\begin{document}\begin{minipage}{17.4cm}
+\noindent
+\begin{panel}{pcgrey}{Before}
+\small
+The samples were heated to 300 K for 5 min and grown to a thickness of 5 $\mu m$ (see figure 2 and eq. (3)).
+The yield increased by 10 \% . We define $f(x) = sin(x)/x$ and
+$$\left(\sum_{i=1}^n a_i\right)^2 \le n \sum a_i^2 .$$
+As shown in [12], "large" grains form --- unlike in Smith et al. [4].
+\end{panel}\hspace{0.4cm}
+\begin{panel}{pcblue}{After}
+\small
+The samples were heated to \qty{300}{K} for \qty{5}{min} and grown to a thickness of \qty{5}{\micro\metre} (see Fig.~2 and Eq.~(3)).
+The yield increased by \qty{10}{\percent}. We define $f(x) = \sin(x)/x$ and
+\[ \Bigl(\sum_{i=1}^{n} a_i\Bigr)^{2} \le n \sum_{i=1}^{n} a_i^{2}. \]
+As shown in Ref.~[12], ``large'' grains form---unlike in Smith et~al.~[4].
+\end{panel}
+
+\vspace{4pt}\noindent{\sffamily\footnotesize\color{pcgreydark}
+Fixed: upright \textmu\ and a thin space via \texttt{siunitx}; \texttt{\textbackslash sin} upright;
+\texttt{\textbackslash[\,\textbackslash]} not \texttt{\$\$}; \texttt{\textbackslash Bigl} instead of oversized \texttt{\textbackslash left}; non-breaking \texttt{\textasciitilde} before numbers;
+TeX quotes; one em-dash with no spaces; limits on every sum.}
+\end{minipage}\end{document}

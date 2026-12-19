@@ -1,0 +1,40 @@
+% Before/after: a results table. booktabs rules + siunitx decimal alignment.
+\documentclass[border=6pt]{standalone}  % fixed-width minipage, not varwidth: varwidth adds space after displays
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[scaled=0.9]{helvet}  % sans for labels
+\usepackage{microtype,booktabs,siunitx,xcolor,colortbl}
+\input{pc-style}
+\sisetup{separate-uncertainty, table-align-uncertainty}
+\begin{document}\begin{minipage}{17.6cm}
+\begin{minipage}[t]{7.6cm}
+{\sffamily\bfseries\small\color{pcgreydark} Before}\par\medskip
+\small
+\begin{tabular}{|l|c|c|c|}
+\hline
+Sample & T (K) & Gap (meV) & Error \\ \hline\hline
+A & 4.2 & 1.53 & 0.12 \\ \hline
+B & 4.2 & 12.1 & 0.4 \\ \hline
+C (ours) & 1.5 & 0.987 & 0.031 \\ \hline
+D & 300 & 25 & 3 \\ \hline
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{9.2cm}
+{\sffamily\bfseries\small\color{pcblue} After}\par\medskip
+\small
+\begin{tabular}{@{}l S[table-format=3.1] S[table-format=2.3(3)] l@{}}
+\toprule
+Sample & {$T$ (\unit{K})} & {$\Delta$ (\unit{meV})} & Method \\
+\midrule
+A & 4.2 & 1.53(12) & STM \\
+B & 4.2 & 12.1(4) & ARPES \\
+\rowcolor{pcblue!8}
+C (this work) & 1.5 & 0.987(31) & STM \\
+D & 300 & 25(3) & optics \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}{\footnotesize\color{pcgreydark}\sffamily
+No vertical rules; three horizontal rules; units in the header; numbers aligned on the decimal point; uncertainty as $\pm$ (input as \texttt{1.53(12)}); one row highlighted.}
+\end{minipage}
+\end{minipage}\end{document}

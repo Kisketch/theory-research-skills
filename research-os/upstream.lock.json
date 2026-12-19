@@ -1,0 +1,486 @@
+{
+ "checked": "2026-12-16",
+ "skills": [
+  {
+   "dest": "brainstorming",
+   "repo": "obra/superpowers",
+   "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+   "path": "skills/brainstorming",
+   "license": "MIT",
+   "default": true,
+   "role": "P0 clarify the question",
+   "note": ""
+  },
+  {
+   "dest": "writing-plans",
+   "repo": "obra/superpowers",
+   "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+   "path": "skills/writing-plans",
+   "license": "MIT",
+   "default": true,
+   "role": "P2 plan",
+   "note": ""
+  },
+  {
+   "dest": "executing-plans",
+   "repo": "obra/superpowers",
+   "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+   "path": "skills/executing-plans",
+   "license": "MIT",
+   "default": true,
+   "role": "P3 run the plan",
+   "note": ""
+  },
+  {
+   "dest": "systematic-debugging",
+   "repo": "obra/superpowers",
+   "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+   "path": "skills/systematic-debugging",
+   "license": "MIT",
+   "default": true,
+   "role": "P3 root cause before fixes",
+   "note": ""
+  },
+  {
+   "dest": "verification-before-completion",
+   "repo": "obra/superpowers",
+   "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+   "path": "skills/verification-before-completion",
+   "license": "MIT",
+   "default": true,
+   "role": "P6 no claim without fresh evidence",
+   "note": ""
+  },
+  {
+   "dest": "dispatching-parallel-agents",
+   "repo": "obra/superpowers",
+   "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+   "path": "skills/dispatching-parallel-agents",
+   "license": "MIT",
+   "default": true,
+   "role": "P3/P6 parallel independent work",
+   "note": ""
+  },
+  {
+   "dest": "subagent-driven-development",
+   "repo": "obra/superpowers",
+   "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+   "path": "skills/subagent-driven-development",
+   "license": "MIT",
+   "default": true,
+   "role": "P6 fresh-context reviewers",
+   "note": ""
+  },
+  {
+   "dest": "grilling",
+   "repo": "mattpocock/skills",
+   "commit": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3",
+   "path": "skills/productivity/grilling",
+   "license": "MIT",
+   "default": true,
+   "role": "P0 decision tree with the human, one question at a time",
+   "note": ""
+  },
+  {
+   "dest": "karpathy-guidelines",
+   "repo": "multica-ai/andrej-karpathy-skills",
+   "commit": "2c606141936f1eeef17fa3043a72095b4765b9c2",
+   "path": "skills/karpathy-guidelines",
+   "license": "none (no licence file)",
+   "default": true,
+   "role": "all phases: simple, surgical, goal-driven code",
+   "note": "No licence: installed from upstream for your own use; not redistributed in this repo."
+  },
+  {
+   "dest": "ponytail",
+   "repo": "DietrichGebert/ponytail",
+   "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+   "path": "skills/ponytail",
+   "license": "MIT",
+   "default": true,
+   "role": "P3 the smallest complete change",
+   "note": ""
+  },
+  {
+   "dest": "skill-creator",
+   "repo": "anthropics/skills",
+   "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+   "path": "skills/skill-creator",
+   "license": "per skill (skill-creator: Apache-2.0)",
+   "default": false,
+   "role": "extend this suite with your own skills",
+   "note": ""
+  },
+  {
+   "dest": "sympy",
+   "repo": "K-Dense-AI/scientific-agent-skills",
+   "commit": "157fc7be3a4b6784821be0b58fa19d69b26990e0",
+   "path": "skills/sympy",
+   "license": "MIT (some skills note the licence of the library they cover)",
+   "default": true,
+   "role": "P3/P6 exact symbolic computation",
+   "note": ""
+  },
+  {
+   "dest": "scientific-critical-thinking",
+   "repo": "K-Dense-AI/scientific-agent-skills",
+   "commit": "157fc7be3a4b6784821be0b58fa19d69b26990e0",
+   "path": "skills/scientific-critical-thinking",
+   "license": "MIT (some skills note the licence of the library they cover)",
+   "default": true,
+   "role": "P6 critique evidence and claims",
+   "note": ""
+  },
+  {
+   "dest": "hypothesis-generation",
+   "repo": "K-Dense-AI/scientific-agent-skills",
+   "commit": "157fc7be3a4b6784821be0b58fa19d69b26990e0",
+   "path": "skills/hypothesis-generation",
+   "license": "MIT (some skills note the licence of the library they cover)",
+   "default": true,
+   "role": "P4 form conjectures",
+   "note": ""
+  },
+  {
+   "dest": "literature-review",
+   "repo": "K-Dense-AI/scientific-agent-skills",
+   "commit": "157fc7be3a4b6784821be0b58fa19d69b26990e0",
+   "path": "skills/literature-review",
+   "license": "MIT (some skills note the licence of the library they cover)",
+   "default": true,
+   "role": "P1 literature",
+   "note": ""
+  },
+  {
+   "dest": "networkx",
+   "repo": "K-Dense-AI/scientific-agent-skills",
+   "commit": "157fc7be3a4b6784821be0b58fa19d69b26990e0",
+   "path": "skills/networkx",
+   "license": "MIT (some skills note the licence of the library they cover)",
+   "default": false,
+   "role": "P3 graphs",
+   "note": ""
+  },
+  {
+   "dest": "peer-review",
+   "repo": "K-Dense-AI/scientific-agent-skills",
+   "commit": "157fc7be3a4b6784821be0b58fa19d69b26990e0",
+   "path": "skills/peer-review",
+   "license": "MIT (some skills note the licence of the library they cover)",
+   "default": false,
+   "role": "P6/P8 referee-style review",
+   "note": ""
+  },
+  {
+   "dest": "paper-lookup",
+   "repo": "K-Dense-AI/scientific-agent-skills",
+   "commit": "157fc7be3a4b6784821be0b58fa19d69b26990e0",
+   "path": "skills/paper-lookup",
+   "license": "MIT (some skills note the licence of the library they cover)",
+   "default": false,
+   "role": "P1 paper lookup",
+   "note": "Calls external services."
+  },
+  {
+   "dest": "counterexample-search",
+   "repo": "chaobo8484/MathX-math-model-skills",
+   "commit": "49e44eaaf2aaf699b087cf5db9247273ac4f7a4c",
+   "path": "skills/counterexample-search",
+   "license": "MIT",
+   "default": true,
+   "role": "P4/P6 bounded counterexample hunt",
+   "note": "MathX skills expect a CONTEXT.md at the project root (see setup-mathx); RESEARCH.md plays that part here, so copy its glossary into CONTEXT.md if you use them."
+  },
+  {
+   "dest": "numerical-verification",
+   "repo": "chaobo8484/MathX-math-model-skills",
+   "commit": "49e44eaaf2aaf699b087cf5db9247273ac4f7a4c",
+   "path": "skills/numerical-verification",
+   "license": "MIT",
+   "default": true,
+   "role": "P4/P6 SUPPORTED/OPEN/REFUTED grading",
+   "note": "MathX skills expect a CONTEXT.md at the project root (see setup-mathx); RESEARCH.md plays that part here, so copy its glossary into CONTEXT.md if you use them."
+  },
+  {
+   "dest": "conjecture-formulation",
+   "repo": "chaobo8484/MathX-math-model-skills",
+   "commit": "49e44eaaf2aaf699b087cf5db9247273ac4f7a4c",
+   "path": "skills/conjecture-formulation",
+   "license": "MIT",
+   "default": true,
+   "role": "P4 sharpen a conjecture",
+   "note": "MathX skills expect a CONTEXT.md at the project root (see setup-mathx); RESEARCH.md plays that part here, so copy its glossary into CONTEXT.md if you use them."
+  },
+  {
+   "dest": "symbolic-computation",
+   "repo": "chaobo8484/MathX-math-model-skills",
+   "commit": "49e44eaaf2aaf699b087cf5db9247273ac4f7a4c",
+   "path": "skills/symbolic-computation",
+   "license": "MIT",
+   "default": true,
+   "role": "P3 CAS work",
+   "note": "MathX skills expect a CONTEXT.md at the project root (see setup-mathx); RESEARCH.md plays that part here, so copy its glossary into CONTEXT.md if you use them."
+  },
+  {
+   "dest": "proof-assistant",
+   "repo": "chaobo8484/MathX-math-model-skills",
+   "commit": "49e44eaaf2aaf699b087cf5db9247273ac4f7a4c",
+   "path": "skills/proof-assistant",
+   "license": "MIT",
+   "default": false,
+   "role": "P5 proof drafting",
+   "note": "MathX skills expect a CONTEXT.md at the project root (see setup-mathx); RESEARCH.md plays that part here, so copy its glossary into CONTEXT.md if you use them."
+  },
+  {
+   "dest": "setup-mathx",
+   "repo": "chaobo8484/MathX-math-model-skills",
+   "commit": "49e44eaaf2aaf699b087cf5db9247273ac4f7a4c",
+   "path": "skills/setup-mathx",
+   "license": "MIT",
+   "default": false,
+   "role": "MathX's CONTEXT.md setup",
+   "note": "MathX skills expect a CONTEXT.md at the project root (see setup-mathx); RESEARCH.md plays that part here, so copy its glossary into CONTEXT.md if you use them."
+  },
+  {
+   "dest": "math-skill",
+   "repo": "Wholiver/Math.Skill",
+   "commit": "cce75aece3b5e071dec41355853ae63bae387b15",
+   "path": ".",
+   "license": "MIT",
+   "default": true,
+   "role": "P5/P6 verification methods A-K, at least two independent",
+   "note": ""
+  },
+  {
+   "dest": "lean-proof",
+   "repo": "leanprover/skills",
+   "commit": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+   "path": "skills/lean-proof",
+   "license": "Apache-2.0",
+   "default": true,
+   "role": "P5 one-step-at-a-time Lean proving",
+   "note": ""
+  },
+  {
+   "dest": "lean4-setup",
+   "repo": "leanprover/skills",
+   "commit": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+   "path": "skills/lean-setup",
+   "license": "Apache-2.0",
+   "default": true,
+   "role": "P5 set up a Lean + Mathlib project",
+   "note": ""
+  },
+  {
+   "dest": "lean-mwe",
+   "repo": "leanprover/skills",
+   "commit": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+   "path": "skills/lean-mwe",
+   "license": "Apache-2.0",
+   "default": true,
+   "role": "P5 minimal failing examples",
+   "note": ""
+  },
+  {
+   "dest": "lean-bisect",
+   "repo": "leanprover/skills",
+   "commit": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+   "path": "skills/lean-bisect",
+   "license": "Apache-2.0",
+   "default": false,
+   "role": "P5 find the Lean/Mathlib version that broke something",
+   "note": ""
+  },
+  {
+   "dest": "mathlib-build",
+   "repo": "leanprover/skills",
+   "commit": "7d3da0282e7b724b07620e45cf212f2e05e19334",
+   "path": "skills/mathlib-build",
+   "license": "Apache-2.0",
+   "default": false,
+   "role": "P5 build Mathlib",
+   "note": ""
+  },
+  {
+   "dest": "lean4",
+   "repo": "cameronfreer/lean4-skills",
+   "commit": "3f913c66251b8712bb58e6ce83a453fa96e3f94f",
+   "path": "plugins/lean4/skills/lean4",
+   "license": "MIT",
+   "default": true,
+   "role": "P5 Lean workflow: search Mathlib first, keep statements, checkpoints",
+   "note": "Copying only the skill folder gives its instructions; its helper scripts need the full plugin (see its INSTALLATION.md)."
+  },
+  {
+   "dest": "lean-formalization",
+   "repo": "VeryMath/AI4Math-Lean-Agents",
+   "commit": "03d34e00cf915c47af23a930e9d02c044fb09179",
+   "path": "skills/lean-formalization",
+   "license": "MIT",
+   "default": false,
+   "role": "P5 informal-to-formal statements",
+   "note": ""
+  },
+  {
+   "dest": "verymath-lean-setup",
+   "repo": "VeryMath/AI4Math-Lean-Agents",
+   "commit": "03d34e00cf915c47af23a930e9d02c044fb09179",
+   "path": "skills/lean-setup",
+   "license": "MIT",
+   "default": false,
+   "role": "P5 alternative Lean setup",
+   "note": "Renamed on install: leanprover/skills has a skill with the same folder name."
+  },
+  {
+   "dest": "ui-ux-pro-max",
+   "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+   "commit": "4c3e245ba35b05be63768977a7e185acb95d77d4",
+   "path": ".claude/skills/ui-ux-pro-max",
+   "license": "MIT",
+   "default": false,
+   "role": "P8 posters, slides and web pages for results",
+   "note": ""
+  },
+  {
+   "dest": "huggingface-papers",
+   "repo": "huggingface/skills",
+   "commit": "b6c2970abe68217cdca8236c92c1cb82cbb1b0c7",
+   "path": "skills/huggingface-papers",
+   "license": "Apache-2.0",
+   "default": false,
+   "role": "P1 papers on the Hugging Face hub",
+   "note": ""
+  },
+  {
+   "dest": "huggingface-datasets",
+   "repo": "huggingface/skills",
+   "commit": "b6c2970abe68217cdca8236c92c1cb82cbb1b0c7",
+   "path": "skills/huggingface-datasets",
+   "license": "Apache-2.0",
+   "default": false,
+   "role": "P3 datasets",
+   "note": ""
+  },
+  {
+   "dest": "quality-assurance-auditor",
+   "repo": "yushui2022/MathModel-Skill",
+   "commit": "40af08f14ad57806df0f246a20c74b6ddf55496f",
+   "path": "skills/quality-assurance-auditor",
+   "license": "MIT",
+   "default": false,
+   "role": "modelling-contest QA (applied maths)",
+   "note": ""
+  },
+  {
+   "dest": "consistency-auditor",
+   "repo": "zhnnky329/MathModeling-skills",
+   "commit": "35c670327601caa9d917fc1ab68bad044dbc27df",
+   "path": ".claude/skills/consistency-auditor",
+   "license": "MIT",
+   "default": false,
+   "role": "checks that symbols, numbers and claims agree across a write-up",
+   "note": "One of ten skills in that repo (all for modelling contests); the rest install the same way."
+  },
+  {
+   "dest": "math-modeling-skill",
+   "repo": "XiaoMaColtAI/math-modeling-skill",
+   "commit": "666956095b4797f99b2f9cbba09da7665acc0113",
+   "path": ".",
+   "license": "none (no licence file)",
+   "default": false,
+   "role": "modelling-contest workflow (applied maths)",
+   "note": "No licence: installed from upstream for your own use; not redistributed in this repo."
+  }
+ ],
+ "tools": [
+  {
+   "name": "lean-lsp-mcp",
+   "repo": "oOo0oOo/lean-lsp-mcp",
+   "commit": "7932203d79db213852db215835bd79c943bb99b0",
+   "license": "MIT",
+   "install": "claude mcp add lean-lsp uvx lean-lsp-mcp",
+   "role": "P5 goals, diagnostics and Mathlib search inside the agent"
+  },
+  {
+   "name": "numina-lean-agent",
+   "repo": "project-numina/numina-lean-agent",
+   "commit": "1c9af8a52e715f22fede766425ba3d3b95526132",
+   "license": "none (no licence file)",
+   "install": "clone it and follow its README (needs its own API keys); not redistributed",
+   "role": "P5 heavy autonomous Lean proving"
+  },
+  {
+   "name": "ax-prover",
+   "repo": "Axiomatic-AI/ax-prover-base",
+   "commit": "b32351bece93fef1068efa88dcee13c713689330",
+   "license": "AGPL-3.0",
+   "install": "run as a separate program per its README; do not copy its code into your project",
+   "role": "P5 proposer/compiler/reviewer Lean loop"
+  },
+  {
+   "name": "qed",
+   "repo": "qed-lean/qed",
+   "commit": "c96706ea1ba6b684062ef07a4d0f4802871aec38",
+   "license": "MIT",
+   "install": "see its README",
+   "role": "P5 plain-language proof editor checked by Lean (not the QED multi-agent system you mentioned; that one was not found)"
+  },
+  {
+   "name": "vercel skills CLI",
+   "repo": "vercel-labs/skills",
+   "commit": "aa68c188ed117887708f51c7cc051a837e2f955f",
+   "license": "MIT",
+   "install": "npx skills add <owner/repo>",
+   "role": "general skill installer"
+  },
+  {
+   "name": "ECC",
+   "repo": "affaan-m/ECC",
+   "commit": "bf100d562a6643406a67a0ec3c63a6b68058112f",
+   "license": "MIT",
+   "install": "pick skills by hand; 1092 skills, mostly software engineering",
+   "role": "catalogue"
+  },
+  {
+   "name": "agentic-awesome-skills",
+   "repo": "sickn33/agentic-awesome-skills",
+   "commit": "8fbf1778569778b619a93e5e601bce520223497a",
+   "license": "MIT",
+   "install": "catalogue; was named antigravity-awesome-skills",
+   "role": "catalogue"
+  },
+  {
+   "name": "awesome-claude-code-skills",
+   "repo": "itgoyo/awesome-claude-code-skills",
+   "commit": "5db38294d495729f0cc348b34578f20a3b0682af",
+   "license": "none (no licence file)",
+   "install": "a list of links only",
+   "role": "catalogue"
+  },
+  {
+   "name": "mcp-memory (reference server)",
+   "repo": "modelcontextprotocol/servers",
+   "commit": "172e0d52ae4add9ce7bbade3bfa842fce34157ce",
+   "path": "src/memory",
+   "license": "MIT / Apache-2.0 (transition)",
+   "install": "see src/memory/README.md at the pinned commit",
+   "role": "optional: knowledge-graph memory over MCP; clues only, never evidence"
+  },
+  {
+   "name": "claude-mem",
+   "repo": "thedotmack/claude-mem",
+   "commit": "780b7497788f33795acdf4b7cb9d6c985760dbc0",
+   "license": "Apache-2.0",
+   "install": "see README at the pinned commit",
+   "role": "optional: automatic session memory for Claude Code; clues only, never evidence"
+  },
+  {
+   "name": "mcp-memory-service",
+   "repo": "doobidoo/mcp-memory-service",
+   "commit": "6a4517c2f64f014078aa23dd2f08a0a2257d5f94",
+   "license": "Apache-2.0",
+   "install": "see README at the pinned commit",
+   "role": "optional: semantic (vector) search over memories; can ingest knowledge/entries.jsonl"
+  }
+ ]
+}

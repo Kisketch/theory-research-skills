@@ -1,0 +1,8 @@
+scratch/**/*.bin
+data/derived/**
+!data/derived/README.md
+formal/.lake/
+__pycache__/
+*.pyc
+.DS_Store
+log/.stopgate.json

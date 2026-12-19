@@ -1,0 +1,97 @@
+# Write gate for results/. ledger.py promote refuses a claim unless every rule
+# below holds. Edit this file to make the gate stricter for your project; making
+# it looser should be a recorded decision (plan/decisions.md).
+#
+# Evidence kinds and the level each one gives:
+#   self-check                  V1  the author re-derived it, checked small cases, limits, units
+#   exact-check                 V2  exact integer / rational / symbolic arithmetic, no floating point
+#   independent-method          V2  a different algorithm or derivation reached the same answer
+#   independent-implementation  V2  separately written code (not a re-run of the same code)
+#   independent-review          V2  a fresh-context reviewer read every line of the proof, no gap left
+#   coverage-map                V2  numerical probe with recorded ranges, sample counts, seeds, edges
+#   counterexample-search       V3  bounded search over a declared space, pruning justified, none found
+#   blue-team                   V3  adversarial report with 0 open critical and 0 open major issues
+#                                   (only the latest blue-team report on a claim counts)
+#   certificate                 V4  machine-checkable certificate passed by a small independent checker
+#   formal                      V4  Lean: `lean_audit.py verify` PASS report (compiled, no sorry or banned
+#                                   construct, standard axioms only, trusted libraries only, statement
+#                                   reviewed, frozen and non-vacuous); see lean-formal
+#   source-read                 L   a published source was read at the statement itself, conditions matched
+#   external                    V5  peer-reviewed publication or independent human reproduction
+#
+# "a|b" in a require list means either kind satisfies that entry.
+
+[independence]
+# Evidence of these kinds must come from someone other than the claim's author
+# (another agent session with a fresh context, another person, another tool).
+kinds = ["independent-method", "independent-implementation", "independent-review", "blue-team"]
+
+[types.computation]          # a finite, exactly checkable fact
+require = ["exact-check", "independent-method|independent-implementation", "blue-team"]
+min_level = "V2"
+
+[types.counterexample]       # an explicit object that refutes a statement
+require = ["exact-check", "independent-implementation"]
+min_level = "V2"
+
+[types.lemma]
+require = ["self-check", "independent-review", "counterexample-search|exact-check", "blue-team"]
+min_level = "V3"
+
+[types.theorem]              # a main result of the project
+require = ["self-check", "independent-review", "counterexample-search|exact-check", "blue-team"]
+min_level = "V3"
+prefer = "formal"            # promoted without it, the result is stamped NOT FORMALISED
+
+[types.nonexistence]         # "no object with property P exists (in space S)"
+# A search that found nothing is NOT enough: it only says "none in the space searched".
+require = ["certificate|formal|independent-review", "blue-team"]
+min_level = "V3"
+
+[types.numerical]            # evidence, never a theorem: goes to results/ as SUPPORTED (numerical)
+require = ["coverage-map", "independent-implementation|independent-method"]
+min_level = "V2"
+
+[types.literature]           # someone else's published result we rely on
+require = ["source-read"]
+min_level = "L"
+
+[lean]
+# Libraries a Lean proof may depend on (lean_audit.py deps). Always allowed: Lean core, Mathlib and the
+# packages Mathlib itself pins, from github.com/leanprover-community or github.com/leanprover.
+# Anything else must be approved by the user, by name, with a reason. An entry without approved_by and
+# reason is rejected. Example:
+# extra_packages = [ { name = "foo", url = "https://github.com/org/foo", import_roots = ["Foo"],
+#                      approved_by = "<the user>", reason = "why it is needed and why it can be trusted" } ]
+extra_packages = []
+
+[budget]
+# After this many rounds in one step without the step's check passing, rlog.py warns:
+# stop, review the plan, and either change approach or record the step as abandoned.
+rounds_per_step = 5
+
+[knowledge]
+# Every this many closed rounds, rlog.py reminds you to distil the log into the
+# knowledge base (kb.py pending -> cases, methods, theorems, pitfalls -> kb.py render).
+consolidate_every = 3
+# Cross-project library shared by all your research projects (optional).
+# $RESEARCH_LIBRARY overrides this. Only verified theorems and methods that have
+# worked at least once can be published there.
+# library = "~/research-library"
+
+[bets]
+# A bet is a committed line of work (bets.py). The explorer opens it with a budget and kill criteria;
+# the red team reviews it; rlog.py refuses a round on a bet that this policy does not allow.
+# Rounds without --bet are probes and are never gated.
+free_rounds = 1           # rounds a new bet may use before its first red-team review
+min_objections = 3        # objections the red team MUST raise in every review, strongest first
+kills_before_park = 2     # this many KILL verdicts in a row park the bet (close it with a revive-if)
+max_rounds_per_bet = 12   # hard cap; past it only the human can extend (bets.py extend --by human:<name>)
+exploration_window = 4    # warn when this many rounds in a row went to the same bet
+
+[goal]
+# The goal contract (goal.py). The user's goal is the only finish line; the Stop hook (stop_gate.py)
+# sends the agent back to work while the goal is unmet and no valid pause is recorded.
+cmd_timeout = 600                    # seconds a cmd: criterion may run
+min_failed_attempts_for_blocked = 2  # logged failed attempts needed before a pause with --reason blocked
+max_idle_blocks = 3                  # refusals in a row with no new work before the hook lets go (logged as a stall)

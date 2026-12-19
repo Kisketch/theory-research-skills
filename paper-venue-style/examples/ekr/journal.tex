@@ -1,0 +1,85 @@
+% HOUSE STYLE: pure-mathematics journal (Annals / JAMS family), short paper.
+% A style specimen: the mathematics is the classical theorem of Erdos, Ko and Rado with Katona's proof,
+% written in the pattern of the short journal papers in data/corpus.json (Huang 2019, Park-Pham 2024).
+\documentclass{amsart}
+\usepackage{amssymb,graphicx}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathcal{F}}
+
+\title{Intersecting families and cyclic orders}
+\author{A.~Sample}
+\begin{document}
+\begin{abstract}
+A family of $k$-element subsets of an $n$-element set in which every two members meet has at most
+$\binom{n-1}{k-1}$ members when $n\ge 2k$. We present the proof that counts, for each cyclic order of the
+ground set, the members of the family that form an interval of that order.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+A family $\F$ of sets is \emph{intersecting} if every two of its members have a common element. All
+$k$-element subsets of $[n]=\{1,\dots,n\}$ that contain the element~$1$ form an intersecting family with
+$\binom{n-1}{k-1}$ members, a \emph{star}. When $n<2k$ every two $k$-sets meet, so the question is
+interesting only for $n\ge 2k$.
+
+\begin{theorem}[Erd\H{o}s, Ko and Rado~\cite{EKR1961}]\label{thm:ekr}
+Let $n\ge 2k$ and let $\F$ be an intersecting family of $k$-element subsets of $[n]$. Then
+\[
+  |\F|\le \binom{n-1}{k-1}.
+\]
+\end{theorem}
+
+The bound is attained by every star. For $n>2k$ the stars are the only families that attain it, by a
+theorem of Hilton and Milner~\cite{HM1967}, which also gives the largest intersecting family that is not
+contained in a star. The proof below is Katona's~\cite{Katona1972}. It replaces the whole family by
+many small pictures, one for each cyclic order of $[n]$, in which the family can be seen to be small.
+
+\section{Counting intervals of a cyclic order}
+
+Let $\sigma$ be a bijection from $\{0,1,\dots,n-1\}$ to $[n]$, read as a cyclic order of $[n]$. For each
+residue $i$ modulo $n$, the \emph{arc} $A_i$ is the set $\{\sigma(i),\sigma(i+1),\dots,\sigma(i+k-1)\}$,
+with indices taken modulo $n$. A cyclic order has $n$ arcs, and they are distinct because $k<n$.
+
+\begin{lemma}\label{lem:arcs}
+If $n\ge 2k$ and $\F$ is intersecting, then at most $k$ of the $n$ arcs of $\sigma$ belong to~$\F$.
+\end{lemma}
+
+\begin{proof}
+Suppose some arc belongs to $\F$; after shifting the indices we may assume that it is $A_0$
+(Figure~\ref{fig:cycle}(a)). Every other arc in $\F$ meets $A_0$, so it is one of $A_j$ with
+$1\le |j|\le k-1$. For $1\le j\le k-1$ the arcs $A_j$ and $A_{j-k}$ cover $2k\le n$ consecutive positions
+of the cycle without overlap, so they are disjoint (Figure~\ref{fig:cycle}(b)), and at most one of them is
+in~$\F$. These $k-1$ pairs contain every candidate, so $\F$ holds at most $1+(k-1)=k$ arcs.
+\end{proof}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics{fig-cycle.pdf}
+  \caption{Lemma~\ref{lem:arcs} for $n=8$ and $k=3$. (a) An arc $A_0$ of the cyclic order $\sigma$ lies
+  in $\F$. (b) The arcs $A_1$ and $A_{1-k}$ each meet $A_0$ but are disjoint from each other, so at most one
+  of them lies in $\F$; the same holds for every pair $A_j$, $A_{j-k}$.}
+  \label{fig:cycle}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ekr}]
+Count the pairs $(\sigma,A)$ in which $\sigma$ is one of the $n!$ bijections and $A\in\F$ is an arc
+of~$\sigma$. By Lemma~\ref{lem:arcs} there are at most $k\cdot n!$ such pairs. On the other hand a fixed
+$k$-set $A$ is an arc of exactly $n\cdot k!\,(n-k)!$ bijections: choose the position where the arc starts,
+the order of $A$ inside it and the order of the remaining $n-k$ elements. Hence
+\[
+  |\F|\cdot n\cdot k!\,(n-k)! \le k\cdot n!, \qquad\text{that is,}\qquad
+  |\F|\le \frac{k\cdot n!}{n\cdot k!\,(n-k)!}=\binom{n-1}{k-1}. \qedhere
+\]
+\end{proof}
+
+\begin{remark}
+The only place where $n\ge 2k$ is used is the disjointness of $A_j$ and $A_{j-k}$. For $n<2k$ these arcs
+meet, and indeed every $k$-set then meets every other.
+\end{remark}
+
+\input{refs}
+\end{document}
