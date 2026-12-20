@@ -2,6 +2,14 @@
 """Claim ledger and the write gate for results/.
 
     ledger.py add C007 --type lemma --statement "..." --author agent-A [--depends C003,C004]
+              [--assumes C009]             # used as a hypothesis: the result is stamped CONDITIONAL on it
+              [--generalizes C003,C004]    # this claim contains those as special cases
+              [--instance-of C020]         # this claim is a special case of C020
+    ledger.py add C009 --type literature --statement "..." --author agent-A \
+              --source "Author Year, journal vol:pages, Theorem 2" --ref-id doi:10.xxxx/yyyy \
+              --standing peer-reviewed|formalized|preprint|announced [--ref-key bibkey] \
+              [--spot "5/2*n**2 - 3*n @ n=3 == 19"]   # a value the source itself states; checked now and at promote
+    ledger.py size C007 --size minor|moderate|significant|major --by red-team-x --why "compared with ..."
     ledger.py restate C007 --statement "..." --why "..."     # old evidence no longer counts
     ledger.py evidence C007 --kind independent-review --by agent-B --level V2 \
               --artifact evidence/C007/review.md [--note "..."] [--open-critical 0 --open-major 0]
@@ -12,6 +20,7 @@
     ledger.py belief C007 --p 0.7 --why "..." [--by agent-A]   # credence that it is true; never counted by the gate
     ledger.py calibration                     # how good were the credences of claims that have been settled?
     ledger.py show C007 | status | check
+    ledger.py count [--status verified] [--type lemma]   # one number, for `% count:` markers in the paper
 
 Source of truth: ledger/claims.jsonl (hash-chained, append-only). results/ is
 written only by `promote` and `demote`; `check` reports any file there that the
@@ -21,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import re
 import sys
 import tomllib
 from pathlib import Path
@@ -29,7 +39,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _store as st  # noqa: E402
 
 LEVELS = ["V0", "V1", "V2", "V3", "V4", "V5"]
-KIND_LEVEL = {"self-check": "V1", "exact-check": "V2", "independent-method": "V2",
+STANDINGS = ("peer-reviewed", "formalized", "preprint", "announced")
+SIZES = ("minor", "moderate", "significant", "major")
+KIND_LEVEL = {"reference-check": "L", "self-check": "V1", "exact-check": "V2", "independent-method": "V2",
               "independent-implementation": "V2", "independent-review": "V2", "coverage-map": "V2",
               "counterexample-search": "V3", "blue-team": "V3", "certificate": "V4", "formal": "V4",
               "source-read": "L", "external": "V5"}
@@ -45,6 +57,50 @@ def lpath(root):
 
 def shash(text: str) -> str:
     return hashlib.sha256(" ".join(text.split()).encode()).hexdigest()
+
+
+def spot_value(spec: str):
+    """Evaluate 'EXPR @ n=3, m=2 == VALUE' exactly. Returns (ok, got, want, message)."""
+    import ast
+    from fractions import Fraction
+    if "==" not in spec:
+        return False, None, None, "a spot check looks like 'EXPR @ n=3 == VALUE'"
+    left, want_s = spec.rsplit("==", 1)
+    expr, _, env_s = left.partition("@")
+    env = {}
+    for part in [x for x in env_s.replace(";", ",").split(",") if x.strip()]:
+        k, _, v = part.partition("=")
+        env[k.strip()] = Fraction(v.strip())
+
+    def ev(node):
+        if isinstance(node, ast.Expression):
+            return ev(node.body)
+        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+            return Fraction(str(node.value))
+        if isinstance(node, ast.Name) and node.id in env:
+            return env[node.id]
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.USub, ast.UAdd)):
+            v = ev(node.operand)
+            return -v if isinstance(node.op, ast.USub) else v
+        if isinstance(node, ast.BinOp):
+            a, b = ev(node.left), ev(node.right)
+            ops = {ast.Add: lambda: a + b, ast.Sub: lambda: a - b, ast.Mult: lambda: a * b,
+                   ast.Div: lambda: a / b, ast.Pow: lambda: a ** int(b) if b.denominator == 1 else None}
+            f = ops.get(type(node.op))
+            if f is None or f() is None:
+                raise ValueError("only + - * / and integer powers are allowed")
+            return f()
+        raise ValueError(f"cannot evaluate {ast.dump(node)[:40]}")
+    try:
+        got = ev(ast.parse(expr.strip().replace("^", "**"), mode="eval"))
+        want = ev(ast.parse(want_s.strip().replace("^", "**"), mode="eval"))
+    except Exception as e:  # noqa: BLE001
+        return False, None, None, f"cannot evaluate {spec!r}: {e}"
+    fmt = lambda x: str(x) if x.denominator == 1 else f"{float(x):g}"
+    ok = got == want
+    return ok, fmt(got), fmt(want), ("" if ok else
+        f"the formula as recorded gives {fmt(got)} at {env_s.strip() or 'these values'}, but the source states "
+        f"{fmt(want)}. The formula was probably copied wrongly: read it again in the source")
 
 
 def formal_report_ok(path: Path, cid: str) -> bool:
@@ -72,7 +128,10 @@ def claims(root):
         if k == "claim_add":
             C[cid] = {"id": cid, "type": e["type"], "statement": e["statement"], "shash": e["shash"],
                       "author": e["author"], "depends": e["depends"], "status": "open",
-                      "evidence": [], "history": [e], "beliefs": []}
+                      "evidence": [], "history": [e], "beliefs": [], "assumes": e.get("assumes", []),
+                      "generalizes": e.get("generalizes", []), "instance_of": e.get("instance_of"),
+                      "source": e.get("source"), "standing": e.get("standing"), "ref_id": e.get("ref_id"),
+                      "ref_key": e.get("ref_key"), "spots": e.get("spots", []), "size": None}
         elif cid in C:
             c = C[cid]
             c["history"].append(e)
@@ -84,6 +143,10 @@ def claims(root):
                 c["evidence"].append(e)
             elif k == "belief":
                 c["beliefs"].append(e)
+            elif k == "size":
+                c["size"] = e
+            elif k == "standing":
+                c["standing"] = e["standing"]
             elif k == "promote":
                 c["status"] = "verified"; c["promoted"] = e
             elif k == "reopen":
@@ -165,11 +228,28 @@ def gate(root, C, cid):
         level = max(lv, key=LEVELS.index) if lv else "V0"
         if LEVELS.index(level) < LEVELS.index(rule["min_level"]):
             reasons.append(f"level {level} < required {rule['min_level']}")
+    if c["type"] == "literature":
+        accept = pol.get("literature", {}).get("accept_standing", ["peer-reviewed", "formalized"])
+        if c.get("standing") not in accept:
+            reasons.append(f"standing '{c.get('standing')}' is not accepted as established "
+                           f"(policy.toml [literature] accept_standing = {accept}). A result that is only announced "
+                           "or in a preprint may be used only as an assumption: --assumes, and the paper must say so")
+        for sp in c.get("spots", []):
+            ok_, _, _, msg = spot_value(sp)
+            if not ok_:
+                reasons.append(f"spot check {sp!r} fails: {msg}")
     for d in c["depends"]:
         if d not in C:
             reasons.append(f"depends on unknown claim {d}")
         elif C[d]["status"] != "verified":
-            reasons.append(f"depends on {d}, which is {C[d]['status']}, not verified")
+            hint = (" (a literature result that is not established can be used with --assumes instead, and the "
+                    "result is then stamped CONDITIONAL)" if C[d]["type"] == "literature" else "")
+            reasons.append(f"depends on {d}, which is {C[d]['status']}, not verified{hint}")
+    for d in c.get("assumes", []):
+        if d not in C:
+            reasons.append(f"assumes unknown claim {d}")
+        elif C[d]["status"] in ("refuted", "retracted"):
+            reasons.append(f"assumes {d}, which is {C[d]['status']}")
     hard = [r for r in reasons if not r.startswith("ignored evidence")]
     return (not hard), reasons, level
 
@@ -184,6 +264,8 @@ def write_result(root, c, level, note, banner=None):
     stamp = []
     if c["type"] == "numerical":
         stamp.append("SUPPORTED (numerical evidence, not a proof)")
+    if c.get("assumes"):
+        stamp.append("CONDITIONAL on " + ", ".join(c["assumes"]))
     if prefer and prefer not in kinds:
         stamp.append(f"NOT {prefer.upper()}ISED" if prefer == "formal" else f"no {prefer} evidence")
     L = [f"# {c['id']} ({c['type']})", ""]
@@ -238,6 +320,18 @@ def main(argv=None):
     a = sub.add_parser("add"); a.add_argument("id"); a.add_argument("--type", required=True)
     a.add_argument("--statement", required=True); a.add_argument("--author", required=True)
     a.add_argument("--depends", default="")
+    a.add_argument("--assumes", default="", help="claims used as hypotheses; the result is stamped CONDITIONAL")
+    a.add_argument("--generalizes", default="", help="claims that are special cases of this one")
+    a.add_argument("--instance-of", help="the general claim this one is a special case of")
+    a.add_argument("--source", help="literature: author, year, venue, theorem number")
+    a.add_argument("--standing", choices=STANDINGS, help="literature: how established the result is")
+    a.add_argument("--ref-id", help="literature: doi:..., arXiv:..., isbn:... or a publisher URL")
+    a.add_argument("--ref-key", help="literature: the bibliography key the paper cites it with")
+    a.add_argument("--spot", action="append", default=[], help="'EXPR @ n=3 == VALUE', a value the source states")
+    z = sub.add_parser("size"); z.add_argument("id"); z.add_argument("--size", choices=SIZES, required=True)
+    z.add_argument("--by", required=True); z.add_argument("--why", required=True)
+    sd = sub.add_parser("standing"); sd.add_argument("id"); sd.add_argument("--standing", choices=STANDINGS, required=True)
+    sd.add_argument("--why", required=True)
     r = sub.add_parser("restate"); r.add_argument("id"); r.add_argument("--statement", required=True)
     r.add_argument("--why", required=True)
     e = sub.add_parser("evidence"); e.add_argument("id"); e.add_argument("--kind", required=True)
@@ -252,6 +346,7 @@ def main(argv=None):
     b.add_argument("--why", required=True); b.add_argument("--by", default="")
     s = sub.add_parser("show"); s.add_argument("id")
     sub.add_parser("status"); sub.add_parser("check"); sub.add_parser("calibration")
+    cn = sub.add_parser("count"); cn.add_argument("--status"); cn.add_argument("--type")
     o = ap.parse_args(argv)
     root = Path(o.root).resolve() if o.root else st.find_root()
     C = claims(root)
@@ -263,9 +358,49 @@ def main(argv=None):
         if o.type not in pol.get("types", {}):
             die(f"unknown type {o.type}; policy.toml has {', '.join(pol['types'])}")
         deps = [x for x in o.depends.split(",") if x]
-        st.append(lpath(root), {"kind": "claim_add", "id": o.id, "type": o.type, "statement": o.statement,
-                                "shash": shash(o.statement), "author": o.author, "depends": deps})
-        print(f"{o.id} added ({o.type}, open)")
+        assumes = [x for x in o.assumes.split(",") if x]
+        gens = [x for x in o.generalizes.split(",") if x]
+        for x in deps + assumes + gens + ([o.instance_of] if o.instance_of else []):
+            if x not in C:
+                die(f"{x} is not in the ledger")
+        rec = {"kind": "claim_add", "id": o.id, "type": o.type, "statement": o.statement,
+               "shash": shash(o.statement), "author": o.author, "depends": deps}
+        if o.type == "literature":
+            missing = [f for f, v in (("--source", o.source), ("--standing", o.standing), ("--ref-id", o.ref_id))
+                       if not v]
+            if missing:
+                die(f"a literature claim needs {', '.join(missing)}: who proved it, where (with the theorem "
+                    "number), how established it is, and a DOI, arXiv id, ISBN or publisher URL")
+            if not re.match(r"^(doi:10\.\S+/\S+|arxiv:\S+|isbn:[\d-]{10,17}X?|https://\S+)$",
+                                          o.ref_id, re.I):
+                die("--ref-id must look like doi:10.xxxx/..., arXiv:2301.01234, isbn:978-... or https://...")
+            for sp in o.spot:
+                ok_, _, _, msg = spot_value(sp)
+                if not ok_:
+                    die(f"spot check {sp!r} fails: {msg}")
+            rec.update(source=o.source, standing=o.standing, ref_id=o.ref_id, ref_key=o.ref_key, spots=o.spot)
+        if assumes:
+            rec["assumes"] = assumes
+        if gens:
+            rec["generalizes"] = gens
+        if o.instance_of:
+            rec["instance_of"] = o.instance_of
+        st.append(lpath(root), rec)
+        print(f"{o.id} added ({o.type}, open)" + (f"; CONDITIONAL on {', '.join(assumes)}" if assumes else ""))
+    elif o.cmd == "size":
+        c = C.get(o.id) or die(f"no claim {o.id}")
+        if o.by == c["author"]:
+            die("the size of a contribution is judged by someone other than its author (the red team)")
+        if len(o.why.split()) < 6:
+            die("--why: compare with the previous best result or the field's standard, in a sentence")
+        st.append(lpath(root), {"kind": "size", "id": o.id, "size": o.size, "by": o.by, "why": o.why})
+        print(f"{o.id} rated {o.size} by {o.by}")
+    elif o.cmd == "standing":
+        c = C.get(o.id) or die(f"no claim {o.id}")
+        if c["type"] != "literature":
+            die("standing applies to literature claims")
+        st.append(lpath(root), {"kind": "standing", "id": o.id, "standing": o.standing, "why": o.why})
+        print(f"{o.id} standing is now {o.standing}")
     elif o.cmd == "restate":
         c = C.get(o.id) or die(f"no claim {o.id}")
         st.append(lpath(root), {"kind": "restate", "id": o.id, "statement": o.statement,
@@ -293,6 +428,13 @@ def main(argv=None):
             if not fp.exists():
                 die(f"artifact not found: {pth}")
             arts.append({"path": str(fp.relative_to(root)), "sha256": st.sha256_file(fp) if fp.is_file() else None})
+        scripts = [root / pth for pth in o.artifact or [] if Path(pth).suffix in (".py", ".sage", ".jl", ".m", ".gp", ".mpl")]
+        if o.kind in ("exact-check", "independent-implementation", "independent-method", "certificate") and scripts \
+                and not any(re.search(r"^\s*(assert\b|raise\b|sys\.exit\(|error\(|@assert\b)|\bassert\s*\(",
+                                      q.read_text(encoding="utf-8", errors="replace"), re.M) for q in scripts if q.is_file()):
+            die(f"{o.kind} evidence from a script needs the script to check the property it claims, so that it fails "
+                "when the property fails: for example `assert sympy.gcd(p1, p2) == 1` for a coprime pair, or "
+                "`assert rank(T) == 7`. A script that only prints values is not a check")
         if o.kind == "formal" and not any(formal_report_ok(root / pth, o.id) for pth in o.artifact or []):
             die("formal evidence needs, among its --artifact files, the report written by "
                 "`lean_audit.py verify --report FILE` that lists this claim and ends with "
@@ -357,6 +499,9 @@ def main(argv=None):
         st.append(lpath(root), {"kind": "belief", "id": o.id, "p": o.p, "why": o.why, "by": o.by})
         print(f"{o.id} credence {o.p:.2f}" + (f" (was {prev:.2f})" if prev is not None else "") +
               ". Credence guides what to try next; it never counts as evidence.")
+    elif o.cmd == "count":
+        print(sum(1 for c in C.values() if (not o.status or c["status"] == o.status)
+                  and (not o.type or c["type"] == o.type)))
     elif o.cmd == "calibration":
         rows = []
         for c in C.values():
@@ -372,7 +517,9 @@ def main(argv=None):
     elif o.cmd == "show":
         c = C.get(o.id) or die(f"no claim {o.id}")
         ok, reasons, level = gate(root, C, o.id)
-        print(f"{c['id']} [{c['type']}] {c['status']} · current level {level} · gate {'PASS' if ok else 'FAIL'}")
+        print(f"{c['id']} [{c['type']}] {c['status']} · current level {level} · gate {'PASS' if ok else 'FAIL'}"
+              + (f" · size {c['size']['size']}" if c.get("size") else "")
+              + (f" · {c['standing']}" if c.get("standing") else ""))
         print(f"  {c['statement']}")
         for e in c["evidence"]:
             print(f"  ev #{e['seq']} {e['ev_kind']} by {e['by']}: {e['note']}")

@@ -22,6 +22,13 @@ The entry point is `research-os`. It provides research rules and tools:
 - a goal contract: the user's goal, with conditions that a file, a ledger claim or a command can show, is the
   only finish line. A Stop hook sends the agent back to work when it tries to stop after a sub-step (for
   example after only restating the problem), unless it records a reason the script accepts;
+- a synthesizer (the methodology and command team) that does no small proofs: it reads every result,
+  finds families of similar claims and repeated methods, and lifts them into general lemmas that later work
+  cites instead of re-proving cases;
+- integrity checks: references that exist and are cited for what they prove (an announced result can only
+  be assumed, and formulas are spot-checked against the source), claim sizes rated by the red team and
+  enforced in the paper's wording, counts taken from one source of truth, scripts that assert what they
+  claim, and submission archives checked unpacked in a clean folder;
 - long-term memory: successful and failed cases, methods and theorems (with their hypotheses, where they
   were used and what they unlocked) are curated into a research handbook, searched automatically before
   each attempt, and reusable across projects.
@@ -63,6 +70,10 @@ python $R/ledger.py evidence C007 --kind independent-review --by agent-B --artif
 python $R/ledger.py promote C007      # refused, with the reason recorded, if the gate is not passed
 python $R/goal.py set --goal "<the user's words>" --source "..." --done-when "claim:C007 OR claim:C007=refuted" --done-when "file:paper/main.pdf"
 python $R/goal.py check-stop          # exit 2 while the goal is unmet: the Stop hook runs this at every attempt to stop
+python $R/ledger.py add C009 --type literature --source "Bläser 2003, Thm 1" --standing peer-reviewed \
+       --ref-id doi:10.1016/S0885-064X(02)00007-9 --spot "5/2*n**2 - 3*n @ n=4 == 28" --statement "..." --author agent-A
+python $R/generalize.py candidates    # families of similar results and repeated methods, for the synthesizer
+python $R/paper_claims.py paper/main.tex   # claim sentences backed by verified claims, at the size the red team rated
 
 # Long-term memory: a brief is printed when a round opens; curation is prompted every 3 rounds
 python $R/kb.py brief "method to try"   # related pitfalls, dead ends, methods, theorems, cases
@@ -163,11 +174,11 @@ findings) and after the language, layout and design rules (none).
 research-os/
 ├── SKILL.md                       # entry: nine phases, the round loop, write rules, verification levels, when to ask
 ├── references/                    # project-layout / research-log / roles / write-rules / verification / computation / thinking / knowledge / methodology / integrations
-├── scripts/                       # rinit.py, rlog.py, bets.py, goal.py, stop_gate.py, ledger.py, kb.py, guard_writes.py, lean_audit.py, install_upstream.py, _store.py, seeds/
+├── scripts/                       # rinit.py, rlog.py, bets.py, goal.py, stop_gate.py, generalize.py, paper_claims.py, ledger.py, kb.py, guard_writes.py, lean_audit.py, install_upstream.py, _store.py, seeds/
 ├── templates/project/             # every file of a new project: CLAUDE.md, AGENTS.md, GEMINI.md, policy.toml, RESEARCH.md, hooks, red-team, blue-team and librarian subagents, …
 ├── upstream.lock.json             # upstream skill list (pinned commits, licences, purpose)
 ├── examples/strassen-demo/        # runnable example project
-└── tests/test_tools.py, test_bets.py, test_goal.py, lean_e2e.py
+└── tests/test_tools.py, test_bets.py, test_goal.py, test_integrity.py, lean_e2e.py
 research-redteam/                  # SKILL.md, templates/redteam-review.md
 research-blueteam/                 # SKILL.md, templates/ (blue-team report, claim card, round entry)
 lean-formal/                       # SKILL.md
@@ -188,6 +199,8 @@ paper-craft/
 ├── scripts/
 │   ├── figstyle.py                # journal styles + exact column widths + automatic panel labels + vector export + critique()
 │   ├── design_audit.py            # checks figures, source and PDF against the design brief (fonts, widths, palette, rhythm)
+│   ├── ref_audit.py               # references exist (matched against a lookup), are cited, and are cited as proved only if proved
+│   ├── package_check.py           # a submission archive checked unpacked in a clean folder: build, sorry, code names, links, versions
 │   ├── storyboard.py              # step-by-step derivation figures: panels, labelled arrows, callouts, caption skeleton
 │   ├── check_figure.py            # checks an exported PDF/PNG: size, font embedding, resolution
 │   ├── cvd_check.py               # color-blindness simulation (Machado 2009) + grayscale preview + palette distinctness

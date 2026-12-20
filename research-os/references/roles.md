@@ -134,6 +134,15 @@ python $R/bets.py review B03 --by red-team-s13 --verdict go --p-fail 0.55 \
        --relied-on "S04.R02.A1: rigorous bound 0.297 at n = 6, below 0.30" --report redteam/RT005-B03.md
 ```
 
+## 4b. The third role: the synthesizer
+
+The explorer and the red team argue about where to spend time. Neither looks across the results for the
+statement that contains many of them. The synthesizer (the methodology and command team) does: it does no
+small proofs, reads every step's results every `review_every` rounds, and lifts families of instances into
+general claims and repeated work into one method or tool. Its proposals are ordinary open claims; the red
+team judges whether proving them is worth the time, and the blue team checks that each really implies its
+instances. Rules: `generalization.md` and `.claude/agents/synthesizer.md`.
+
 ## 5. Session start and end
 
 - At session start, add `python $R/bets.py check` to the three `check` commands and read

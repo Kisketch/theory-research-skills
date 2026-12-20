@@ -12,6 +12,7 @@ lean-toolchain; in a research-os project this is formal/).
     lean_audit.py statements                 # frozen text unchanged, not vacuous, dependencies frozen
     lean_audit.py build                      # `lake build`; fails on any error, any sorry, any uncompiled file
     lean_audit.py axioms FILE NAME [NAME ...]  # `#print axioms`; only propext, Classical.choice, Quot.sound
+    lean_audit.py stats [--json]             # what may be counted: theorems, arithmetic bookkeeping, frozen results
 
 `scan`, `deps`, `freeze`, `freeze-file` and `statements` read text and need no
 Lean. `build`, `axioms` and `verify` need `lake` on PATH. `verify` never passes
@@ -824,6 +825,52 @@ def freeze(a) -> int:
     return 0
 
 
+CLOSING = re.compile(r"^:=\s*(by\s+)?(decide|norm_num|rfl|simp|omega|native_decide|ring_nf|norm_num\s*\[[^\]]*\]|"
+                     r"simp\s*\[[^\]]*\]|Nat\.le_refl|le_refl\s*_?|by\s+exact\s+rfl|trivial)\s*$")
+
+
+def stats(as_json=False) -> int:
+    """Count theorems honestly: a closed arithmetic fact checked by decide/norm_num is bookkeeping, not a result."""
+    decl = re.compile(rf"^[ \t]*{ATTRS}{MODS}(theorem|lemma)\s+([^\s:(\[{{]+)", re.M)
+    lock = load_lock()
+    frozen = {k for k, v in lock.get("decls", {}).items() if v.get("role") == "statement"}
+    total, book, rows = 0, 0, []
+    for f in lean_files(["."]):
+        if f.name.startswith("lakefile"):
+            continue
+        text = strip_comments(f.read_text(encoding="utf-8", errors="replace"))
+        for m in decl.finditer(text):
+            end = decl_end(text, m.start())
+            full = text[m.start():end]
+            sig, _, proof = full.partition(":=")
+            proof = ":= " + " ".join(proof.split())
+            head = sig[m.end() - m.start():]
+            binders = re.search(r"[(\[{⦃]|∀|∃|\bfun\b|λ", head.split(":", 1)[0] if ":" in head else "") or \
+                re.search(r"∀|∃|\bfun\b|λ", head)
+            closed_numeric = not binders and not re.search(r"[A-Za-z_][\w.']*\s*[A-Za-z_(]", head.split(":", 1)[-1]
+                                                           .replace("Nat", "").replace("Int", ""))
+            is_book = bool(CLOSING.match(proof.strip())) and (closed_numeric or not binders)
+            total += 1
+            book += is_book
+            rows.append({"file": str(f), "name": m.group(2), "bookkeeping": is_book,
+                         "frozen": m.group(2) in frozen or any(x.endswith("." + m.group(2)) for x in frozen)})
+    n_frozen = sum(1 for r in rows if r["frozen"])
+    out = {"theorems": total, "bookkeeping": book, "substantive": total - book, "frozen_statements": n_frozen}
+    if as_json:
+        print(json.dumps(out))
+        return 0
+    print(f"theorems and lemmas in the source: {total}")
+    print(f"  arithmetic bookkeeping (no variables, closed by decide/norm_num/rfl/simp): {book}")
+    print(f"  substantive: {total - book}")
+    print(f"  frozen statements tied to ledger claims: {n_frozen}")
+    print("Report as formalized results only the frozen statements that a `verify` run passed. Never quote the raw "
+          "number of theorems, and never one that includes bookkeeping or files that were not compiled.")
+    for r in rows:
+        if r["bookkeeping"]:
+            print(f"  bookkeeping: {r['name']} ({r['file']})")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -842,6 +889,7 @@ def main(argv=None):
     sub.add_parser("build")
     x = sub.add_parser("axioms"); x.add_argument("file"); x.add_argument("names", nargs="+")
     v = sub.add_parser("verify"); v.add_argument("--report")
+    sx = sub.add_parser("stats"); sx.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
 
     if a.cmd == "scan":
@@ -868,6 +916,8 @@ def main(argv=None):
         return axioms(a.file, a.names)
     if a.cmd == "verify":
         return verify(a.report)
+    if a.cmd == "stats":
+        return stats(a.json)
 
 
 if __name__ == "__main__":

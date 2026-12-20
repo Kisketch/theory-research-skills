@@ -17,7 +17,7 @@ from pathlib import Path
 
 PROTECTED = ("results/", "log/events.jsonl", "ledger/claims.jsonl", "knowledge/entries.jsonl",
              "knowledge/HANDBOOK.md")
-TOOLS_OK = re.compile(r"(rlog|ledger|kb|bets|goal)\.py")
+TOOLS_OK = re.compile(r"(rlog|ledger|kb|bets|goal|generalize|paper_claims)\.py")
 WRITE_BASH = re.compile(r"(>|>>|\btee\b|\bcp\b|\bmv\b|\brm\b|\bsed\s+-i|\btruncate\b|\bdd\b|\bln\b)")
 
 

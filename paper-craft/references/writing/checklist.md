@@ -8,6 +8,9 @@ Tick an item only after checking it in the current manuscript file. In the lists
 - [ ] The final paragraph of the introduction states this paper's results; in a mathematics paper the main theorem is stated within the first two pages.
 - [ ] Every results subsection heading is a declarative sentence (experimental papers).
 - [ ] The discussion states the limitations.
+- [ ] Every reference was looked up and recorded, and `python scripts/ref_audit.py check paper.tex` (with `--project` in a research-os project) reports nothing: each entry exists, matches its authors, title and year, is cited, and is cited as proved only if it was proved (peer-reviewed or formalized).
+- [ ] Every contribution is described by comparison with prior work at the size the red team rated; in a research-os project `paper_claims.py paper.tex` reports nothing, and every count in the text comes from a command.
+- [ ] The archive to be submitted or posted passes `python scripts/package_check.py <archive> --build`: it builds in a clean folder, has no sorry, no internal code names, no private links, no broken characters, one version per document and chapters in order.
 - [ ] For a top mathematics journal, STOC/FOCS or NeurIPS: `python paper-venue-style/scripts/style_match.py paper.tex --family <family> --pdf paper.pdf` reports no CHECK, or each remaining one is a deliberate choice (`../../../paper-venue-style/references/house-styles.md`).
 
 ## Exposition and layout (mathematical and theoretical sections)

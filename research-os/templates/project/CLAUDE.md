@@ -93,6 +93,29 @@ Full rules: `references/roles.md` in the research-os skill, and the research-red
 8. Before the plan is adopted (P2) and before a draft is shared (P8), ask the red team for a review
    (`redteam/RT###-plan.md`, `redteam/RT###-paper.md`) and answer each objection.
 
+## D3. Generalize: the synthesizer's job
+
+1. When `rlog.py` says a synthesis review is due, or `generalize.py candidates` lists a family of similar
+   results or a repeated method, hand the work to the `synthesizer` subagent (`.claude/agents/synthesizer.md`).
+   The agents doing proofs do not stop to generalize; the synthesizer does.
+2. A general claim is added with `ledger.py add ... --generalizes C###,C###` and proved like any claim. Once
+   it is verified, prove the instances from it (`--instance-of C###`) and cite it instead of re-proving cases.
+3. MUST NOT run the same laborious method a third time on a new case without first checking
+   `generalize.py candidates` and the methods in `knowledge/HANDBOOK.md`.
+
+## D4. Cite and claim honestly
+
+1. A result from the literature is a `literature` claim with `--source` (theorem number), `--ref-id` (DOI,
+   arXiv id, ISBN or URL), `--standing` (peer-reviewed, formalized, preprint, announced) and a `--spot`
+   check for every formula you copied, using a value the source itself states.
+2. MUST NOT cite an announced or preprint result as proved. Use it with `--assumes`; the result is then
+   CONDITIONAL and the paper says "assuming ...".
+3. A script given as evidence MUST assert the property it claims (for example `assert gcd(p, q) == 1`).
+4. In `paper/`, mark each claim sentence `% claim: C###` and each count `% count: <command>`. Sizes of
+   claims come from the red team (`ledger.py size`). MUST NOT use words above that size.
+5. Before a draft or a package leaves this folder: `paper_claims.py`, `ref_audit.py check --project .` and
+   `package_check.py --build` are clean. Details: `references/integrity.md` in the research-os skill.
+
 ## E. Curate the knowledge base
 
 1. Every 3 closed rounds (`consolidate_every` under `[knowledge]` in `policy.toml`) `rlog.py` prints a

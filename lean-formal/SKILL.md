@@ -212,6 +212,14 @@ The reviewer goes through every row and writes, for each, "checked: OK" or the s
 
 ## 6. Audit commands and evidence
 
+**Counting.** Never report a number of formalized theorems taken from the source files. `lean_audit.py
+stats` separates arithmetic bookkeeping (closed facts with no variables, proved by `decide`, `norm_num`,
+`rfl` or `simp`) from substantive statements, and counts the frozen statements tied to ledger claims. What
+may be called formalized is the frozen statements of a `verify` run that passed. Files that were never
+compiled count for nothing, and a superseded file with `sorry` is moved out of the build, not left beside
+the new one.
+
+
 Run in `formal/`:
 
 ```bash

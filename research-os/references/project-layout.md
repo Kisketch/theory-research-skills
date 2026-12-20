@@ -17,6 +17,7 @@ my-problem/
 │   ├── known.md           known results: statement, conditions, source, whether the original was read
 │   └── notes/             one note per paper  (create when needed)
 ├── ideas/inbox.md         write ideas down as they come; never evidence
+├── ideas/synthesis/       the synthesizer's reviews (SR001.md, ...): families found, general claims proposed
 ├── scratch/               drafts and trial code; never evidence; may be deleted at any time
 │   └── figures/           throwaway exploratory figures  (create when needed)
 ├── code/                  production code (reproducible, tested)

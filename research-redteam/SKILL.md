@@ -123,6 +123,15 @@ claim more than it shows:
 - the comparison with prior work: is the strongest earlier result cited and compared fairly;
 - what a sceptical referee will say first, and whether the paper already answers it.
 
+**Rate the size of every main claim** before the draft is shared, against the strongest earlier result and
+the field's standard, with `ledger.py size C### --size minor|moderate|significant|major --by red-team-<session>
+--why "compared with ..."`. The author cannot rate their own claim. `paper_claims.py` then refuses wording
+above that size (`../research-os/references/integrity.md` has the table of words and sizes). Ask also:
+- does any cited result that the paper relies on have standing `announced` or `preprint`, and does the paper
+  say "assuming" where it uses it;
+- does the paper state the general results the synthesizer found, or a list of instances; and is any bet
+  still re-proving a case that a general lemma already covers.
+
 ## 6. Report
 
 Use `templates/redteam-review.md`. Write it before running `bets.py review`, and pass it as `--report`.

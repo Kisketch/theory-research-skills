@@ -1,0 +1,26 @@
+{
+ "EKR1961": {
+  "title": "Intersection theorems for systems of finite sets",
+  "first_author": "Erdős",
+  "year": "1961",
+  "id": "doi:10.1093/qmath/12.1.313",
+  "by": "crossref",
+  "status": "verified"
+ },
+ "Katona1972": {
+  "title": "A simple proof of the Erdős–Chao Ko–Rado theorem",
+  "first_author": "Katona",
+  "year": "1972",
+  "id": "doi:10.1016/0095-8956(72)90054-8",
+  "by": "crossref",
+  "status": "verified"
+ },
+ "HM1967": {
+  "title": "Some intersection theorems for systems of finite sets",
+  "first_author": "Hilton",
+  "year": "1967",
+  "id": "doi:10.1093/qmath/18.1.369",
+  "by": "crossref",
+  "status": "verified"
+ }
+}

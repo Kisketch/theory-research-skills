@@ -31,7 +31,7 @@ in the same session count as one.
 | `lemma` / `theorem` | A proof | self-check + independent review + (counterexample search or exact-check) + blue team; a theorem should also have `formal`, otherwise it is stamped NOT FORMALISED | V3 |
 | `nonexistence` | "No object with property P exists (in space S)" | one of: certificate, formal, independently reviewed proof; plus blue team | V3 |
 | `numerical` | Numerical evidence | coverage-map + (independent implementation or method); always stamped SUPPORTED (not a proof) | V2 |
-| `literature` | Someone else's published result | source-read | L |
+| `literature` | Someone else's result. Needs `--source` (with the theorem number), `--ref-id` (DOI, arXiv id, ISBN or publisher URL), `--standing` (peer-reviewed, formalized, preprint, announced) and, for a formula, `--spot` with a value the source itself states | source-read + reference-check; standing peer-reviewed or formalized | L |
 
 **A search that found nothing does not show nonexistence.** `nonexistence` does not accept
 `counterexample-search` as its main evidence. An exhaustive search MUST be turned into a certificate: state

@@ -10,7 +10,9 @@ description: >-
   with credences, ranking next moves when stuck, cross-project analogies, scope changes, exploratory
   figures), and two roles with opposite temperaments: an optimistic explorer that proposes and tries, and
   a pessimistic red team that reviews every committed line of work (a bet with a budget and kill
-  criteria) and sends it back with GO / REVISE / KILL. A goal contract (goal.py and a Stop hook) keeps the
+  criteria) and sends it back with GO / REVISE / KILL, and a synthesizer that lifts families of small
+  results into general lemmas. Integrity checks keep citations real and proved, claims the size the red
+  team rated, and counts tied to one source of truth. A goal contract (goal.py and a Stop hook) keeps the
   agent working until the user's goal is met instead of stopping after each sub-step. Use when the user wants to start, continue, organise or audit a research project, record
   failed attempts, set verification rules, run a blue-team review, remember and reuse past methods and
   theorems, or let an AI work on an open problem over many sessions.
@@ -29,6 +31,8 @@ four append-only, hash-chained files, maintained only by scripts:
 | `ledger/claims.jsonl` | `ledger.py` | Each claim's type, evidence and credence. `promote` is the only way into `results/`; it refuses anything that fails the gate in `policy.toml` |
 | `log/events.jsonl` (bets) | `bets.py` | Bets: committed lines of work with a probability, a budget in rounds, kill criteria, a milestone, red-team verdicts and the explorer's responses. `rlog.py round open --bet` refuses rounds the bet has not been granted |
 | `log/events.jsonl` (goal) | `goal.py` | The user's goal in their words, the conditions that show it is done, pauses with their reasons. The Stop hook `stop_gate.py` refuses to end a turn while the goal is unmet |
+| `ledger/claims.jsonl` (generalizations) | `generalize.py` | Families of similar claims and repeated methods; the synthesizer's reviews; general claims (`--generalizes`) and the instances derived from them (`--instance-of`) |
+| `paper/` | `paper_claims.py` | Every claim sentence points at a verified ledger claim and fits the size the red team gave it; every count comes from a command |
 | `knowledge/entries.jsonl` | `kb.py` | Cases, methods, theorems, pitfalls. `render` writes the research handbook `knowledge/HANDBOOK.md` |
 | `results/` | `ledger.py promote` | Only claims that passed the gate |
 
@@ -50,6 +54,7 @@ python $R/rlog.py check && python $R/ledger.py check && python $R/kb.py check &&
 python $R/kb.py brief "<goal of the current step>"
 python $R/bets.py status
 python $R/goal.py next          # the user's goal and the first unmet criterion: work on that
+python $R/generalize.py due     # is a synthesis review due? if so, hand it to the synthesizer
 ```
 
 Then read `RESEARCH.md`, `plan/plan.md`, the quick-reference part of `knowledge/HANDBOOK.md`, and the
@@ -113,7 +118,7 @@ Rules for every entry:
    subagent.
 6. When a step exceeds its round budget: narrow the scope, or close it as abandoned with a revive-if.
 
-## Two roles: the optimistic explorer and the pessimistic red team
+## Three roles: the optimistic explorer, the pessimistic red team, the synthesizer
 
 Models differ in temperament: some overrate every approach and sink time into dead ends, others reject
 most plans before trying them and explore almost nothing. The suite does not rely on the model's own
@@ -135,6 +140,12 @@ temperament. It fixes one per role. Full rules: `references/roles.md` (explorer)
   team's strongest objection, a revision, or a drop. Two KILLs in a row park the bet with a revive-if.
 - **Time is capped.** `rlog.py` refuses rounds the bet has not been granted. A kill criterion that fires
   ends the bet the same round (`bets.py kill`). No bet passes `max_rounds_per_bet` (12) without the human.
+- **The synthesizer generalizes.** A third role, the methodology and command team (`synthesizer` subagent,
+  `references/generalization.md`), does no small proofs. Every `review_every` rounds it reads all results,
+  finds families of similar claims and repeated methods (`generalize.py candidates`), states the general
+  claim with the varying part as a parameter, checks it against each member, searches for a counterexample
+  just outside the family, and registers it with `--generalizes`. Once proved, the instances become
+  corollaries, and the provers cite the general lemma instead of re-proving cases.
 - **Both sides are scored.** `bets.py calibration` says whether the explorer's probabilities are too
   optimistic and whether the red team is too harsh or too soft.
 
@@ -179,7 +190,14 @@ The agent decides its own next move; the rules only govern what counts as establ
    working without that line from a run you did; if Lean is not installed, say NOT COMPILED. Lean proofs
    use only Lean core, Mathlib and what Mathlib pins, unless the user approves another library.
    Exact computation and certificates: `references/computation.md`.
-6. The user's goal decides when the work is finished, not the agent's sense of having done a part.
+6. Literature is cited for what it proves. A literature claim has `--source` (with the theorem number),
+   `--ref-id` (DOI, arXiv id, ISBN or URL), `--standing`, and `--spot` checks for any formula; its gate needs
+   source-read and reference-check evidence. A result that is only announced or in a preprint is used with
+   `--assumes`, never `--depends`, and what depends on it is CONDITIONAL. Details: `references/integrity.md`.
+7. The paper claims no more than the ledger holds: `paper_claims.py` (claim markers, sizes rated by the
+   red team, counts from commands), `paper-craft/scripts/ref_audit.py` and `package_check.py` must be clean
+   before the paper is shared. Scripts used as evidence assert what they claim.
+8. The user's goal decides when the work is finished, not the agent's sense of having done a part.
    `goal.py done` is refused while a criterion fails; only the human can replace or narrow the goal.
 
 ## When to stop and ask the human (everything else is automatic)
@@ -204,6 +222,8 @@ a file is unknown to the next session.
 | File | When to read it |
 |---|---|
 | `references/persistence.md` | Recording the goal, what counts as done, valid reasons to pause, the Stop hook |
+| `references/integrity.md` | Citations (real, proved, formulas spot-checked), the size of claims, counts from one source of truth, script assertions, submission packages |
+| `references/generalization.md` | The synthesizer's job: families, lifts, checks against members, counterexamples outside the family |
 | `references/thinking.md` | Choosing a direction, drawing exploratory figures, proposing conjectures, being stuck, widening or narrowing scope, recording origins |
 | `references/roles.md` | The explorer's rules, bets, budgets, kill criteria, how a red-team verdict is resolved, a full cycle |
 | `../research-redteam/SKILL.md` | Red-team rules: temperament, objections, verdicts, plan and paper reviews, report format |

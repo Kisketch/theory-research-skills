@@ -52,9 +52,19 @@ min_level = "V3"
 require = ["coverage-map", "independent-implementation|independent-method"]
 min_level = "V2"
 
-[types.literature]           # someone else's published result we rely on
-require = ["source-read"]
+[types.literature]           # someone else's result we rely on
+# source-read: the theorem and its hypotheses were read in the original (level L).
+# reference-check: the authors, title, year and identifier were matched against Crossref, arXiv or the
+# publisher (the lookup result is the artifact). Both are needed: a real paper can be misquoted, and a
+# well-quoted result can come from a reference that does not exist.
+require = ["source-read", "reference-check"]
 min_level = "L"
+
+[literature]
+# Only results with these standings can be promoted and used with --depends. A result that is announced or
+# only in a preprint may still be used, as an assumption (--assumes): the result is stamped CONDITIONAL and
+# the paper must say "assuming ..." where it is used.
+accept_standing = ["peer-reviewed", "formalized"]
 
 [lean]
 # Libraries a Lean proof may depend on (lean_audit.py deps). Always allowed: Lean core, Mathlib and the
@@ -95,3 +105,10 @@ exploration_window = 4    # warn when this many rounds in a row went to the same
 cmd_timeout = 600                    # seconds a cmd: criterion may run
 min_failed_attempts_for_blocked = 2  # logged failed attempts needed before a pause with --reason blocked
 max_idle_blocks = 3                  # refusals in a row with no new work before the hook lets go (logged as a stall)
+
+[generalize]
+# Synthesis (generalize.py): the synthesizer subagent lifts families of small results into general claims.
+review_every = 4        # rounds closed between synthesis reviews (rlog.py reminds you)
+min_family = 3          # this many claims of the same shape form a family worth generalizing
+similarity = 0.5        # how alike two statements must be (shared words, parameters ignored)
+repeat_method = 3       # the same method used this many times (in more than one round) should become a lemma or tool

@@ -50,6 +50,12 @@ All claims:
 - [ ] Boundary and degenerate cases: n = 0, 1, 2; zero, identity, empty set; characteristic 2 and 3;
       the noncommutative case; symmetric cases
 - [ ] Priority and novelty: is this already a known result? (If so, its type should be changed to literature.)
+- [ ] Cited results: each one exists (`ref_audit.py` record matches authors, title and year), is cited for what
+      it actually proves, has standing peer-reviewed or formalized (otherwise it may only be assumed), and
+      each formula taken from it reproduces a value the source states (`--spot`)
+- [ ] Computations used as evidence assert the property they claim (a coprimality check computes the gcd and
+      asserts it is 1 in the stated ring; it does not only print the polynomials); re-run the script yourself
+- [ ] A general claim (`--generalizes`): substitute the parameter and check that it really gives each member
 
 Proofs (lemma / theorem):
 - [ ] Can each step be tested on a concrete small example? Pick the most suspicious step and actually compute it

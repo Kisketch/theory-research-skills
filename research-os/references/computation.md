@@ -5,6 +5,11 @@ In theoretical research a computation is evidence, not a demonstration. It MUST 
 - **exact**: no conclusion rests on floating point;
 - **reproducible**: command, seed, versions and output hashes are recorded;
 - **independently checkable**: a second implementation or a small checker can confirm it.
+- **self-checking**: the script asserts the property it claims, so it fails when the property fails. A
+  script that prints two polynomials and calls them "a coprime pair" is not a check;
+  `assert sympy.gcd(p, q) == 1` (over the ring you claim, and modulo each prime you claim) is. When the claim
+  is geometric ("the two loci meet in codimension at least 2"), assert that, not a weaker proxy such as the
+  sets being different. `ledger.py evidence` refuses a script with no assertion.
 
 ## 1. Exact arithmetic
 

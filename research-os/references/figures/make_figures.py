@@ -49,6 +49,38 @@ def continuation_loop():
     plt.close(fig)
 
 
+def synthesis_loop():
+    fig, ax = plt.subplots(figsize=(8.6, 4.6))
+    ax.set_xlim(0, 10); ax.set_ylim(0, 5.6); ax.axis("off")
+    # left: provers produce instances
+    for i, (y, t) in enumerate([(4.6, "C003  n = 3"), (3.8, "C007  n = 4"), (3.0, "C012  n = 5")]):
+        box(ax, 1.4, y, 2.2, 0.55, t, size=9)
+    ax.text(1.4, 5.3, "Provers: one instance at a time", ha="center", fontsize=9, color=MUTED)
+    box(ax, 1.4, 1.6, 2.2, 0.9, "same method run\nin S02, S04, S05", edge=STOP, fill="#fef2f2", size=9)
+    # middle: synthesizer
+    box(ax, 5.0, 3.8, 2.6, 1.3, "Synthesizer\n(methodology team)\nreads every result", bold=True, edge=ACCENT,
+        fill="#eff6ff")
+    box(ax, 5.0, 1.6, 2.6, 0.9, "generalize.py candidates\nfamilies + repeated methods", size=9)
+    # right: outputs
+    box(ax, 8.6, 4.4, 2.4, 0.95, "C020  for all n ≥ 3\n--generalizes C003,C007,C012", edge=OK, fill="#ecfdf5", size=8.5)
+    box(ax, 8.6, 3.0, 2.4, 0.8, "counterexample search\nat n = 2, n = 6, ...", size=8.5)
+    box(ax, 8.6, 1.6, 2.4, 0.9, "one method / tool,\ncited instead of redone", edge=OK, fill="#ecfdf5", size=8.5)
+    for y in (4.6, 3.8, 3.0):
+        arrow(ax, (2.5, y), (3.7, 3.8), color=MUTED)
+    arrow(ax, (2.5, 1.6), (3.7, 1.6), color=MUTED)
+    arrow(ax, (5.0, 2.05), (5.0, 3.15), color=MUTED)
+    arrow(ax, (6.3, 4.0), (7.4, 4.4), color=OK)
+    arrow(ax, (6.3, 3.6), (7.4, 3.0), color=INK)
+    arrow(ax, (6.3, 1.6), (7.4, 1.6), color=OK)
+    arrow(ax, (8.6, 3.92), (8.6, 3.4), color=INK)
+    ax.text(5.0, 0.45, "The general claim goes through the same gate as any claim. Once verified, each instance "
+            "becomes a one-line corollary.", ha="center", fontsize=8.5, color=MUTED)
+    fig.tight_layout()
+    fig.savefig(HERE / "synthesis-loop.png", dpi=160)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     continuation_loop()
-    print("wrote", HERE / "continuation-loop.png")
+    synthesis_loop()
+    print("wrote", HERE / "continuation-loop.png", HERE / "synthesis-loop.png")

@@ -242,8 +242,22 @@ mathematics as an unguided first draft (63 language hits, 12 design findings) an
   python scripts/design_audit.py --brief design.toml --paper paper.pdf --tex paper.tex \
          --figures figures/*.pdf                                     # design rules D1-D10
   ```
-- References: every reference must be findable. With a lookup tool, check each DOI/arXiv id; without one,
-  mark it "unchecked". Never invent a citation.
+- References: every reference must exist and be cited for what it proves. Look each one up (Crossref,
+  arXiv, OpenAlex, the publisher, a reference-lookup tool) and record what you found, then check:
+
+  ```bash
+  python scripts/ref_audit.py record KEY --title "..." --first-author Surname --year 2003 --id doi:... --by crossref --tex paper.tex
+  python scripts/ref_audit.py check paper.tex [--project ..]   # R1-R5: identifier, verified, not invented, cited, cited as proved only if proved
+  ```
+  Never invent a citation. A result that was announced but not refereed is cited as announced ("X has
+  announced a proof of ..."), and anything built on it is stated as conditional.
+- Claims: state each contribution by comparison with what was known, at the size the red team gave it. In a
+  research-os project, mark claim sentences `% claim: C###` and counts `% count: <command>` and run
+  `python ../tools/research-os/paper_claims.py paper.tex` (`../research-os/references/integrity.md`).
+- The package: build the archive you will submit or post, then check it unpacked in a clean folder:
+  `python scripts/package_check.py paper-package.tar.gz --build` (missing imports, sorry, internal code
+  names, private links, broken characters, two version numbers in one file, chapters out of order,
+  checksums).
 - Cover letter: `templates/cover-letter.md`. Response to reviewers: `templates/response-to-reviewers.md`.
 - LaTeX skeletons: `templates/latex/` (`amsart-paper.tex` for mathematics, `revtex-prl.tex` for physics,
   `generic-article.tex` for everything else). They already follow the layout rules.

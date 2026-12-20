@@ -177,7 +177,20 @@ def _kb_brief(root, text):
             print(f"(kb brief skipped: {e})")
 
 
+def _synthesis_nudge(root):
+    try:
+        import generalize
+        is_due, n = generalize.due(root)
+        if is_due:
+            print(f"synthesis: {n} rounds closed since the last synthesis review. Hand `generalize.py candidates` "
+                  "and results/ to the synthesizer subagent (.claude/agents/synthesizer.md): it lifts families of "
+                  "small results into general lemmas that the next rounds can reuse.")
+    except Exception as e:  # noqa: BLE001
+        print(f"(synthesis check skipped: {e})")
+
+
 def _kb_nudge(root):
+    _synthesis_nudge(root)
     kb = _kb()
     if not kb or not (root / "knowledge").exists():
         return

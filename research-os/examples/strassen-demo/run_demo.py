@@ -116,7 +116,9 @@ sh(*LOG, "round", "close", "S02.R01", "--summary", "The search route carries no 
 
 sh(*LOG, "round", "open", "S02", "--goal", "Obtain the lower bound from the literature", "--hypothesis", "Winograd (1971) proved that 7 multiplications are necessary")
 sh(*LED, "add", "C003", "--type", "literature", "--author", "agent-A",
-   "--statement", "R(⟨2,2,2⟩) ≥ 7 (Winograd 1971, LAA 4:381–388; Hopcroft & Kerr 1971, SIAM J. Appl. Math. 20:30–36)")
+   "--statement", "R(⟨2,2,2⟩) ≥ 7 (Winograd 1971, LAA 4:381–388; Hopcroft & Kerr 1971, SIAM J. Appl. Math. 20:30–36)",
+   "--source", "Winograd 1971, Linear Algebra Appl. 4:381-388", "--standing", "peer-reviewed",
+   "--ref-id", "doi:10.1016/0024-3795(71)90009-7", "--ref-key", "Winograd1971")
 sh(*LED, "promote", "C003", ok=(2,))   # refused: nobody has read the source yet
 sh(*LOG, "attempt", "S02.R02", "--method", "Literature: checked the bibliographic data of both papers (Crossref)", "--result", "partial",
    "--why", "Only the bibliographic data was checked; the theorem and its hypotheses in the original were not read",
