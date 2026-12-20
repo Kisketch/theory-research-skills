@@ -33,11 +33,11 @@ The entry point is `research-os`. It provides research rules and tools:
   were used and what they unlocked) are curated into a research handbook, searched automatically before
   each attempt, and reusable across projects.
 
-The paper-writing part is the five paper-* skills. They are built to avoid what makes AI-written papers
+The paper-writing part is the five paper-* skills and model-paper. They are built to avoid what makes AI-written papers
 hard to read: no figures that explain anything, no sign of how the ideas were found, walls of formulas and
 paragraphs that never end.
 
-## The nine skills
+## The ten skills
 
 | Skill | What it does |
 |---|---|
@@ -47,6 +47,7 @@ paragraphs that never end.
 | [`lean-formal`](lean-formal/SKILL.md) | What makes a Lean 4 formalisation count: it is really compiled (`lean_audit.py verify`); nothing is faked (sorry, custom axioms, native_decide, statements that are `True` or have impossible hypotheses, tactic-redefining macros, local instances); the statement is reviewed, frozen and has a non-vacuity witness; only Lean core, Mathlib and the packages Mathlib pins are used |
 | [`paper-craft`](paper-craft/SKILL.md) | Paper modelling, journal conventions, writing (every rule with a Before → After example), exposition (motivation, "why it holds", idea provenance), top-journal page layout, data figures and explanatory figures (derivation storyboards, exploratory sweeps, GeoGebra/Desmos command lists), aesthetic rules, pre-submission checks |
 | [`paper-venue-style`](paper-venue-style/SKILL.md) | House styles of top venues (Annals and JAMS, STOC and FOCS, NeurIPS) learned from 13 widely cited papers: abstract, where the main theorem goes, what the introduction holds, overview and roadmap, section titles, numbering, figures; `style_match.py` checks a LaTeX draft against a family; first-page wireframes and one theorem written three ways |
+| [`model-paper`](model-paper/SKILL.md) | Applied modelling and evaluation papers (modelling contests, multi-criteria rankings such as AHP / entropy / CRITIC / TOPSIS / GRA, forecasts and optimisation on public data): a cell-by-cell data sheet that separates measurements from the authors' rubric scores (`datasheet.py`), a decision audit that asks whether the method changes the answer and how robust it really is (`decision_audit.py`: dominance, baselines, share of all weightings, flip distance, redundant criteria, rubric weight, recommendation vs own scores), the pitfalls referees check, and writing rules with Before → After examples |
 | [`paper-latex`](paper-latex/SKILL.md) | LaTeX typesetting: preamble template, siunitx / booktabs / cleveref, theorem styles, long derivations, TikZ / pgfplots / tikz-cd, chemfig / mhchem, journal classes, common errors; `texlint.py` checks typography and, with `--layout`, page layout |
 | [`paper-data`](paper-data/SKILL.md) | Fetching data and statistics in Python: arXiv, Crossref, OpenAlex, PubChem, UniProt, RCSB PDB, NCBI, OEIS (caching, retries, provenance); bootstrap confidence intervals, fits and confidence bands |
 | [`paper-blender`](paper-blender/SKILL.md) | 3D scientific illustrations rendered with Blender (bpy): molecules, lattices, knots, tensors, with consistent lights, cameras, materials and colors |
@@ -204,7 +205,8 @@ paper-craft/
 │   ├── storyboard.py              # step-by-step derivation figures: panels, labelled arrows, callouts, caption skeleton
 │   ├── check_figure.py            # checks an exported PDF/PNG: size, font embedding, resolution
 │   ├── cvd_check.py               # color-blindness simulation (Machado 2009) + grayscale preview + palette distinctness
-│   └── make_mplstyles.py          # regenerates the .mplstyle files from the figstyle table
+│   ├── make_mplstyles.py          # regenerates the .mplstyle files from the figstyle table
+│   └── pdf_audit.py               # audits the finished PDF: references vs lookups, build traces, overclaims, A1-A12
 ├── gallery/                       # 16 example figures (images/) and their scripts (scripts/)
 ├── examples/example_multipanel.py # three-panel example figure
 └── examples/before-after/         # one short paper (Mantel's theorem) as a first draft and after the rules, with checker counts
@@ -219,6 +221,14 @@ paper-venue-style/
 ├── examples/ekr/                  # one theorem as a weak draft, in journal style and in conference style
 └── tests/test_style_match.py
 
+model-paper/
+├── SKILL.md                       # procedure for modelling and evaluation papers, finish rule
+├── references/                    # mcdm-pitfalls.md, writing.md (Before -> After), data.md
+├── scripts/datasheet.py           # data sheet checks S1-S6, wide matrix, LaTeX table with rubric cells marked
+├── scripts/decision_audit.py      # D1-D7: dominance, baselines, weight-space share, flip distance, redundancy, rubric, claims
+├── examples/suppliers/            # a draft data sheet, the corrected one, and the audits
+└── tests/test_model_tools.py
+
 paper-latex/                       # SKILL.md, references/, templates/preamble.tex, examples/ex01–ex07, gallery/, scripts/texlint.py + proselint.py
 paper-data/                        # SKILL.md, references/, scripts/fetch.py + analysis.py, examples/ex01–ex03, gallery/
 paper-blender/                     # SKILL.md, references/aesthetics-3d.md, scripts/scistudio.py, examples/, gallery/
@@ -226,8 +236,8 @@ paper-blender/                     # SKILL.md, references/aesthetics-3d.md, scri
 
 ## Installation
 
-- **Claude Code**: copy the nine folders (`research-os/`, `research-redteam/`, `research-blueteam/`, `lean-formal/`,
-  `paper-craft/`, `paper-venue-style/`, `paper-latex/`, `paper-data/`, `paper-blender/`) to `~/.claude/skills/` (personal) or to a
+- **Claude Code**: copy the ten folders (`research-os/`, `research-redteam/`, `research-blueteam/`, `lean-formal/`,
+  `paper-craft/`, `paper-venue-style/`, `model-paper/`, `paper-latex/`, `paper-data/`, `paper-blender/`) to `~/.claude/skills/` (personal) or to a
   project's `.claude/skills/`. Keep them side by side, or the relative paths between them break.
 - Upstream skills (optional): `python research-os/scripts/install_upstream.py --list` shows the list; then install.
 - Lean (optional): elan + Mathlib (`lake new formal math`); `claude mcp add lean-lsp uvx lean-lsp-mcp`;
@@ -294,7 +304,8 @@ Issues and pull requests are welcome. Before you open a pull request:
 
 1. Run the tests of the skills you changed: `python research-os/tests/test_tools.py`,
    `test_bets.py`, `test_goal.py`, `test_integrity.py`; `python paper-craft/tests/test_design_tools.py`,
-   `test_integrity_tools.py`; `python paper-venue-style/tests/test_style_match.py`; and, if you touched the
+   `test_integrity_tools.py`, `test_pdf_audit.py`; `python paper-venue-style/tests/test_style_match.py`;
+   `python model-paper/tests/test_model_tools.py`; and, if you touched the
    Lean audit and have Lean installed, `python research-os/tests/lean_e2e.py`.
 2. Write instructions in plain English, one rule per sentence, with an example where a rule is easy to
    misread. Every rule that can be checked by a script should be.

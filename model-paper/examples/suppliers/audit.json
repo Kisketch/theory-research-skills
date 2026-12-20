@@ -1,0 +1,78 @@
+{
+ "alternatives": [
+  "Supplier A",
+  "Supplier B",
+  "Supplier C"
+ ],
+ "criteria": [
+  "Accuracy",
+  "Throughput",
+  "Price",
+  "Context",
+  "Compliance"
+ ],
+ "scorer": "weighted sum of shifted min-max scores",
+ "model_scores": {
+  "Supplier A": 0.9212499999999999,
+  "Supplier B": 0.4041328414444649,
+  "Supplier C": 0.3510526315789474
+ },
+ "model_ranking": [
+  "Supplier A",
+  "Supplier B",
+  "Supplier C"
+ ],
+ "dominance": [
+  [
+   "Supplier A",
+   "Supplier B"
+  ]
+ ],
+ "baselines": {
+  "equal weights": [
+   "Supplier A",
+   "Supplier B",
+   "Supplier C"
+  ],
+  "paper weights, weighted sum": [
+   "Supplier A",
+   "Supplier B",
+   "Supplier C"
+  ],
+  "rank-sum (Borda)": [
+   "Supplier A",
+   "Supplier B",
+   "Supplier C"
+  ]
+ },
+ "weight_space_top_share": {
+  "Supplier A": 0.9864,
+  "Supplier B": 0.0,
+  "Supplier C": 0.0136
+ },
+ "flip_distance": 0.45461221460033024,
+ "flip_weights": {
+  "Accuracy": 0.22418077886398804,
+  "Throughput": 0.05944232634299212,
+  "Price": 0.6546122146003303,
+  "Context": 0.03675290831776001,
+  "Compliance": 0.025011771874929596
+ },
+ "redundant_groups": [
+  [
+   "Throughput",
+   "Compliance"
+  ]
+ ],
+ "rubric_weight": 0.2,
+ "rubric_top_kept": 1.0,
+ "flags": [
+  "D3  Supplier A comes first under 98.6% of ALL weightings, so a +-20% weight-perturbation test cannot fail here: do not present one as evidence for the method. Report the D3 share and the D4 flip distance instead",
+  "D5  Throughput, Compliance order the alternatives identically (|r| >= 0.99): together they carry 35.0% of the weight for one fact. Merge them or say why not"
+ ],
+ "notes": [
+  "D2  equal weights, rank-sum and a plain weighted sum give the model's full ranking: report this, and justify the extra stages by something other than the ranking",
+  "D5  only 3 alternatives: after min-max each column has one best and one worst value, so entropy and CRITIC weights mostly measure where the middle value falls. Say so, or use subjective weights only",
+  "D6  20% of the weight rests on author-assigned rubric scores: label those cells as such in every table, never as 'verified', and publish the rubric"
+ ]
+}

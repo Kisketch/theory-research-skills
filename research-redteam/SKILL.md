@@ -132,6 +132,16 @@ above that size (`../research-os/references/integrity.md` has the table of words
 - does the paper state the general results the synthesizer found, or a list of instances; and is any bet
   still re-proving a case that a general lemma already covers.
 
+**Modelling and evaluation papers** (`../model-paper/SKILL.md`). Ask before anything else:
+- does the method change the answer? Run `decision_audit.py`: if the winner dominates its rivals or wins
+  under almost every weighting (D1, D3), the paper's contribution cannot be the ranking;
+- could the robustness test have failed? A +-20% weight perturbation around a point that wins everywhere
+  proves nothing; demand the D3 share and the D4 flip distance;
+- is the comparison the one a reader needs (current rivals of the same date and price class), and how much
+  of the weight rests on the authors' own rubric scores (D6);
+- is each recommendation the computed top pick of its scenario (D7), and is a margin smaller than the flip
+  distance called a tie?
+
 ## 6. Report
 
 Use `templates/redteam-review.md`. Write it before running `bets.py review`, and pass it as `--report`.

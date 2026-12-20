@@ -8,7 +8,8 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Arc
 
 HERE = Path(__file__).resolve().parent
-plt.rcParams.update({"font.family": "serif", "font.size": 8, "mathtext.fontset": "cm"})
+plt.rcParams.update({"font.family": "serif", "font.size": 8, "mathtext.fontset": "cm",
+                     "pdf.fonttype": 42, "ps.fonttype": 42})   # outline fonts: venues reject Type 3
 n, k = 8, 3
 ang = lambda i: np.pi / 2 - 2 * np.pi * i / n
 fig, axes = plt.subplots(1, 2, figsize=(4.6, 2.3))

@@ -1,0 +1,16 @@
+model (weighted sum of shifted min-max scores): Supplier A (0.921) > Supplier B (0.404) > Supplier C (0.351)
+D1  Supplier A dominates Supplier B on the raw data: every monotone method ranks it higher
+D1  Supplier A is better than Supplier B on 5 of 5 criteria
+D1  Supplier A is better than Supplier C on 4 of 5 criteria
+D2  equal weights: Supplier A > Supplier B > Supplier C   (same as the model)
+D2  paper weights, weighted sum: Supplier A > Supplier B > Supplier C   (same as the model)
+D2  rank-sum (Borda): Supplier A > Supplier B > Supplier C   (same as the model)
+D3  share of all weightings (Dirichlet(1), 5000 samples) with each alternative first: Supplier A 98.6%, Supplier C 1.4%, Supplier B 0.0%
+D4  the top pick changes (Supplier A -> Supplier C) once 45.5% of the total weight moves; largest moves: Price 0.200->0.655, Compliance 0.200->0.025, Context 0.150->0.037
+D6  rubric criteria Compliance carry 20.0% of the weight; with +-5 points of noise on those cells the top pick is unchanged in 100.0% of trials
+NOTE D2  equal weights, rank-sum and a plain weighted sum give the model's full ranking: report this, and justify the extra stages by something other than the ranking
+NOTE D5  only 3 alternatives: after min-max each column has one best and one worst value, so entropy and CRITIC weights mostly measure where the middle value falls. Say so, or use subjective weights only
+NOTE D6  20% of the weight rests on author-assigned rubric scores: label those cells as such in every table, never as 'verified', and publish the rubric
+FLAG D3  Supplier A comes first under 98.6% of ALL weightings, so a +-20% weight-perturbation test cannot fail here: do not present one as evidence for the method. Report the D3 share and the D4 flip distance instead
+FLAG D5  Throughput, Compliance order the alternatives identically (|r| >= 0.99): together they carry 35.0% of the weight for one fact. Merge them or say why not
+2 flag(s), 3 note(s)

@@ -1,0 +1,9 @@
+15 cells, 3 alternatives, 5 criteria; 3 rubric/estimate cells (20%)
+NOTE S2  criterion Compliance: 3 of 3 cells are rubric values; mark them in every table and never call the table 'verified'
+FLAG S4  line 3 (Supplier B, Accuracy): measured value taken from some-blog.example.com, which is not a primary source. Find the number on the benchmark's or supplier's own page or paper, or add that domain with --primary-domains if it is the primary source
+FLAG S1  line 7 (Supplier C, Throughput): measured value 300 has no source
+FLAG S2  line 14 (Supplier A, Compliance): rubric value with no note saying how it was assigned
+FLAG S2  line 15 (Supplier B, Compliance): rubric value with no note saying how it was assigned
+FLAG S2  line 16 (Supplier C, Compliance): rubric value with no note saying how it was assigned
+FLAG S3  criterion Accuracy: its cells come from different versions or settings ('v4 2024-08', 'v5 2025-02'); values measured under different conditions are not comparable
+6 flag(s), 1 note(s)

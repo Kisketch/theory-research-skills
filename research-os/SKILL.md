@@ -60,6 +60,13 @@ python $R/generalize.py due     # is a synthesis review due? if so, hand it to t
 Then read `RESEARCH.md`, `plan/plan.md`, the quick-reference part of `knowledge/HANDBOOK.md`, and the
 end of `log/LOG.md`. If any `check` prints ERROR, fix that before anything else.
 
+**Which kind of paper is this?** The phases below are written for results that are proved. If the result is
+a model's output on data (a modelling-contest problem, a multi-criteria evaluation, a forecast, an
+optimisation on public data), load `../model-paper/SKILL.md` as well: its data sheet replaces the
+literature claims for numbers, its decision audit is part of P6, and every proposition about the model
+still goes through the ledger with a script that checks it on the paper's data. Do not dress a modelling
+result as a theorem, and do not skip the model-paper checks because the paper "only" compares options.
+
 ## The user's goal is the only finish line
 
 Read `references/persistence.md` once. In short:
@@ -86,7 +93,7 @@ Read `references/persistence.md` once. In short:
 | P5 proof and Lean | Proofs in `evidence/C###/`; Lean via `lean-formal` where feasible |
 | P6 independent verification and blue team | Independent review and a `research-blueteam` report with no open critical or major item |
 | P7 promotion | `ledger.py promote` succeeds |
-| P8 paper | A paper written with `paper-craft` (structure checked against the target venue with `paper-venue-style`) from `results/` only, with its exposition built from `log/provenance.md`, and a red-team review of its framing (significance, novelty, generality) answered before it is shared |
+| P8 paper | A paper written with `paper-craft` (structure checked against the target venue with `paper-venue-style`) from `results/` only, with its exposition built from `log/provenance.md`, and a red-team review of its framing (significance, novelty, generality) answered before it is shared; the PDF that is shared passes `paper-craft/scripts/pdf_audit.py` |
 
 The phases are not a line: when P6 finds a problem, go back to P3–P5. The upstream skills each phase can
 call are listed in `references/integrations.md`.

@@ -258,6 +258,17 @@ mathematics as an unguided first draft (63 language hits, 12 design findings) an
   `python scripts/package_check.py paper-package.tar.gz --build` (missing imports, sorry, internal code
   names, private links, broken characters, two version numbers in one file, chapters out of order,
   checksums).
+- The PDF itself, last, on the exact file you will submit or share (it also works when the source is lost):
+
+  ```bash
+  python scripts/pdf_audit.py record N --first-author Surname --title "..." --year 2024 --id doi:... --by crossref --records refs-verified.json
+  python scripts/pdf_audit.py check paper.pdf --records refs-verified.json
+  ```
+  A1-A12: references that disagree with their lookup (invented co-authors on a real DOI), blogs cited as
+  sources, build paths and tool names, overclaims, false precision, code pages, "%" for percentage points,
+  bold everywhere, a dashboard of numbers on page 1, statistics the printed code never computes,
+  overlapping labels, Type 3 fonts. The paper is not finished while this prints a finding you have not
+  fixed or justified to the user.
 - Cover letter: `templates/cover-letter.md`. Response to reviewers: `templates/response-to-reviewers.md`.
 - LaTeX skeletons: `templates/latex/` (`amsart-paper.tex` for mathematics, `revtex-prl.tex` for physics,
   `generic-article.tex` for everything else). They already follow the layout rules.
@@ -268,9 +279,10 @@ mathematics as an unguided first draft (63 language hits, 12 design findings) an
 |---|---|---|
 | `paper-latex` | LaTeX typesetting: preamble templates, siunitx / booktabs / cleveref, theorem styles, TikZ / pgfplots / tikz-cd, chemfig / mhchem, journal document classes, common errors; `texlint.py` checks typesetting and layout | `../paper-latex/SKILL.md` |
 | `paper-data` | Fetching data from public databases in Python (arXiv, Crossref, OpenAlex, PubChem, UniProt, RCSB PDB, NCBI, OEIS) with caching, retries and provenance; bootstrap confidence intervals, fits and confidence bands, tidy data storage | `../paper-data/SKILL.md` |
+| `model-paper` | Papers whose result is a model's output on data (modelling contests, multi-criteria evaluations, forecasts): data sheet with the standing of every number, decision audit (does the method change the answer, how robust is it really), referee pitfalls, writing rules | `../model-paper/SKILL.md` |
 | `paper-blender` | Rendering 3D scientific illustrations with Blender (bpy): molecules, lattices, knots, tensors, with consistent lights, cameras, materials and colors | `../paper-blender/SKILL.md` |
 
-The three companion skills share this skill's colors (`EDITORIAL`) and aesthetic rules, so figures from
+The paper-latex, paper-data and paper-blender skills share this skill's colors (`EDITORIAL`) and aesthetic rules, so figures from
 all of them look consistent in one paper.
 
 **Writing a paper inside a research-os project** (phase P8 of `../research-os/SKILL.md`):

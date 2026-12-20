@@ -56,6 +56,12 @@ All claims:
 - [ ] Computations used as evidence assert the property they claim (a coprimality check computes the gcd and
       asserts it is 1 in the stated ring; it does not only print the polynomials); re-run the script yourself
 - [ ] A general claim (`--generalizes`): substitute the parameter and check that it really gives each member
+- [ ] The paper agrees with itself: every number in the abstract, the text and the captions equals the one in
+      the tables and in the code's output; every recommendation follows from the paper's own scores; every
+      gate or constraint the model defines is applied in the code in every scenario
+- [ ] Modelling papers: each "proposition" about the model is checked numerically on the paper's data (a
+      combination rule that is said to minimise something does minimise it); `datasheet.py check` and
+      `decision_audit.py` (`../model-paper/`) have no unanswered FLAG
 
 Proofs (lemma / theorem):
 - [ ] Can each step be tested on a concrete small example? Pick the most suspicious step and actually compute it
