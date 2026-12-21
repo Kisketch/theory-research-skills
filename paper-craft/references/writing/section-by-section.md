@@ -19,6 +19,10 @@ Write the Introduction after the Results because it must announce results that a
 Mathematics abstract: state the main result directly, with no citations and no undefined notation; then one sentence on what is new in the method and one on consequences.
 
 ## Introduction (funnel)
+
+Write it as a line of thought (`line-of-thought.md` §1): the question, the obvious attempt and why it
+fails, the clue, the idea, the result, with Figure 1 showing the failure and the clue on a small case. The
+funnel below is how the context and the result read. `scripts/intro_audit.py` checks it.
 - Paragraph 1: the big question and why it matters.
 - Paragraphs 2–3: what is known and what is missing. Cite precisely and fairly; identify the gap without belittling earlier work.
 - Final paragraph: "Here we show …" + a one-sentence summary of the main result + (long papers) the structure of the paper.

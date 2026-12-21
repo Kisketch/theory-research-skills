@@ -35,6 +35,11 @@ first author, title and year with it. Checks:
       "self-contained" that edits sys.path or imports a local helper
   A11 overlapping text: two text spans on a page overlap (labels printed over each other in a figure)
   A12 fonts: a Type 3 (bitmap) font, or more than four font families
+  A13 introduction too short for a newcomer (fewer than --min-intro-words words; intro_audit.py I1)
+  A14 no figure in the introduction (no "Figure 1" caption inside it, and Figure 1 is neither referred to
+      in it nor printed by the page after it ends; intro_audit.py I2)
+  A15 the introduction has no small worked example, no key idea in words, or no word on what makes the
+      problem hard (intro_audit.py I3-I5); how to write them: references/writing/line-of-thought.md
 
 Prints page: [Ann] message, then a summary. Exit code 1 if anything is flagged. Needs PyMuPDF.
 """
@@ -42,10 +47,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 import unicodedata
 from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))     # intro_audit.py, for A13-A15
 
 try:
     import pymupdf as fitz
@@ -308,7 +316,9 @@ def audit(pdf, a):
             if abs(s["size"] - bsize) < 0.6:
                 n = len(s["text"].split())
                 total += n
-                if s["flags"] & 16 or re.search(r"bold|black|heavy", s["font"], re.I):
+                if (s["flags"] & 16 or re.search(r"bold|black|heavy", s["font"], re.I)) and not re.match(
+                        r"\s*(Theorem|Lemma|Proposition|Corollary|Definition|Example|Remark|Claim|Conjecture|"
+                        r"Proof|Step)\b|\s*[\d.]+\s*$", s["text"]):
                     bold += n
     if total and bold / total > a.max_bold:
         out.append(("body", "A8", f"{bold / total:.1%} of the body words are bold: keep bold for headings and "
@@ -350,7 +360,89 @@ def audit(pdf, a):
         out.append(("doc", "A12", f"{len(fams)} text font families ({', '.join(sorted(fams))}): use the body "
                     "family in the figures too"))
     check_code_claims(texts, cpages, out)
+    if not a.no_intro:
+        check_intro(doc, texts, out, a)
     return out, refs, cpages
+
+
+def intro_span(doc, texts):
+    """(text, first page, last page) of the introduction, from the PDF outline or the numbered headings."""
+    full, starts = "", []
+    for t in texts:
+        starts.append(len(full))
+        full += t + "\n"
+
+    def page_of(pos):
+        return max(i for i, s0 in enumerate(starts) if s0 <= pos)
+
+    heads = [t for lvl, t, _ in doc.get_toc() if lvl == 1]
+    found = []
+    if heads:
+        pos = 0
+        for h in heads:
+            k = full.find(h[:40], pos)
+            if k >= 0:
+                found.append((k, h))
+                pos = k + 1
+    if not found:
+        for m in re.finditer(r"(?m)^\s*(\d{1,2})\.?[ \t]+([A-Z][^\n]{2,80})$", full):
+            if not found or int(m.group(1)) == int(found[-1][2]) + 1:
+                if int(m.group(1)) == (1 if not found else int(found[-1][2]) + 1):
+                    found.append((m.start(), m.group(2), m.group(1)))
+        found = [(k, h) for k, h, _ in found]
+    if not found:
+        return None
+    k = 0
+    for i, (pos, h) in enumerate(found):
+        if re.search(r"introduction|引言|绪论", h, re.I):
+            k = i
+            break
+    start = found[k][0]
+    end = found[k + 1][0] if k + 1 < len(found) else len(full)
+    nxt = found[k + 2][0] if k + 2 < len(found) else len(full)
+    # a guided-tour section right after the introduction counts as part of it
+    import intro_audit as ia
+    if k + 1 < len(found) and re.search(ia.GUIDE, found[k + 1][1], re.I):
+        end = nxt
+    return full[start:end], page_of(start), page_of(max(start, end - 1)), full
+
+
+def check_intro(doc, texts, out, a):
+    import intro_audit as ia
+    span = intro_span(doc, texts)
+    if span is None:          # no outline and no numbered sections: a figure, a letter, a one-section note
+        return
+    text, p0, p1, full = span
+    flat = re.sub(r"\s+", " ", text)
+    nw = len(re.findall(r"[A-Za-z][A-Za-z'-]*", flat)) + len(re.findall(r"[\u4e00-\u9fff]", flat)) / 1.6
+    if nw < a.min_intro_words:
+        out.append((p0 + 1, "A13", f"the introduction has about {nw:.0f} words (minimum {a.min_intro_words}): too thin to "
+                    "carry the question, the attempt that fails, the clue and the idea before the result"))
+    cap = re.compile(r"(Figure|Fig\.)\s*1\s*[:.]")
+    ok = bool(cap.search(text))
+    if not ok and re.search(r"(Figure|Fig\.)\s*1\b", text):
+        for i in range(p0, min(p1 + 2, len(texts))):
+            if cap.search(texts[i]):
+                ok = True
+    if not ok:
+        out.append((p0 + 1, "A14", "no figure in the introduction: give the reader one picture of the problem, a "
+                    "small instance or the idea"))
+    missing = []
+    if not (re.search(ia.EXAMPLE, flat, re.I) and re.search(r"\d", flat)):
+        missing.append("a small concrete case")
+    if not re.search(ia.IDEA, flat, re.I):
+        missing.append("the key idea in words")
+    if not re.search(ia.OBST, flat, re.I):
+        missing.append("why the obvious approach fails")
+    if missing:
+        out.append((p0 + 1, "A15", "the introduction lacks " + "; ".join(missing)))
+    body = re.sub(r"\s+", " ", full)
+    refs = re.search(r"\b(References|Bibliography)\b(?!.*\b(References|Bibliography)\b)", body)
+    body = body[:refs.start()] if refs else body
+    miss = [w for w, rx in (("when the method applies or how it carries to another problem", ia.APPLIES),
+                            ("where it stops working", ia.LIMITS)) if not re.search(rx, body, re.I)]
+    if miss:
+        out.append(("doc", "A16", "the method is not handed over: nothing says " + " or ".join(miss)))
 
 
 def cmd_check(a):
@@ -397,6 +489,8 @@ def main(argv=None):
     c.add_argument("--max-precise", type=int, default=12)
     c.add_argument("--max-code-share", type=float, default=0.25)
     c.add_argument("--max-bold", type=float, default=0.04)
+    c.add_argument("--min-intro-words", type=int, default=350)
+    c.add_argument("--no-intro", action="store_true", help="skip A13-A16 (a figure file, a letter)")
     r = sub.add_parser("refs")
     r.add_argument("pdf")
     d = sub.add_parser("record")

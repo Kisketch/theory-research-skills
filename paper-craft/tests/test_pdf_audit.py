@@ -132,8 +132,22 @@ with tempfile.TemporaryDirectory() as tmp:
     rc, out = run(PA, "check", t / "good.pdf", "--records", rec)
     expect("clean PDF with a verified reference passes", rc == 0 and "0 finding" in out, out)
 
-    rc, out = run(PA, "check", EKR / "journal.pdf", "--records", EKR / "refs-verified.json")
+    rc, out = run(PA, "check", EKR / "journal.pdf", "--records", EKR / "refs-verified.json", "--no-intro")
     expect("EKR specimen passes with ref_audit's records (accents, 'P. Erdos' style)", rc == 0, out)
+
+    # ------------------------------------------------ A13-A16: the line of thought, on the sample
+    RF = HERE.parent / "examples" / "line-of-thought"
+    rc, out = run(PA, "check", RF / "jumpy.pdf", "--json", t / "j.json")
+    codes = [f["code"] for f in json.loads((t / "j.json").read_text())]
+    expect("jumpy: A13 thin, A14 no figure, A15 no case / idea / failed attempt, A16 method not handed over",
+           {"A13", "A14", "A15", "A16"} <= set(codes) and "the key idea in words" in out, out)
+    expect("jumpy: theorem headings do not count as bold run-ins (no A8)", "A8" not in codes, out)
+    rc, out = run(PA, "check", RF / "flowing.pdf", "--json", t / "g.json")
+    codes = [f["code"] for f in json.loads((t / "g.json").read_text())]
+    expect("flowing: no A13-A16 (only the two unverified classical references)",
+           not ({"A13", "A14", "A15", "A16"} & set(codes)) and codes.count("A1") == 2, out)
+    rc, out = run(PA, "check", RF / "flowing.pdf", "--min-intro-words", "5000")
+    expect("--min-intro-words raises the bar", "A13" in out, out)
 
 print(f"\n{fails} failure(s)")
 sys.exit(1 if fails else 0)

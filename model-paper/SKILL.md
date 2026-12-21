@@ -75,7 +75,12 @@ goal contract applies (`../research-os/references/persistence.md`).
 7. **Write** with `paper-craft`, following `references/writing.md`: headline numbers at the precision the
    data supports, "percentage points" for differences of percentages, no dashboard on page one, rubric
    cells marked in every table (`datasheet.py table` does this), robustness stated as D3 and D4, and the
-   limits of the data in the abstract if they bound the conclusion.
+   limits of the data in the abstract if they bound the conclusion. The paper reads as a line of thought
+   (`../paper-craft/references/writing/line-of-thought.md`): the decision on one concrete case with Figure 1
+   showing the trade-off (not the method's flowchart), why the obvious choice fails, the idea of the model,
+   each modelling choice with its reason, and the method handed over (when it applies, how to apply it to
+   other data step by step, when its answer should not be trusted). Check with
+   `python ../paper-craft/scripts/intro_audit.py paper.tex --practical`.
 8. **Audit the PDF** you will hand in or share:
 
        python ../paper-craft/scripts/pdf_audit.py check paper.pdf --records refs-verified.json

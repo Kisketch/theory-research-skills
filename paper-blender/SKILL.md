@@ -15,6 +15,10 @@ Use a 3D figure **only when the 3D structure itself is the point** (molecular co
 packing, a knot, a surface, the layers of a device). Data that a 2D figure can show MUST NOT be made 3D
 (see `../paper-craft/references/figures/figure-design.md`).
 
+In the introduction (Figure 1 of the paper), a 3D picture helps the reader follow the reasoning only when
+the object they must imagine is itself 3D; otherwise draw the small case in 2D
+(`../paper-craft/references/writing/line-of-thought.md` §4).
+
 Decision test before starting: can a reader answer the figure's question from a 2D projection or a
 2D plot? If yes, draw it in 2D (`../paper-craft`, `../paper-latex`). If the answer depends on depth,
 crossings, stacking or an embedding in space, use this skill.

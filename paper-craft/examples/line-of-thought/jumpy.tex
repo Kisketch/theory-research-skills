@@ -1,0 +1,62 @@
+% JUMPY: the same mathematics as flowing.tex, as an unguided model tends to write it. It passes the
+% language rules of proselint.py and every line is correct, but the reasoning is missing: results stacked
+% with no motivation, no failed attempt or clue, no idea in words, an acronym never explained, and nothing
+% a reader could take to another problem.
+\documentclass{amsart}
+\usepackage{amssymb}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\title{An extremal bound for triangle-free graphs}
+\author{A.~Sample}
+\begin{document}
+\begin{abstract}
+We prove that a triangle-free graph on $n$ vertices has at most $n^2/4$ edges and that the bound is tight.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+We study the maximum number of edges in a TFG, a central question of extremal graph theory. Mantel showed
+that every TFG on $n$ vertices has at most $n^2/4$ edges~\cite{Mantel1907}, and Tur\'an extended the result
+to graphs without $K_{r+1}$~\cite{Turan1941}. We give a short proof by double counting combined with the
+Cauchy--Schwarz inequality. The bound is attained by $K_{n/2,n/2}$. Section~2 fixes notation and
+Section~3 contains the proof.
+
+\section{Notation}
+
+\begin{definition}
+A graph $G=(V,E)$ is \emph{triangle-free} if there are no $u,v,w\in V$ with $uv,vw,wu\in E$. For $v\in V$
+let $N(v)=\{u: uv\in E\}$ and $d(v)=|N(v)|$.
+\end{definition}
+
+We write $n=|V|$ and $e(G)=|E|$.
+
+\section{The bound}
+
+\begin{lemma}\label{lem:edge}
+If $G$ is triangle-free and $xy\in E$, then $d(x)+d(y)\le n$.
+\end{lemma}
+
+\begin{lemma}\label{lem:sum}
+$\sum_{xy\in E}(d(x)+d(y))=\sum_{v\in V} d(v)^2$.
+\end{lemma}
+
+\begin{theorem}\label{thm:mantel}
+If $G$ is triangle-free on $n$ vertices, then $e(G)\le n^2/4$.
+\end{theorem}
+
+\begin{proof}
+By Lemmas~\ref{lem:edge} and~\ref{lem:sum}, $\sum_{v} d(v)^2\le n\,e(G)$. By Cauchy--Schwarz, $\sum_v d(v)^2\ge (\sum_v d(v))^2/n = 4e(G)^2/n$, where we
+used $\sum_v d(v)=2e(G)$. Combining both inequalities yields $4e(G)^2/n\le n\,e(G)$, which gives the claim
+after dividing by $4e(G)/n$ when $e(G)>0$; the case $e(G)=0$ is immediate.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{Mantel1907} W.~Mantel, \emph{Problem 28}, Wiskundige Opgaven \textbf{10} (1907), 60--61.
+\bibitem{Turan1941} P.~Tur\'an, \emph{On an extremal problem in graph theory} (in Hungarian),
+  Mat.\ Fiz.\ Lapok \textbf{48} (1941), 436--452.
+\end{thebibliography}
+\end{document}

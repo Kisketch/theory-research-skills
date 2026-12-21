@@ -53,6 +53,11 @@ of what is wrong is not the result; the fixed paper is. In a research-os project
    and runs the checker on each.
 6. Then run the paper-craft checks for sentences, layout and figures (`proselint.py`, `texlint.py --layout`,
    `design_audit.py`). This skill checks structure against the venue; those check everything else.
+7. **Make the reasoning visible.** The specimens in `examples/ekr/` show the venue's structure at its most
+   compact; they are not the target for how much reasoning a paper shows. Keep the venue's order (the result
+   early), then let the following paragraphs give the failed attempt, the clue and the idea, introduce every
+   lemma by what it is for, and hand the method over at the end of the main proof, as
+   `../paper-craft/references/writing/line-of-thought.md` says. Run `../paper-craft/scripts/intro_audit.py`.
 
 ## The rules in one screen
 

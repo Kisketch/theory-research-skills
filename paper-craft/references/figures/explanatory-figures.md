@@ -6,6 +6,11 @@ proof. Their first drafts are full of pictures, each with a long explanation, be
 they understood the result. A machine-written paper usually has none of this: the result appears, then
 the formulas.
 
+The first explanatory figure belongs in the introduction: Figure 1 shows the reasoning on a small case (the
+obvious attempt failing, the clue, the key step, the extremal object), so that the text of the introduction
+and the picture explain each other. Which kind to draw: `../writing/line-of-thought.md` §4;
+a worked sample: `../../examples/line-of-thought/make_figure.py`.
+
 This file covers two uses of figures that data-figure guides (`figure-design.md`) do not:
 
 1. **Exploratory figures**, drawn during research to get ideas (research-os phase P3).

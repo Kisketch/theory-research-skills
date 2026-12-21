@@ -160,8 +160,10 @@ Write in this order, not in the order of the paper:
 1. **Figures and captions** (a caption must be readable without the text).
 2. **Results / main body of the proof** (the first sentence of each paragraph is its conclusion).
 3. **Methods** (enough to reproduce).
-4. **Introduction** (funnel: broad context → specific gap → "here we" → main result; a mathematics paper
-   states the main theorem on the first page).
+4. **Introduction**, as a line of thought (`references/writing/line-of-thought.md`): the question, the
+   obvious attempt and why it fails, the clue, the idea, the result, with Figure 1 showing the failure and
+   the clue on a small case. A mathematics paper still states the main theorem on the first page; the
+   paragraphs after it supply where it came from.
 5. **Discussion / conclusion** (do not repeat results; give meaning, limits, next steps).
 6. **Abstract and title** last.
 
@@ -182,6 +184,23 @@ Read `references/writing/exposition.md`. For each main result the text MUST cont
 - where the origin was recorded, a sentence or a "How we found this" remark saying where the key idea
   came from (only from `log/provenance.md` or the user, never invented);
 - for a long proof, a proof overview or a toy case first.
+
+### 4b'. The line of thought, and the method handed over
+
+A paper shares a way of solving a problem, not only its answer; readers reuse the reasoning and the method.
+Model-written papers hide both: results first, reasons never, lemmas stacked with no prose between them,
+proofs that do not say where they go, and nothing a reader could take to the next problem. Read
+`references/writing/line-of-thought.md` and write in its order: question, failed attempt, clue, idea, result,
+execution with a reason for each step, then the method stated apart from the problem (key move, why it
+works, when it applies, one transfer, where it fails). Then:
+
+```bash
+python scripts/intro_audit.py paper.tex [--newcomers] [--practical]   # I1-I17: lead-ins, stacked results, bridges, method, ...
+```
+
+and give the PDF to a reader who did not write it (a fresh subagent with `templates/read-through.md`, or a
+colleague). Fix every break they marked in the text. `examples/line-of-thought/` shows one result written
+both ways, with the checker counts.
 
 ### 4c. Layout: no walls of formulas, no giant paragraphs
 
@@ -241,6 +260,7 @@ mathematics as an unguided first draft (63 language hits, 12 design findings) an
   python ../paper-latex/scripts/proselint.py paper.tex               # language rules L1-L15 and rates
   python scripts/design_audit.py --brief design.toml --paper paper.pdf --tex paper.tex \
          --figures figures/*.pdf                                     # design rules D1-D10
+  python scripts/intro_audit.py paper.tex                            # line of thought I1-I17
   ```
 - References: every reference must exist and be cited for what it proves. Look each one up (Crossref,
   arXiv, OpenAlex, the publisher, a reference-lookup tool) and record what you found, then check:
@@ -264,10 +284,11 @@ mathematics as an unguided first draft (63 language hits, 12 design findings) an
   python scripts/pdf_audit.py record N --first-author Surname --title "..." --year 2024 --id doi:... --by crossref --records refs-verified.json
   python scripts/pdf_audit.py check paper.pdf --records refs-verified.json
   ```
-  A1-A12: references that disagree with their lookup (invented co-authors on a real DOI), blogs cited as
+  A1-A16: references that disagree with their lookup (invented co-authors on a real DOI), blogs cited as
   sources, build paths and tool names, overclaims, false precision, code pages, "%" for percentage points,
   bold everywhere, a dashboard of numbers on page 1, statistics the printed code never computes,
-  overlapping labels, Type 3 fonts. The paper is not finished while this prints a finding you have not
+  overlapping labels, Type 3 fonts, an introduction with no figure, small case or idea, a method never
+  handed over. The paper is not finished while this prints a finding you have not
   fixed or justified to the user.
 - Cover letter: `templates/cover-letter.md`. Response to reviewers: `templates/response-to-reviewers.md`.
 - LaTeX skeletons: `templates/latex/` (`amsart-paper.tex` for mathematics, `revtex-prl.tex` for physics,

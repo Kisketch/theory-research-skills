@@ -229,7 +229,8 @@ def label_panels(fig, axes, labels=None, pad_pt: float = 3):
         t.set_visible(False)
         bb = ax.get_tightbbox(renderer).transformed(fig.transFigure.inverted())
         t.set_visible(True)
-        t.set_x((bb.x0 - pos.x0) / pos.width)
+        x0 = max(bb.x0, 0.004)               # never outside the figure (axis-off panels have no tick labels)
+        t.set_x((x0 - pos.x0) / pos.width)
     return labels
 
 

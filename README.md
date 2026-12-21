@@ -45,7 +45,7 @@ paragraphs that never end.
 | [`research-redteam`](research-redteam/SKILL.md) | Red team: a deliberately pessimistic reviewer of plans, bets and a paper's framing; premortem and outside view, at least three testable objections, GO / REVISE / KILL verdicts that send work back to the optimistic explorer, budget extensions only when a milestone is met, and a calibration score for the red team itself |
 | [`research-blueteam`](research-blueteam/SKILL.md) | Blue team: independence protocol, attack checklists by claim type (including the written paper), severities, report template, author response and re-review |
 | [`lean-formal`](lean-formal/SKILL.md) | What makes a Lean 4 formalisation count: it is really compiled (`lean_audit.py verify`); nothing is faked (sorry, custom axioms, native_decide, statements that are `True` or have impossible hypotheses, tactic-redefining macros, local instances); the statement is reviewed, frozen and has a non-vacuity witness; only Lean core, Mathlib and the packages Mathlib pins are used |
-| [`paper-craft`](paper-craft/SKILL.md) | Paper modelling, journal conventions, writing (every rule with a Before → After example), exposition (motivation, "why it holds", idea provenance), top-journal page layout, data figures and explanatory figures (derivation storyboards, exploratory sweeps, GeoGebra/Desmos command lists), aesthetic rules, pre-submission checks |
+| [`paper-craft`](paper-craft/SKILL.md) | Paper modelling, journal conventions, writing (every rule with a Before → After example), exposition (motivation, "why it holds", idea provenance), the line of thought (results motivated before they are stated, the failed attempt and the clue, the method handed over with when it applies and where it fails; `intro_audit.py` and a read-through), top-journal page layout, data figures and explanatory figures (derivation storyboards, exploratory sweeps, GeoGebra/Desmos command lists), aesthetic rules, pre-submission checks |
 | [`paper-venue-style`](paper-venue-style/SKILL.md) | House styles of top venues (Annals and JAMS, STOC and FOCS, NeurIPS) learned from 13 widely cited papers: abstract, where the main theorem goes, what the introduction holds, overview and roadmap, section titles, numbering, figures; `style_match.py` checks a LaTeX draft against a family; first-page wireframes and one theorem written three ways |
 | [`model-paper`](model-paper/SKILL.md) | Applied modelling and evaluation papers (modelling contests, multi-criteria rankings such as AHP / entropy / CRITIC / TOPSIS / GRA, forecasts and optimisation on public data): a cell-by-cell data sheet that separates measurements from the authors' rubric scores (`datasheet.py`), a decision audit that asks whether the method changes the answer and how robust it really is (`decision_audit.py`: dominance, baselines, share of all weightings, flip distance, redundant criteria, rubric weight, recommendation vs own scores), the pitfalls referees check, and writing rules with Before → After examples |
 | [`paper-latex`](paper-latex/SKILL.md) | LaTeX typesetting: preamble template, siunitx / booktabs / cleveref, theorem styles, long derivations, TikZ / pgfplots / tikz-cd, chemfig / mhchem, journal classes, common errors; `texlint.py` checks typography and, with `--layout`, page layout |
@@ -169,6 +169,15 @@ findings) and after the language, layout and design rules (none).
 ![before](paper-craft/gallery/images/before-after-before.png)
 ![after](paper-craft/gallery/images/before-after-after.png)
 
+**A line of thought a reader can follow** ([`paper-craft/examples/line-of-thought/`](paper-craft/examples/line-of-thought/)):
+the same theorem as an unguided model writes it (lemmas stacked with no motivation, no failed attempt, no
+idea in words, nothing reusable; 15 findings of `intro_audit.py`) and as a line of thought (why per-vertex
+bounds fail on the star, why the bound lives on edges, the proof step by step, and the method handed over:
+a bound for graphs with few triangles per edge, a triangle finder, and where it stops working; none).
+
+![jumpy](paper-craft/gallery/images/line-of-thought-jumpy.png)
+![flowing](paper-craft/gallery/images/line-of-thought-flowing.png)
+
 ## Contents
 
 ```
@@ -206,10 +215,12 @@ paper-craft/
 │   ├── check_figure.py            # checks an exported PDF/PNG: size, font embedding, resolution
 │   ├── cvd_check.py               # color-blindness simulation (Machado 2009) + grayscale preview + palette distinctness
 │   ├── make_mplstyles.py          # regenerates the .mplstyle files from the figstyle table
-│   └── pdf_audit.py               # audits the finished PDF: references vs lookups, build traces, overclaims, A1-A12
+│   ├── intro_audit.py             # line of thought: lead-ins, stacked results, bridges, Figure 1, idea, method handed over (I1-I17)
+│   └── pdf_audit.py               # audits the finished PDF: references vs lookups, build traces, overclaims, intro, method, A1-A16
 ├── gallery/                       # 16 example figures (images/) and their scripts (scripts/)
 ├── examples/example_multipanel.py # three-panel example figure
-└── examples/before-after/         # one short paper (Mantel's theorem) as a first draft and after the rules, with checker counts
+├── examples/before-after/         # one short paper (Mantel's theorem) as a first draft and after the rules, with checker counts
+└── examples/line-of-thought/      # the same theorem written as stacked results and as a line of thought
 
 paper-venue-style/
 ├── SKILL.md                       # procedure, the rules in one screen, limits
@@ -304,7 +315,7 @@ Issues and pull requests are welcome. Before you open a pull request:
 
 1. Run the tests of the skills you changed: `python research-os/tests/test_tools.py`,
    `test_bets.py`, `test_goal.py`, `test_integrity.py`; `python paper-craft/tests/test_design_tools.py`,
-   `test_integrity_tools.py`, `test_pdf_audit.py`; `python paper-venue-style/tests/test_style_match.py`;
+   `test_integrity_tools.py`, `test_pdf_audit.py`, `test_intro_audit.py`; `python paper-venue-style/tests/test_style_match.py`;
    `python model-paper/tests/test_model_tools.py`; and, if you touched the
    Lean audit and have Lean installed, `python research-os/tests/lean_e2e.py`.
 2. Write instructions in plain English, one rule per sentence, with an example where a rule is easy to

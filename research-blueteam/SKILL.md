@@ -59,6 +59,11 @@ All claims:
 - [ ] The paper agrees with itself: every number in the abstract, the text and the captions equals the one in
       the tables and in the code's output; every recommendation follows from the paper's own scores; every
       gate or constraint the model defines is applied in the code in every scenario
+- [ ] The reasoning can be followed and the method reused: every result has a lead-in, no results are
+      stacked, the introduction shows the failed attempt and the clue, the method is handed over with a
+      checked transfer and its limits (`intro_audit.py`), and a read-through
+      (`paper-craft/templates/read-through.md`) by a reader who did not write the paper left no unfixed break
+      and answered its four questions
 - [ ] Modelling papers: each "proposition" about the model is checked numerically on the paper's data (a
       combination rule that is said to minimise something does minimise it); `datasheet.py check` and
       `decision_audit.py` (`../model-paper/`) have no unanswered FLAG

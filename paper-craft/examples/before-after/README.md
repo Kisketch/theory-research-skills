@@ -9,6 +9,10 @@ written twice.
 - `after/` follows `references/writing/language.md`, `references/writing/layout.md` and
   `references/design/paper-design.md`, with the design brief `design.toml`.
 
+The after-version fixes language, layout and design. Its reasoning is still compressed: it does not say why
+the obvious per-vertex bound fails, what suggests the per-edge bound, or what the method is good for beyond
+this theorem. `../line-of-thought/` shows the next step.
+
 Rebuild everything and print the checker output with `python build.py` (needs TeX Live, poppler, Pillow
 and PyMuPDF). The page images are `gallery/images/before-after-before.png` and `before-after-after.png`.
 

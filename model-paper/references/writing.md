@@ -19,6 +19,23 @@ is a score we assigned on the rubric in Appendix B and carries 20% of the weight
 Supplier B on every criterion and better than Supplier C on four of five, so almost every weighting puts it
 first; only when nearly half of the weight moves to price does C overtake it."
 
+## The introduction
+
+Judges, referees and practitioners read the introduction to see whether the modelling choices make sense and
+whether they could use the method themselves. Write it as `../../paper-craft/references/writing/line-of-thought.md` says, with these
+choices for a modelling paper:
+
+- **Figure 1 shows the decision, not the method.** Three alternatives on the two criteria that trade off
+  (price against quality, say), with the raw values written in, so the reader sees why the choice is not
+  obvious. A flowchart of the model's stages explains no choice.
+- **Work one small case by hand** before the general model: three alternatives, two criteria, one set of
+  weights, the arithmetic written out. The general model then reads as "the same, for nine criteria".
+- **Say why the obvious choice fails**: criteria that disagree, data of different quality, a constraint that
+  rules options out. Each stage of the model is then introduced as the answer to one of these problems,
+  not listed as a pipeline.
+- **End with how to use it**: a numbered procedure a practitioner can follow with their own data, what
+  inputs it needs, and when its answer should not be trusted (the D4 flip distance is the honest version).
+
 ## Results
 
 - Precision follows the data: benchmark scores have one decimal and an uncertainty of about a point, so a

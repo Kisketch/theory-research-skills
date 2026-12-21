@@ -1,0 +1,141 @@
+% FLOWING: the same mathematics as jumpy.tex, written as a line of thought for a reader who knows the area
+% (paper-craft/references/writing/line-of-thought.md): the question, the obvious attempt and why it fails,
+% the clue, the idea, the result, a proof whose every step says why it is taken, and the method handed over
+% (key move, why it works, when it applies, a transfer, where it fails).
+\documentclass{amsart}
+\usepackage{amssymb,graphicx}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Mantel's theorem as a constraint on edges}
+\author{A.~Sample}
+\begin{document}
+\begin{abstract}
+A triangle-free graph on $n$ vertices has at most $n^2/4$ edges. We present the classical double-counting
+proof as the answer to a question it raises: why per-vertex degree bounds fail and per-edge bounds succeed.
+Read this way, the proof is a method: it gives $e(G)\le n(n+t)/4$ for graphs in which every edge lies in at
+most $t$ triangles, finds a triangle in any graph above the bound from its degrees alone, and stops working
+for $K_4$-free graphs, where we say why.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+How many edges can a graph on $n$ vertices have if it contains no triangle? Splitting the vertices into two
+halves and joining every vertex of one half to every vertex of the other gives $\lfloor n^2/4\rfloor$ edges
+and no triangle, since every edge crosses between the halves. Mantel proved that nothing does
+better~\cite{Mantel1907}.
+
+The first bound one tries does not work. Triangle-freeness says that the neighbours of a vertex are pairwise
+non-adjacent, and one hopes to turn this into $d(v)\le n/2$ for every vertex, which would give the theorem at
+once. But no such bound holds: the star in Figure~\ref{fig:first}a is triangle-free and its centre has
+degree $n-1$. Any argument that bounds degrees one vertex at a time has to fail on the star.
+
+The star also suggests what does hold. Its centre has large degree only because each of its neighbours has
+degree one: along an edge, a large degree at one end forces a small degree at the other. This is a
+constraint on edges, not on vertices, and it is exact. If $xy$ is an edge, a common neighbour of $x$ and $y$
+would close a triangle, so their neighbourhoods are disjoint and
+\[
+  d(x)+d(y)\le n \qquad\text{for every edge } xy
+\]
+(Figure~\ref{fig:first}b). The key idea is to use this bound on every edge at once: summing it over the
+edges bounds $\sum_v d(v)^2$ from above, while the number of edges bounds the same sum from below.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics{fig-first-example.pdf}
+  \caption{Why the bound lives on edges ($n=6$). (a) A per-vertex bound fails: the star is triangle-free
+  and its centre has degree $5>n/2$; the price is paid by its neighbours, which have degree~1. (b) A
+  per-edge bound holds: for an edge $xy$ of a triangle-free graph (here a 5-cycle with a pendant vertex), the
+  neighbours of $x$ (filled) and of $y$ (open) are different vertices, so $d(x)+d(y)\le 6$. (c) Equality:
+  in $K_{3,3}$ every edge has $d(x)+d(y)=6$, and the graph has $9=6^2/4$ edges.}
+  \label{fig:first}
+\end{figure}
+
+\begin{theorem}[Mantel~\cite{Mantel1907}]\label{thm:mantel}
+A triangle-free graph $G$ on $n$ vertices has at most $n^2/4$ edges, with equality for the complete
+bipartite graph $K_{n/2,n/2}$ when $n$ is even.
+\end{theorem}
+
+The theorem is the first case of Tur\'an's theorem~\cite{Turan1941}. We give the proof in
+Section~\ref{sec:proof}, in the order in which one finds it. Section~\ref{sec:method} separates the method
+from the problem: what the key move is, why it works, how it gives a bound for graphs with few triangles on
+each edge and a degree-based triangle finder, and why it stops working for $K_4$-free graphs.
+
+\section{From one edge to all edges}\label{sec:proof}
+
+The introduction reduced the theorem to one inequality per edge; this section adds the inequalities up. We
+write $N(v)$ for the neighbourhood of a vertex $v$, $d(v)=|N(v)|$ for its degree and $e(G)$ for the number
+of edges.
+
+\begin{proof}[Proof of Theorem~\ref{thm:mantel}]
+The plan is to bound $\sum_v d(v)^2$ twice: from above by the edge constraint, from below by the number of
+edges.
+
+\emph{Upper bound.} To turn a bound per edge into a statement about the whole graph we sum
+$d(x)+d(y)\le n$ over all $e(G)$ edges. A vertex $v$ is an end of $d(v)$ edges, so it contributes $d(v)$ to
+the left-hand side exactly $d(v)$ times, and
+\[
+  \sum_v d(v)^2 \;=\; \sum_{xy\in E(G)}\bigl(d(x)+d(y)\bigr) \;\le\; n\,e(G).
+\]
+
+\emph{Lower bound.} The left-hand side is a sum of squares, and the degrees themselves add up to $2e(G)$;
+a sum of squares with a fixed total is smallest when the terms are equal, which is the Cauchy--Schwarz
+inequality:
+\[
+  \sum_v d(v)^2 \;\ge\; \frac{1}{n}\Bigl(\sum_v d(v)\Bigr)^2 \;=\; \frac{4e(G)^2}{n}.
+\]
+
+\emph{Comparison.} The two bounds give $4e(G)^2/n\le n\,e(G)$, hence $e(G)\le n^2/4$ when $e(G)>0$; when
+$e(G)=0$ there is nothing to prove.
+\end{proof}
+
+The proof also says where the bound is attained, which explains Figure~\ref{fig:first}c: equality needs equal
+degrees (in the lower bound) and $d(x)+d(y)=n$ on every edge (in the upper bound), and the balanced complete
+bipartite graph has both.
+
+\section{The method behind the proof}\label{sec:method}
+
+The proof of Section~\ref{sec:proof} used triangle-freeness once, in the edge constraint, and everything else
+was counting. This section states that move apart from the problem, so that it can be used elsewhere.
+
+\emph{The key move.} Turn the forbidden structure into an upper bound on $d(x)+d(y)$ along every edge, sum
+over the edges to bound $\sum_v d(v)^2$ from above, and compare with the convexity lower bound
+$4e(G)^2/n$.
+
+\emph{Why it works.} A triangle is an edge together with a common neighbour of its ends. The forbidden
+structure is therefore a condition on exactly the pairs over which the sum runs, and on nothing else.
+
+\emph{When it applies.} The move needs only a bound on the number of common neighbours of adjacent vertices.
+It applies whenever such a bound is available, with no condition on non-adjacent pairs.
+
+\begin{proposition}\label{prop:t}
+If every edge of a graph $G$ on $n$ vertices lies in at most $t$ triangles, then $e(G)\le n(n+t)/4$.
+\end{proposition}
+
+\begin{proof}
+The same argument with a weaker edge constraint. For an edge $xy$, the common neighbours of $x$ and $y$ are
+the third vertices of the triangles on $xy$, so $|N(x)\cap N(y)|\le t$ and
+$d(x)+d(y)=|N(x)\cup N(y)|+|N(x)\cap N(y)|\le n+t$. Summing over the edges and comparing with $4e(G)^2/n$ as
+before gives $4e(G)^2/n\le (n+t)\,e(G)$.
+\end{proof}
+
+\emph{A use in practice.} Run backwards, the proof finds a triangle from the degrees alone. If
+$e(G)>n^2/4$, the two bounds of Section~\ref{sec:proof} force the average of $d(x)+d(y)$ over the edges above
+$n$, so some edge has $d(x)+d(y)>n$, and its ends have a common neighbour. A procedure that computes the
+degrees, finds such an edge and marks the neighbours of one end returns a triangle in time linear in the
+size of the graph, instead of checking all triples of vertices.
+
+\emph{Where it fails.} The move needs adjacent vertices to share few neighbours, and forbidding $K_4$ does
+not give that. In the complete tripartite graph with parts of size $n/3$, which is $K_4$-free, every edge has
+$n/3$ common neighbours and $d(x)+d(y)=4n/3$, so no inequality of the form $d(x)+d(y)\le n$ survives and the
+comparison no longer gives the right bound. Tur\'an's theorem~\cite{Turan1941} needs a different argument.
+
+\begin{thebibliography}{9}
+\bibitem{Mantel1907} W.~Mantel, \emph{Problem 28}, Wiskundige Opgaven \textbf{10} (1907), 60--61.
+\bibitem{Turan1941} P.~Tur\'an, \emph{On an extremal problem in graph theory} (in Hungarian),
+  Mat.\ Fiz.\ Lapok \textbf{48} (1941), 436--452.
+\end{thebibliography}
+\end{document}
