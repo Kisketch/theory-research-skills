@@ -6,6 +6,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 IA = HERE.parent / "scripts" / "intro_audit.py"
 RF = HERE.parent / "examples" / "line-of-thought"
+SMX = HERE.parent / "examples" / "symbol-map"
 fails = 0
 
 
@@ -39,12 +40,38 @@ expect("jumpy: I13 three statements with no lead-in, I14 one stacked run, I15 th
 expect("jumpy: I12 sections without a bridge, I17 method never handed over, I9 acronym",
        fl.count("I12") == 2 and "I17" in fl and "I9" in fl and "TFG" in out, out)
 expect("jumpy: I7 (practical use) and I16 (no failed route) are notes by default", {"I7", "I16"} <= set(notes), out)
+expect("jumpy: I19 no result starts from something seen; I18 not raised (graph letters are not a pile of "
+       "named quantities)", "I19" in fl and "I18" not in fl, out)
 rc, out, fl, notes = codes(RF / "jumpy.tex", "--practical")
 expect("--practical turns I7 into a flag", "I7" in fl, out)
 
 rc, out, fl, notes = codes(RF / "flowing.tex", "--practical")
 expect("flowing version passes (only the I8 note: no background section, fine for experts)",
        rc == 0 and fl == [] and notes == ["I8"], out)
+
+rc, out, fl, notes = codes(SMX / "before.tex")
+expect("symbol-map before: I18 eleven quantities and no map, I19 nothing seen first, I20 six sections and "
+       "no roadmap", {"I18", "I19", "I20"} <= set(fl), out)
+rc, out, fl, notes = codes(SMX / "after.tex", "--practical")
+expect("symbol-map after passes (map, observation before the result, roadmap, every figure read)",
+       rc == 0 and fl == [], out)
+
+with tempfile.TemporaryDirectory() as tmp:
+    t = Path(tmp)
+    many = r"""\documentclass{article}\begin{document}\section{Introduction}
+We use $\alpha,\beta,\gamma,\delta,\kappa,\lambda,\mu,\rho,\sigma,\omega$ and $h_1,h_2,h_3,h_4,h_5,h_6$
+and indices $i,j,k$. %s
+\begin{figure}\caption{A picture.}\label{fig:lonely}\end{figure}
+\end{document}"""
+    f = t / "many.tex"
+    f.write_text(many % "")
+    rc, out, fl, notes = codes(f)
+    expect("I18: ten Greek quantities and h_1..h_6 (counted once) with no map", "I18" in fl and "11 distinct" in out, out)
+    expect("I21: a figure with a label that the text never refers to", "I21" in fl and "fig:lonely" in out, out)
+    f.write_text(many % r"Figure~\ref{fig:lonely} shows them. \begin{table}\caption{Notation.}\end{table}")
+    rc, out, fl, notes = codes(f)
+    expect("I18 and I21 clear: a notation table maps the symbols and the figure is referred to",
+           "I18" not in fl and "I21" not in fl, out)
 
 with tempfile.TemporaryDirectory() as tmp:
     t = Path(tmp)

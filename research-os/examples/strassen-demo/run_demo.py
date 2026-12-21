@@ -115,6 +115,22 @@ sh(*LED, "promote", "C004", ok=(2,))   # refused: a search is not a proof
 sh(*LOG, "round", "close", "S02.R01", "--summary", "The search route carries no information; recorded as a dead end", "--next", "Switch to the literature: Winograd 1971 / Hopcroft–Kerr 1971")
 
 sh(*LOG, "round", "open", "S02", "--goal", "Obtain the lower bound from the literature", "--hypothesis", "Winograd (1971) proved that 7 multiplications are necessary")
+# prior work: look first, search once, record the search and a note on the source
+sh(*KB, "prior", "lower bound rank 2x2 matrix multiplication")          # nothing yet: search
+sh(*KB, "add", "search", "--query", "lower bound rank 2x2 matrix multiplication seven", "--where", "Crossref, MathSciNet",
+   "--found", "Winograd 1971 (LAA 4) and Hopcroft-Kerr 1971 (SIAM J. Appl. Math. 20): seven are necessary",
+   "--read", "Winograd1971")
+(dest / "methodology/prior/notes/Winograd1971.md").write_text(
+    "# Winograd 1971\n\nS. Winograd, On multiplication of 2×2 matrices, Linear Algebra Appl. 4 (1971) 381–388, "
+    "doi:10.1016/0024-3795(71)90009-7.\n\nRead so far: the bibliographic record only (Crossref). The theorem and its "
+    "hypotheses have not been read in the original yet; until then the statement below is as cited elsewhere.\n\n"
+    "Statement as cited: seven multiplications are necessary to multiply 2×2 matrices (noncommutative).\n",
+    encoding="utf-8")
+sh(*KB, "add", "theorem", "--name", "Seven multiplications are necessary for 2×2 (Winograd 1971)",
+   "--statement", "R(⟨2,2,2⟩) ≥ 7", "--hyp", "noncommutative bilinear algorithms", "--conclusion", "rank at least 7",
+   "--applies-when", "A lower bound for 2×2 block multiplication is needed",
+   "--lit", "Winograd 1971, Linear Algebra Appl. 4:381-388", "--read-source", "cited", "--tag", "matrix-multiplication")
+sh(*KB, "prior", "lower bound rank 2x2")                                 # found now: no second search
 sh(*LED, "add", "C003", "--type", "literature", "--author", "agent-A",
    "--statement", "R(⟨2,2,2⟩) ≥ 7 (Winograd 1971, LAA 4:381–388; Hopcroft & Kerr 1971, SIAM J. Appl. Math. 20:30–36)",
    "--source", "Winograd 1971, Linear Algebra Appl. 4:381-388", "--standing", "peer-reviewed",
@@ -123,7 +139,7 @@ sh(*LED, "promote", "C003", ok=(2,))   # refused: nobody has read the source yet
 sh(*LOG, "attempt", "S02.R02", "--method", "Literature: checked the bibliographic data of both papers (Crossref)", "--result", "partial",
    "--why", "Only the bibliographic data was checked; the theorem and its hypotheses in the original were not read",
    "--lesson", "Matching bibliographic data does not mean the result and its hypotheses match",
-   "--artifact", "literature/winograd1971.md")
+   "--artifact", "methodology/prior/notes/Winograd1971.md")
 sh(*LED, "add", "C005", "--type", "theorem", "--author", "agent-A", "--depends", "C002,C003", "--statement", "R(⟨2,2,2⟩) = 7")
 sh(*LED, "promote", "C005", ok=(2,))   # refused: depends on C003, which is not verified
 sh(*LOG, "round", "close", "S02.R02", "--summary", "The lower bound depends on the literature; waiting for the original to be read", "--next", "Read the original Winograd 1971, record source-read, then retry C003 and C005")
@@ -147,18 +163,40 @@ sh(*KB, "add", "case", "--title", "Citing a lower bound after checking only the 
    "--lesson", "Matching bibliographic data does not mean the result and its hypotheses match; record source-read only after reading the theorem at its number",
    "--source", "S02.R02.A1", "--tag", "literature")
 sh(*KB, "link", "KC002", "instance-of", "KP005")
+# own findings go in only through the write chain: verified claim (blue team) + red-team significance review
+(dest / "redteam/RT001-C002.md").write_text(
+    "about: C002\nkind: significance\nverdict: log-only\n"
+    "new: nothing: R(<2,2,2>) <= 7 is Strassen 1969; this project re-verified it\n"
+    "unlocks: nothing beyond the published result\n"
+    "not-routine: it is a known theorem, reproduced\n\n"
+    "Written without reading BT002. The verification is sound and useful as practice, but the result is "
+    "Strassen's: it belongs in prior work, not in own findings.\n", encoding="utf-8")
+(dest / "redteam/RT002-M001.md").write_text(
+    "about: M001 (C002)\nkind: significance\nverdict: keep\n"
+    "new: a check that trusts neither the algorithm's derivation nor floating point: exact entrywise comparison "
+    "of the summed tensor, plus an independent symbolic expansion\n"
+    "unlocks: any proposed low-rank decomposition (for example 3×3 candidates) can be verified in seconds, "
+    "independently of how it was found\n"
+    "not-routine: it pairs two independent implementations and states what it does not show (minimality)\n",
+    encoding="utf-8")
+sh(*KB, "add", "theorem", "--name", "Upper bound 7 (re-verified here)", "--claim", "C002", "--review", "RT001",
+   "--statement", "R(⟨2,2,2⟩) ≤ 7", "--hyp", "2×2 matrices over any ring", "--conclusion", "7 products suffice",
+   "--applies-when", "2×2 blocks", ok=(1,))   # refused: the red team judged it known (log-only)
 sh(*KB, "add", "method", "--name", "Bilinear algorithm -> entrywise check of the tensor decomposition",
+   "--claim", "C002", "--review", "RT002",
    "--when", "When a low-rank construction (a matrix multiplication algorithm, a tensor decomposition) needs verifying",
    "--steps", "1) write out the u,v,w coefficients 2) sum them into a tensor 3) compare entrywise with the target tensor (integers) 4) write a separate symbolic expansion as an independent recheck",
    "--pitfalls", "Verifies only that the construction is correct; says nothing about whether the rank is minimal", "--source", "M001", "--tag", "tensor", "--tag", "verification")
 sh(*KB, "link", "KM014", "worked-in", "S01.R01.A1")
 sh(*KB, "link", "KM014", "worked-in", "S01.R01.A2")
-sh(*KB, "add", "theorem", "--name", "Upper bound 7 for the rank of 2×2 matrix multiplication (verified in this project)", "--claim", "C002",
+sh(*KB, "add", "theorem", "--name", "Upper bound 7 for the rank of 2×2 matrix multiplication (Strassen 1969)",
+   "--lit", "Strassen 1969, Numer. Math. 13:354-356", "--read-source", "cited",
    "--statement", "R(⟨2,2,2⟩) ≤ 7", "--hyp", "2×2 matrices over any ring", "--hyp", "Noncommutative bilinear algorithms",
    "--conclusion", "A tensor decomposition with 7 terms exists (Strassen)",
    "--applies-when", "You need a low-rank algorithm for 2×2 block multiplication, or recurse on a large matrix split into blocks", "--tag", "matrix-multiplication")
-sh(*KB, "link", "KT011", "see-also", "C001")
-sh(*KB, "link", "KT011", "used-in", "C005", "--note", "the upper-bound half of R = 7")
+sh(*KB, "link", "KT012", "see-also", "C001")
+sh(*KB, "link", "KT012", "used-in", "C005", "--note", "the upper-bound half of R = 7")
+sh(*KB, "link", "KT011", "used-in", "C005", "--note", "the lower-bound half, once the original is read")
 sh(*KB, "pending")
 sh(*KB, "render")
 sh(*KB, "brief", "use local search to show that 3×3 has no rank-22 decomposition")
@@ -173,4 +211,4 @@ sh(*LOG, "check")
 sh(*LED, "status")
 sh(*LED, "check")
 print(f"\nDone. Read {dest}/log/LOG.md, {dest}/log/dead-ends.md, {dest}/results/INDEX.md "
-      f"and {dest}/knowledge/HANDBOOK.md")
+      f"and {dest}/METHODOLOGY.md (the map of the folder: methodology/prior/, methodology/own/, runs/, formal/)")

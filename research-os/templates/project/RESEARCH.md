@@ -10,7 +10,7 @@ One sentence, with every quantifier and every domain stated.
 ## Definitions and conventions
 Field or ring, indexing, normalization, and what words such as "rank" and "size" mean here.
 
-## Known results (details in literature/known.md)
+## Known results (details in methodology/prior/known.md)
 The best known results so far, each with its source.
 
 ## Success criteria

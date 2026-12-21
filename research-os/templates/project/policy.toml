@@ -84,6 +84,10 @@ rounds_per_step = 5
 # Every this many closed rounds, rlog.py reminds you to distil the log into the
 # knowledge base (kb.py pending -> cases, methods, theorems, pitfalls -> kb.py render).
 consolidate_every = 3
+# The write chain for own findings in methodology/own/: an own theorem or method needs a verified claim
+# (blue team, independent evidence) and a red-team significance review with verdict keep. Loosening this is
+# a human decision (CLAUDE.md H2).
+write_chain = true
 # Cross-project library shared by all your research projects (optional).
 # $RESEARCH_LIBRARY overrides this. Only verified theorems and methods that have
 # worked at least once can be published there.

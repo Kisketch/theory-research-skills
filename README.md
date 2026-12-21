@@ -41,11 +41,11 @@ paragraphs that never end.
 
 | Skill | What it does |
 |---|---|
-| [`research-os`](research-os/SKILL.md) | **Entry point**: the nine-phase research workflow, goal contract `goal.py` with a Stop hook (keeps working until the user's goal is met), research log `rlog.py` (with idea provenance `--origin` → `log/provenance.md`), claims ledger and promotion gate `ledger.py`, long-term memory and research handbook `kb.py`, write-guard hook, project setup `rinit.py`, upstream skill installer `install_upstream.py`, rules, a demo project |
+| [`research-os`](research-os/SKILL.md) | **Entry point**: the nine-phase research workflow, goal contract `goal.py` with a Stop hook (keeps working until the user's goal is met), research log `rlog.py` (with idea provenance `--origin` → `log/provenance.md`), claims ledger and promotion gate `ledger.py`, the methodology `kb.py` (prior work collected once with every search recorded; own findings written only after a blue-team and a red-team review, and only if significant), nothing deleted `keep.py` (Lean files, figures, simulation runs kept; caches tidied; runs recorded with command, seed and hashes), write-guard hook, project setup `rinit.py`, upstream skill installer `install_upstream.py`, rules, a demo project |
 | [`research-redteam`](research-redteam/SKILL.md) | Red team: a deliberately pessimistic reviewer of plans, bets and a paper's framing; premortem and outside view, at least three testable objections, GO / REVISE / KILL verdicts that send work back to the optimistic explorer, budget extensions only when a milestone is met, and a calibration score for the red team itself |
 | [`research-blueteam`](research-blueteam/SKILL.md) | Blue team: independence protocol, attack checklists by claim type (including the written paper), severities, report template, author response and re-review |
 | [`lean-formal`](lean-formal/SKILL.md) | What makes a Lean 4 formalisation count: it is really compiled (`lean_audit.py verify`); nothing is faked (sorry, custom axioms, native_decide, statements that are `True` or have impossible hypotheses, tactic-redefining macros, local instances); the statement is reviewed, frozen and has a non-vacuity witness; only Lean core, Mathlib and the packages Mathlib pins are used |
-| [`paper-craft`](paper-craft/SKILL.md) | Paper modelling, journal conventions, writing (every rule with a Before → After example), exposition (motivation, "why it holds", idea provenance), the line of thought (results motivated before they are stated, the failed attempt and the clue, the method handed over with when it applies and where it fails; `intro_audit.py` and a read-through), top-journal page layout, data figures and explanatory figures (derivation storyboards, exploratory sweeps, GeoGebra/Desmos command lists), aesthetic rules, pre-submission checks |
+| [`paper-craft`](paper-craft/SKILL.md) | Paper modelling, journal conventions, writing (every rule with a Before → After example), exposition (motivation, "why it holds", idea provenance), the line of thought (results motivated before they are stated, the failed attempt and the clue, the method handed over with when it applies and where it fails; `intro_audit.py` and a read-through), top-journal page layout, data figures and explanatory figures (derivation storyboards, exploratory sweeps, GeoGebra/Desmos command lists; results read off a figure before they are proved, symbol maps and roadmaps with `symbol_map.py`), aesthetic rules, pre-submission checks |
 | [`paper-venue-style`](paper-venue-style/SKILL.md) | House styles of top venues (Annals and JAMS, STOC and FOCS, NeurIPS) learned from 13 widely cited papers: abstract, where the main theorem goes, what the introduction holds, overview and roadmap, section titles, numbering, figures; `style_match.py` checks a LaTeX draft against a family; first-page wireframes and one theorem written three ways |
 | [`model-paper`](model-paper/SKILL.md) | Applied modelling and evaluation papers (modelling contests, multi-criteria rankings such as AHP / entropy / CRITIC / TOPSIS / GRA, forecasts and optimisation on public data): a cell-by-cell data sheet that separates measurements from the authors' rubric scores (`datasheet.py`), a decision audit that asks whether the method changes the answer and how robust it really is (`decision_audit.py`: dominance, baselines, share of all weightings, flip distance, redundant criteria, rubric weight, recommendation vs own scores), the pitfalls referees check, and writing rules with Before → After examples |
 | [`paper-latex`](paper-latex/SKILL.md) | LaTeX typesetting: preamble template, siunitx / booktabs / cleveref, theorem styles, long derivations, TikZ / pgfplots / tikz-cd, chemfig / mhchem, journal classes, common errors; `texlint.py` checks typography and, with `--layout`, page layout |
@@ -79,10 +79,19 @@ python $R/paper_claims.py paper/main.tex   # claim sentences backed by verified 
 # Long-term memory: a brief is printed when a round opens; curation is prompted every 3 rounds
 python $R/kb.py brief "method to try"   # related pitfalls, dead ends, methods, theorems, cases
 python $R/kb.py pending                 # attempts, lessons and verified claims not yet curated
-python $R/kb.py add theorem --claim C007 --name "..." --statement "..." --hyp "hypothesis 1" --hyp "hypothesis 2" \
-       --conclusion "..." --applies-when "the kind of problem where it should come to mind"
+python $R/kb.py add theorem --claim C007 --review RT004 --name "..." --statement "..." --hyp "hypothesis 1" \
+       --hyp "hypothesis 2" --conclusion "..." --applies-when "the kind of problem where it should come to mind"
+       # own finding: C007 verified (blue team) and redteam/RT004-C007.md says keep (red team); routine -> log-only
 python $R/kb.py link KM003 worked-in S03.R01.A2
-python $R/kb.py render                  # writes the research handbook knowledge/HANDBOOK.md
+python $R/kb.py prior "words"           # before a literature search: what was already found or searched
+python $R/kb.py add search --query "..." --where "arXiv" --found "..."   # record the search
+python $R/kb.py render                  # methodology/HANDBOOK.md, prior/ and own/ pages, METHODOLOGY.md (the map)
+
+# Keep what the project makes
+python $R/keep.py run --name sweep --seed 3 -- python code/sim.py   # a kept run: command, seed, versions, outputs
+python $R/keep.py tidy                  # caches only (Lean build output, __pycache__, LaTeX aux)
+python $R/keep.py archive scratch/old.py --why "superseded"        # move away instead of deleting
+python $R/keep.py check                 # flags any kept file that went missing
 python $R/kb.py publish KT004           # publish a verified entry to the cross-project library
 
 # Thinking on your own: predict first, record credences, ask the tool for next moves when stuck
@@ -110,7 +119,19 @@ python $R/ledger.py calibration         # Brier score of the credences
   statement voids all earlier evidence; when a dependency is retracted, the claims that use it are suspended.
 - "The search found nothing" is never written as "it does not exist"; numerical evidence is always labelled
   "not a proof"; theorems that are not formalised are labelled NOT FORMALISED.
-- Knowledge-base entries must cite real log or ledger ids; a theorem's credibility is read live from the
+- The project folder is the methodology. `methodology/prior/` holds prior work, collected once: results
+  and methods copied with their source and whether the original was read, notes with statements copied word
+  for word, and every literature search (`kb.py prior` before searching again). `methodology/own/` holds own
+  findings, written only through the review chain: the claim verified by the blue team, and a red-team
+  significance review, made without seeing the blue team's report, that says what is new, what it unlocks
+  and why it is not routine. A constant factor, a rescaling or a special case is `log-only`.
+  `METHODOLOGY.md` is the generated map of the whole folder.
+- Nothing the project made is deleted: Lean files, figures, simulation runs, code, evidence, the paper and
+  drafts are kept (`keep.py`). The hook blocks `rm`, `git clean`, `git reset --hard` and `find -delete` on
+  them; `keep.py check` and the Stop hook catch anything that went missing anyway; caches go through
+  `keep.py tidy` and files in the way through `keep.py archive`. Example:
+  `python research-os/examples/methodology-demo/run_demo.py /tmp/methodology-demo`.
+- Methodology entries must cite real log or ledger ids; a theorem's credibility is read live from the
   ledger, with a warning if it is refuted; a new project starts with 29 seed entries (proof heuristics,
   common failure modes, frequently used theorems). Search uses Python's built-in SQLite full-text index
   (any script, no installation). Optional external memory tools (claude-mem, MCP memory, …) are described
@@ -131,7 +152,8 @@ python $R/ledger.py calibration         # Brier score of the credences
   from, how to choose when stuck, when to widen or narrow scope): `research-os/references/thinking.md`.
   These tools do not make the model cleverer. They lay out the steps of thinking, keep what was learned,
   and make self-assessment checkable.
-- Self-test: `python research-os/tests/test_tools.py` (67 checks) and `python research-os/tests/test_bets.py`
+- Self-test: `python research-os/tests/test_tools.py` (104 checks), `python research-os/tests/test_keep.py`
+  (33 checks: kept files, tidy, archive, runs, the hook, migration) and `python research-os/tests/test_bets.py`
   (50 checks: budgets, verdicts, rebuttal probes, parking, the hard cap, the exploration warning).
 
 ### Integrated upstream skills
@@ -171,12 +193,21 @@ findings) and after the language, layout and design rules (none).
 
 **A line of thought a reader can follow** ([`paper-craft/examples/line-of-thought/`](paper-craft/examples/line-of-thought/)):
 the same theorem as an unguided model writes it (lemmas stacked with no motivation, no failed attempt, no
-idea in words, nothing reusable; 15 findings of `intro_audit.py`) and as a line of thought (why per-vertex
+idea in words, nothing reusable; 17 findings of `intro_audit.py`) and as a line of thought (why per-vertex
 bounds fail on the star, why the bound lives on edges, the proof step by step, and the method handed over:
 a bound for graphs with few triangles per edge, a triangle finder, and where it stops working; none).
 
 ![jumpy](paper-craft/gallery/images/line-of-thought-jumpy.png)
 ![flowing](paper-craft/gallery/images/line-of-thought-flowing.png)
+
+**See first, derive second** ([`paper-craft/examples/symbol-map/`](paper-craft/examples/symbol-map/)): the
+SIR epidemic peak and vaccination threshold, first as formulas with eleven symbols scattered and no figure
+(23 findings of `intro_audit.py`, 8 of `symbol_map.py check`), then read off a simulation plotted against
+the susceptible share, with a roadmap whose arrows carry the symbols, a symbol map (what each quantity is,
+where it comes from, what it feeds) that the derivation builds box by box, and one figure style (none).
+
+![before](paper-craft/gallery/images/symbol-map-before.png)
+![after](paper-craft/gallery/images/symbol-map-after.png)
 
 ## Contents
 
@@ -184,11 +215,12 @@ a bound for graphs with few triangles per edge, a triangle finder, and where it 
 research-os/
 ├── SKILL.md                       # entry: nine phases, the round loop, write rules, verification levels, when to ask
 ├── references/                    # project-layout / research-log / roles / write-rules / verification / computation / thinking / knowledge / methodology / integrations
-├── scripts/                       # rinit.py, rlog.py, bets.py, goal.py, stop_gate.py, generalize.py, paper_claims.py, ledger.py, kb.py, guard_writes.py, lean_audit.py, install_upstream.py, _store.py, seeds/
+├── scripts/                       # rinit.py, rlog.py, bets.py, goal.py, stop_gate.py, generalize.py, paper_claims.py, ledger.py, kb.py, keep.py, guard_writes.py, lean_audit.py, install_upstream.py, _store.py, seeds/
 ├── templates/project/             # every file of a new project: CLAUDE.md, AGENTS.md, GEMINI.md, policy.toml, RESEARCH.md, hooks, red-team, blue-team and librarian subagents, …
 ├── upstream.lock.json             # upstream skill list (pinned commits, licences, purpose)
 ├── examples/strassen-demo/        # runnable example project
-└── tests/test_tools.py, test_bets.py, test_goal.py, test_integrity.py, lean_e2e.py
+├── examples/methodology-demo/     # the folder rules: a deletion caught, a run kept, a search reused, a routine result refused
+└── tests/test_tools.py, test_bets.py, test_goal.py, test_integrity.py, test_keep.py, lean_e2e.py
 research-redteam/                  # SKILL.md, templates/redteam-review.md
 research-blueteam/                 # SKILL.md, templates/ (blue-team report, claim card, round entry)
 lean-formal/                       # SKILL.md
@@ -202,7 +234,7 @@ paper-craft/
 │   ├── writing/                   # paper modelling, exposition, layout, language (checkable rules L1–L15), section by
 │   │                              # section, style, mathematical writing, field conventions, checklist, examples.md
 │   ├── design/paper-design.md     # one design for the whole paper: typeface, widths, colour roles, rhythm (rules D1–D10)
-│   └── figures/                   # design principles, explanatory figures, aesthetic rules, gallery, color, tools,
+│   └── figures/                   # design principles, explanatory figures, symbol maps and roadmaps, aesthetic rules, gallery, color, tools,
 │                                  # image integrity and statistics, graphical abstracts
 ├── templates/                     # outline, cover letter, response to reviewers, design.toml (design brief); LaTeX: amsart / REVTeX / generic / TikZ
 ├── styles/                        # matplotlib .mplstyle per journal
@@ -215,12 +247,15 @@ paper-craft/
 │   ├── check_figure.py            # checks an exported PDF/PNG: size, font embedding, resolution
 │   ├── cvd_check.py               # color-blindness simulation (Machado 2009) + grayscale preview + palette distinctness
 │   ├── make_mplstyles.py          # regenerates the .mplstyle files from the figstyle table
-│   ├── intro_audit.py             # line of thought: lead-ins, stacked results, bridges, Figure 1, idea, method handed over (I1-I17)
+│   ├── intro_audit.py             # line of thought: lead-ins, stacked results, bridges, Figure 1, idea, method handed over,
+│   │                              # results seen before stated, symbol map, roadmap, unread figures (I1-I21)
+│   ├── symbol_map.py              # symbol map and roadmap figures, the matching notation table, map vs paper check (M1-M4)
 │   └── pdf_audit.py               # audits the finished PDF: references vs lookups, build traces, overclaims, intro, method, A1-A16
 ├── gallery/                       # 16 example figures (images/) and their scripts (scripts/)
 ├── examples/example_multipanel.py # three-panel example figure
 ├── examples/before-after/         # one short paper (Mantel's theorem) as a first draft and after the rules, with checker counts
-└── examples/line-of-thought/      # the same theorem written as stacked results and as a line of thought
+├── examples/line-of-thought/      # the same theorem written as stacked results and as a line of thought
+└── examples/symbol-map/           # one model told in formulas, then seen first with a roadmap and a symbol map
 
 paper-venue-style/
 ├── SKILL.md                       # procedure, the rules in one screen, limits
@@ -314,8 +349,8 @@ and credits are in `CREDITS.md`.
 Issues and pull requests are welcome. Before you open a pull request:
 
 1. Run the tests of the skills you changed: `python research-os/tests/test_tools.py`,
-   `test_bets.py`, `test_goal.py`, `test_integrity.py`; `python paper-craft/tests/test_design_tools.py`,
-   `test_integrity_tools.py`, `test_pdf_audit.py`, `test_intro_audit.py`; `python paper-venue-style/tests/test_style_match.py`;
+   `test_bets.py`, `test_goal.py`, `test_integrity.py`, `test_keep.py`; `python paper-craft/tests/test_design_tools.py`,
+   `test_integrity_tools.py`, `test_pdf_audit.py`, `test_intro_audit.py`, `test_symbol_map.py`; `python paper-venue-style/tests/test_style_match.py`;
    `python model-paper/tests/test_model_tools.py`; and, if you touched the
    Lean audit and have Lean installed, `python research-os/tests/lean_e2e.py`.
 2. Write instructions in plain English, one rule per sentence, with an example where a rule is easy to

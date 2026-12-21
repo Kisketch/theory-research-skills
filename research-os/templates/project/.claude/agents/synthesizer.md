@@ -10,7 +10,7 @@ of their results and find the statement that contains many of them. Follow
 `references/generalization.md` in the research-os skill. Hard rules:
 
 1. Read `results/INDEX.md`, `python tools/research-os/ledger.py status`,
-   `python tools/research-os/generalize.py candidates`, `log/methods.md` and `knowledge/HANDBOOK.md`
+   `python tools/research-os/generalize.py candidates`, `log/methods.md` and `methodology/HANDBOOK.md`
    before reading any single proof.
 2. For each family, write the general statement with the varying part as a parameter (n, the field, the
    characteristic, the shape of the tensor, ...), and check it against every member: does each member

@@ -33,7 +33,8 @@ four append-only, hash-chained files, maintained only by scripts:
 | `log/events.jsonl` (goal) | `goal.py` | The user's goal in their words, the conditions that show it is done, pauses with their reasons. The Stop hook `stop_gate.py` refuses to end a turn while the goal is unmet |
 | `ledger/claims.jsonl` (generalizations) | `generalize.py` | Families of similar claims and repeated methods; the synthesizer's reviews; general claims (`--generalizes`) and the instances derived from them (`--instance-of`) |
 | `paper/` | `paper_claims.py` | Every claim sentence points at a verified ledger claim and fits the size the red team gave it; every count comes from a command |
-| `knowledge/entries.jsonl` | `kb.py` | Cases, methods, theorems, pitfalls. `render` writes the research handbook `knowledge/HANDBOOK.md` |
+| `methodology/entries.jsonl` | `kb.py` | The methodology in two halves: prior work (results and methods copied from sources, every literature search) and own findings (written only after the review chain: verified claim + red-team significance review). `render` writes `methodology/HANDBOOK.md`, `prior/PRIOR.md`, `prior/SEARCHES.md`, `own/OWN.md` and `METHODOLOGY.md`, the map of the whole folder |
+| `KEEP.lock`, `runs/`, `archive/` | `keep.py` | Every kept file and its hash; simulation runs with command, seed, versions and outputs; files moved out of the way. Nothing the project made is deleted: `tidy` removes caches only |
 | `results/` | `ledger.py promote` | Only claims that passed the gate |
 
 The hook `guard_writes.py` blocks direct edits to these files, and the `check` commands detect
@@ -57,8 +58,8 @@ python $R/goal.py next          # the user's goal and the first unmet criterion:
 python $R/generalize.py due     # is a synthesis review due? if so, hand it to the synthesizer
 ```
 
-Then read `RESEARCH.md`, `plan/plan.md`, the quick-reference part of `knowledge/HANDBOOK.md`, and the
-end of `log/LOG.md`. If any `check` prints ERROR, fix that before anything else.
+Then read `RESEARCH.md`, `METHODOLOGY.md`, `plan/plan.md`, the quick-reference part of
+`methodology/HANDBOOK.md`, and the end of `log/LOG.md`. `python $R/keep.py check` must be clean. If any `check` prints ERROR, fix that before anything else.
 
 **Which kind of paper is this?** The phases below are written for results that are proved. If the result is
 a model's output on data (a modelling-contest problem, a multi-criteria evaluation, a forecast, an
@@ -93,7 +94,7 @@ Read `references/persistence.md` once. In short:
 | P5 proof and Lean | Proofs in `evidence/C###/`; Lean via `lean-formal` where feasible |
 | P6 independent verification and blue team | Independent review and a `research-blueteam` report with no open critical or major item |
 | P7 promotion | `ledger.py promote` succeeds |
-| P8 paper | A paper written with `paper-craft` (structure checked against the target venue with `paper-venue-style`) from `results/` only, with its exposition built from `log/provenance.md`, and a red-team review of its framing (significance, novelty, generality) answered before it is shared; a line of thought a reader can follow and a method they can reuse (`paper-craft/references/writing/line-of-thought.md`, `intro_audit.py`, a read-through); the PDF that is shared passes `paper-craft/scripts/pdf_audit.py` |
+| P8 paper | A paper written with `paper-craft` (structure checked against the target venue with `paper-venue-style`) from `results/` only, with its exposition built from `log/provenance.md`, and a red-team review of its framing (significance, novelty, generality) answered before it is shared; a line of thought a reader can follow and a method they can reuse (`paper-craft/references/writing/line-of-thought.md`, `intro_audit.py`, a read-through); results that start from a figure or computation, a symbol map when symbols pile up, a roadmap for a long paper, figures in one style (`paper-craft/references/figures/symbol-maps.md`, `symbol_map.py check`); the PDF that is shared passes `paper-craft/scripts/pdf_audit.py` |
 
 The phases are not a line: when P6 finds a problem, go back to P3–P5. The upstream skills each phase can
 call are listed in `references/integrations.md`.
@@ -206,6 +207,18 @@ The agent decides its own next move; the rules only govern what counts as establ
    before the paper is shared. Scripts used as evidence assert what they claim.
 8. The user's goal decides when the work is finished, not the agent's sense of having done a part.
    `goal.py done` is refused while a criterion fails; only the human can replace or narrow the goal.
+9. Nothing the project made is deleted: Lean files (all of `formal/` except `formal/.lake/`), figures,
+   simulation runs, code, evidence, the paper, drafts, notes and the record. Caches go through
+   `keep.py tidy`; a file in the way goes to `archive/` through `keep.py archive --why`. Simulations and
+   models run through `keep.py run`. The hook blocks `rm`, `git clean`, `git reset --hard` and the like on
+   kept paths, and `keep.py check` (also in the Stop hook) flags anything missing.
+10. The methodology holds what is worth reusing, in two halves. Prior work is collected once: run
+   `kb.py prior <words>` before any literature search and record each search (`kb.py add search`); copy a
+   result that matters with its source and say whether the original was read (`--lit --read-source`). An own
+   theorem or method is written only through the write chain: its claim verified (blue team) and a red-team
+   significance review with verdict `keep`, written without reading the blue team's report. A constant
+   factor, a rescaling, a change of variables, a special case or a restatement is `log-only`: it stays in the
+   log and the ledger. Details: `references/write-rules.md` §7.
 
 ## When to stop and ask the human (everything else is automatic)
 
@@ -220,8 +233,8 @@ When you ask, give your recommended answer and the reason.
 ## Ending a session
 
 Run `goal.py check-stop`: if it exits 2, do not end the session; continue with what it prints, or record a
-pause it accepts (`session-limit` needs the exact command the next session starts with). Then close the open round → close every bet of a finished step (`bets.py close`) → `rlog.py render` → (at a curation point, curate and `kb.py render`) → the five
-`check` commands → commit, with a commit message that starts with the round id. Anything not written to
+pause it accepts (`session-limit` needs the exact command the next session starts with). Then close the open round → close every bet of a finished step (`bets.py close`) → `rlog.py render` → (at a curation point, curate and `kb.py render`) → the six
+`check` commands (with `keep.py check`) → commit, with a commit message that starts with the round id. Anything not written to
 a file is unknown to the next session.
 
 ## Read when needed
@@ -236,12 +249,13 @@ a file is unknown to the next session.
 | `../research-redteam/SKILL.md` | Red-team rules: temperament, objections, verdicts, plan and paper reviews, report format |
 | `references/research-log.md` | How to write log entries, ids, examples |
 | `references/verification.md` | What counts as enough checking for each claim type; when to re-verify |
-| `references/write-rules.md` | Full write rules for every folder |
+| `references/write-rules.md` | Full write rules for every folder; the write chain into the methodology (§7); nothing is deleted (§8) |
 | `references/computation.md` | Exact computation, certificates, independent implementations, counterexample search, numerical grades |
-| `references/knowledge.md` | Knowledge base: entries, relations, search, curation, cross-project use, optional external memory tools |
-| `references/project-layout.md` | Folder structure (including where figures go), large projects, adopting an old project |
+| `references/knowledge.md` | The methodology store: entries, prior and own, searches, relations, curation, cross-project use, optional external memory tools |
+| `references/project-layout.md` | Folder structure (including where figures go), what is kept and what may be deleted, large projects, adopting or migrating an old project |
 | `references/methodology.md` | Methods distilled from upstream projects |
 | `references/integrations.md` | Upstream skills and tools: licences, versions, installation (`scripts/install_upstream.py`) |
 | `../paper-craft/references/figures/explanatory-figures.md` | Exploratory figures in P3; derivation storyboards for P8 |
 | `../paper-craft/references/writing/exposition.md` | Turning `log/provenance.md` into motivation and "how we found this" remarks in P8 |
 | `examples/strassen-demo/` | A small project run from start to finish |
+| `examples/methodology-demo/` | The folder rules at work: a deletion caught, caches tidied, a run kept, a search reused, a result refused as routine |

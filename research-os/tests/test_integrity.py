@@ -46,21 +46,21 @@ with tempfile.TemporaryDirectory() as tmp:
     rc, out = run(p, L, "add", "C1", *base, "--ref-id", "doi:10.1016/S0885-064X(02)00007-9", "--ref-key", "Blaser2003",
                   "--statement", "R(<n,n,n>) >= 5/2 n^2 - 3n for n >= 2", "--spot", "5/2*n^2 - 3*n @ n=4 == 28")
     expect("literature with a passing spot check is added", rc == 0, out)
-    (p / "literature/notes").mkdir(parents=True, exist_ok=True)
-    (p / "literature/notes/blaser.md").write_text("Read Thm 1 and its hypotheses.\n")
-    run(p, L, "evidence", "C1", "--kind", "source-read", "--by", "A", "--artifact", "literature/notes/blaser.md")
+    (p / "methodology/prior/notes").mkdir(parents=True, exist_ok=True)
+    (p / "methodology/prior/notes/blaser.md").write_text("Read Thm 1 and its hypotheses.\n")
+    run(p, L, "evidence", "C1", "--kind", "source-read", "--by", "A", "--artifact", "methodology/prior/notes/blaser.md")
     rc, out = run(p, L, "promote", "C1")
     expect("literature needs reference-check evidence too", rc == 2 and "reference-check" in out, out)
-    (p / "literature/notes/blaser-crossref.json").write_text('{"title": "On the complexity ..."}\n')
-    run(p, L, "evidence", "C1", "--kind", "reference-check", "--by", "A", "--artifact", "literature/notes/blaser-crossref.json")
+    (p / "methodology/prior/notes/blaser-crossref.json").write_text('{"title": "On the complexity ..."}\n')
+    run(p, L, "evidence", "C1", "--kind", "reference-check", "--by", "A", "--artifact", "methodology/prior/notes/blaser-crossref.json")
     rc, out = run(p, L, "promote", "C1")
     expect("literature with source-read and reference-check is promoted", rc == 0 and "PROMOTED" in out, out)
 
     rc, out = run(p, L, "add", "C2", "--type", "literature", "--author", "A", "--source", "X 2025, announced in a talk",
                   "--standing", "announced", "--ref-id", "https://example.org/talk", "--ref-key", "X2025",
                   "--statement", "R(<3,3,3>) <= 21")
-    run(p, L, "evidence", "C2", "--kind", "source-read", "--by", "A", "--artifact", "literature/notes/blaser.md")
-    run(p, L, "evidence", "C2", "--kind", "reference-check", "--by", "A", "--artifact", "literature/notes/blaser-crossref.json")
+    run(p, L, "evidence", "C2", "--kind", "source-read", "--by", "A", "--artifact", "methodology/prior/notes/blaser.md")
+    run(p, L, "evidence", "C2", "--kind", "reference-check", "--by", "A", "--artifact", "methodology/prior/notes/blaser-crossref.json")
     rc, out = run(p, L, "promote", "C2")
     expect("an announced result is never promoted", rc == 2 and "announced" in out and "--assumes" in out, out)
 

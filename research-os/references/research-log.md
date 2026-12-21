@@ -128,7 +128,7 @@ S02.R01  goal: find a rank-6 decomposition of 2×2 matrix multiplication   hypot
      revive if: a new constraint shrinks the space by a factor of 10^4 or more
   A2 [WORKED] literature: Winograd (1971) proves that 2×2 needs 7 multiplications
      origin: failure of A1 (search cannot settle nonexistence, so look for a proof)
-     evidence: literature/notes/winograd1971.md (theorem statement and conditions read)
+     evidence: methodology/prior/notes/Winograd1971.md (theorem statement and conditions read)
   summary: rank 7 is exact; stop searching for rank 6     next: S03 write the exact verification of Strassen's construction
 ```
 

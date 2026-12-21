@@ -8,3 +8,9 @@ finish line. Finishing a sub-step, such as restating or formalizing the problem,
 one lemma or drafting one section, is not a reason to stop or to ask whether to continue. Before you end
 a turn, run `python tools/research-os/goal.py check-stop`. If it exits with code 2, do not end the turn:
 do what it prints. Stop only when it exits 0.
+
+The second, repeated too: never delete project files. Lean files and everything in `formal/` except
+`formal/.lake/`, figures, simulation runs, code, evidence, the paper, scratch drafts and notes are kept, not
+caches. Clear caches with `python tools/research-os/keep.py tidy`; move a file out of the way with
+`python tools/research-os/keep.py archive PATH --why "..."`. Never run `git clean`, `git reset --hard` or
+`rm` on them. `python tools/research-os/keep.py check` must pass before you end a session.

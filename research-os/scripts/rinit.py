@@ -3,6 +3,7 @@
 
     rinit.py new  <folder> --title "3x3 matrix multiplication rank" [--git]
     rinit.py adopt <existing-folder> [--git]   # adds missing folders and files only
+    rinit.py migrate <project>                 # older layout: knowledge/ -> methodology/, literature/ -> methodology/prior/
 
 `adopt` never moves, renames, overwrites or deletes anything. It writes
 IMPORT-INVENTORY.md listing every existing file (path, size, sha256 for files
@@ -19,7 +20,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TEMPLATE = HERE.parent / "templates" / "project"
-TOOLS = ["_store.py", "rlog.py", "ledger.py", "kb.py", "lean_audit.py", "bets.py", "goal.py", "generalize.py", "paper_claims.py", "guard_writes.py", "stop_gate.py", "seeds/heuristics.jsonl"]
+TOOLS = ["_store.py", "rlog.py", "ledger.py", "kb.py", "lean_audit.py", "bets.py", "goal.py", "generalize.py", "paper_claims.py", "guard_writes.py", "stop_gate.py", "keep.py", "seeds/heuristics.jsonl"]
 sys.path.insert(0, str(HERE))
 import _store as st  # noqa: E402
 
@@ -58,14 +59,42 @@ def inventory(root: Path, existing: list[Path]):
     (root / "IMPORT-INVENTORY.md").write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
+def migrate(root: Path):
+    """Move an older project to the methodology layout. Moves only; never deletes; refreshes the tools."""
+    if not (root / "RESEARCH.md").exists():
+        sys.exit(f"{root} is not a research-os project")
+    moves = [("knowledge", "methodology"), ("literature", "methodology/prior")]
+    for old, new in moves:
+        src, dst = root / old, root / new
+        if not src.exists():
+            continue
+        dst.mkdir(parents=True, exist_ok=True)
+        for p in sorted(src.iterdir()):
+            target = dst / p.name
+            if target.exists():
+                sys.exit(f"migrate: {target.relative_to(root)} exists already; move {p.relative_to(root)} by hand")
+            shutil.move(str(p), str(target))
+            print(f"moved {p.relative_to(root)} -> {target.relative_to(root)}")
+        src.rmdir()
+    copy_template(root, overwrite=False)              # new folders and READMEs only; nothing is overwritten
+    tdir = root / "tools" / "research-os"
+    for t in TOOLS:
+        shutil.copy2(HERE / t, tdir / t)
+    print("migrate: done. Run `kb.py render` (methodology pages), `keep.py snapshot` (kept files), and update "
+          "paths in your own notes that point to knowledge/ or literature/.")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=["new", "adopt"])
+    ap.add_argument("mode", choices=["new", "adopt", "migrate"])
     ap.add_argument("folder")
     ap.add_argument("--title", default="")
     ap.add_argument("--git", action="store_true", help="git init (if not already a repository)")
     a = ap.parse_args(argv)
     root = Path(a.folder).resolve()
+    if a.mode == "migrate":
+        return migrate(root)
     if a.mode == "new":
         if root.exists() and any(root.iterdir()):
             sys.exit(f"{root} is not empty: use `adopt` to add the structure to an existing folder")
@@ -82,7 +111,7 @@ def main(argv=None):
         made = copy_template(root, overwrite=False)
         inventory(root, existing)
         made.append("IMPORT-INVENTORY.md")
-    if not (root / "knowledge" / "entries.jsonl").exists():
+    if not (root / "methodology" / "entries.jsonl").exists() and not (root / "knowledge" / "entries.jsonl").exists():
         subprocess.run([sys.executable, str(root / "tools/research-os/kb.py"), "--root", str(root), "seed"], check=True)
     if a.git and not (root / ".git").exists():
         subprocess.run(["git", "init", "-q", str(root)], check=True)

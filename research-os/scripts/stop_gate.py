@@ -5,6 +5,9 @@ Claude Code runs this when the agent tries to finish its turn. If `goal.py` says
 no valid pause is recorded, the hook prints {"decision": "block", "reason": ...}; Claude Code then keeps
 the agent working and shows it the reason (the unmet criteria and what to do next).
 
+Before that, it blocks while a kept file (a Lean source, a figure, a run, code; see keep.py) is missing or a
+frozen one was changed since the last `keep.py snapshot`.
+
 Runaway guard: if the agent tries to stop `max_idle_blocks` times in a row (policy.toml [goal]) without
 logging any new work in between, the hook lets it stop, and records a `goal_stall` event so the next
 session, the red team and the human can see that it stopped without finishing and without a reason.
@@ -31,6 +34,18 @@ def main():
         return 0
     import _store as st
     import goal as g
+    try:                                  # kept files first: a session must not end with Lean files or runs gone
+        import keep
+        missing, changed, _ = keep.problems(root)
+        if missing or changed:
+            lost = ", ".join((missing + changed)[:6])
+            print(json.dumps({"decision": "block", "reason":
+                              f"kept files are missing or were changed since the last snapshot: {lost}. Restore them "
+                              "(git checkout, the archive) before ending; `keep.py check` lists them. Files leave the "
+                              "project only through `keep.py archive`; caches through `keep.py tidy`."}))
+            return 0
+    except Exception:  # noqa: BLE001
+        pass
     allowed, msg = g.stop_decision(root)
     state_p = root / "log" / ".stopgate.json"
     if allowed:

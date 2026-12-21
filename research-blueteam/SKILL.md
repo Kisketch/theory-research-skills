@@ -64,6 +64,10 @@ All claims:
       checked transfer and its limits (`intro_audit.py`), and a read-through
       (`paper-craft/templates/read-through.md`) by a reader who did not write the paper left no unfixed break
       and answered its four questions
+- [ ] Figures carry the reasoning: each main result is preceded by the figure or computation that suggests
+      it and the text reads it first; with many symbols a symbol map agrees with the paper
+      (`symbol_map.py check`, no M1-M3); a long paper has a roadmap whose arrows carry the symbols; all
+      figures share one palette, font and minimum size (`paper-craft/references/figures/symbol-maps.md`)
 - [ ] Modelling papers: each "proposition" about the model is checked numerically on the paper's data (a
       combination rule that is said to minimise something does minimise it); `datasheet.py check` and
       `decision_audit.py` (`../model-paper/`) have no unanswered FLAG

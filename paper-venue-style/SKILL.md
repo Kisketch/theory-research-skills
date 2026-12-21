@@ -57,7 +57,9 @@ of what is wrong is not the result; the fixed paper is. In a research-os project
    compact; they are not the target for how much reasoning a paper shows. Keep the venue's order (the result
    early), then let the following paragraphs give the failed attempt, the clue and the idea, introduce every
    lemma by what it is for, and hand the method over at the end of the main proof, as
-   `../paper-craft/references/writing/line-of-thought.md` says. Run `../paper-craft/scripts/intro_audit.py`.
+   `../paper-craft/references/writing/line-of-thought.md` says, and show the figure or computation that
+   suggests a result before stating it (`../paper-craft/references/figures/symbol-maps.md`). Run
+   `../paper-craft/scripts/intro_audit.py`.
 
 ## The rules in one screen
 

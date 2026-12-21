@@ -46,7 +46,10 @@ Tick an item only after checking it in the current manuscript file. In the lists
 - [ ] Error-bar type, N and the statistical method are stated in the caption.
 - [ ] Micrographs have scale bars; spliced gels are marked and explained in the caption.
 - [ ] Every caption has at least 2 sentences and defines every symbol, color and line style shown in the figure.
-- [ ] Every figure is referenced in the text.
+- [ ] Every figure is referenced in the text, and the text says what it shows before using it (I21).
+- [ ] Each main result is preceded by the figure, table or computation that suggests it, read in words: what to look at, what it shows, what it suggests (I19; `../figures/symbol-maps.md` §1). Simulated or illustrative data are labelled so, and the plotting script asserts every fact the text reads off the figure.
+- [ ] With about ten or more named quantities, a symbol map (what each is, its kind, where it comes from, what it feeds) comes before the first derivation, the derivation builds it box by box, and `python scripts/symbol_map.py check symbols.toml paper.tex` reports no flag (I18, M1-M3). A paper with five or more sections has a roadmap whose arrows carry the symbols handed on (I20).
+- [ ] All figures share one palette with one meaning per colour, one font family and the journal's minimum size; legends carry values and the text interprets them right after the figure.
 - [ ] Vector export with embedded fonts; no rasterized text.
 
 ## Text

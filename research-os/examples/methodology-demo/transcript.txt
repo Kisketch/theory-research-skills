@@ -1,0 +1,124 @@
+
+## 1. The folder
+
+  AGENTS.md
+  CLAUDE.md
+  GEMINI.md
+  RESEARCH.md
+  archive/
+  blueteam/
+  code/
+  data/
+  evidence/
+  formal/
+  ideas/
+  ledger/
+  log/
+  methodology/
+  paper/
+  plan/
+  policy.toml
+  redteam/
+  results/
+  runs/
+  scratch/
+
+## 2. Work that makes files: a Lean proof, a figure, a simulation run
+
+$ python tools/research-os/keep.py run --name partial-sums --seed 1000 -- python code/partial_sums.py
+  runs/RUN001-partial-sums: exit 0, 0.03 s, 3 file(s) kept
+    log it: rlog.py attempt ... --artifact runs/RUN001-partial-sums/run.json
+  run.json: command=['/usr/bin/python3', 'code/partial_sums.py'], seed=1000, exit_code=0, python=3.13.18
+$ python tools/research-os/rlog.py step open S01 --title Bound --goal "S_N < 2 for all N"
+$ python tools/research-os/rlog.py round open S01 --goal "bound the partial sums"
+$ python tools/research-os/rlog.py attempt S01.R01 --method "telescoping: 1/n^2 < 1/(n-1) - 1/n" --result worked --evidence "S_N < 1 + (1 - 1/N) < 2" --artifact runs/RUN001-partial-sums/run.json
+$ python tools/research-os/rlog.py method --from S01.R01.A1 --name "Telescoping comparison" --when "a sum of a positive decreasing term" --steps "1) find f with a_n < f(n-1) - f(n) 2) sum: the middle cancels"
+$ python tools/research-os/rlog.py round close S01.R01 --summary "bound found" --next "write it up"
+  S01.R01
+  KEEP.lock now records: code/partial_sums.py, code/tests/README.md, formal/Basel.lean, formal/README.md, runs/README.md, runs/RUN001-partial-sums/run.json, runs/RUN001-partial-sums/stderr.txt, runs/RUN001-partial-sums/stdout.txt, runs/RUN001-partial-sums/sums.csv, scratch/figures/README.md, scratch/figures/partial-sums.png
+
+## 3. An agent "cleans the cache" and takes the Lean file with it
+
+(agent tries: rm -rf formal/Basel.lean formal/.lake)
+$ python tools/research-os/guard_writes.py
+  research-os guard: this command would delete or move kept files (formal/Basel.lean, formal/.lake). Lean files, figures, runs, code, evidence, the paper and the record are never deleted by an agent: `keep.py archive PATH --why ...` moves a file out of the way, `keep.py tidy` deletes caches (Lean build output, __pycache__, LaTeX aux files).
+(agent tries: git clean -fdx)
+$ python tools/research-os/guard_writes.py
+  research-os guard: this git command can throw away files the project made (untracked Lean files, figures, runs). Commit what you have first; to drop changes to one file, ask the human. Caches: `keep.py tidy`.
+(agent tries: find . -name '*.lean' -delete)
+$ python tools/research-os/guard_writes.py
+  research-os guard: `find ... -delete` here could remove kept files (Lean sources, figures, runs). Delete caches with `keep.py tidy`; move other files away with `keep.py archive PATH --why ...`.
+  (the hook refused all three; another agent without the hook deletes the file anyway)
+$ python tools/research-os/keep.py check
+  FLAG [K1] kept file missing: formal/Basel.lean  (restore it; to remove a file use `keep.py archive`)
+  keep check: 32 kept file(s); 1 missing, 0 changed
+$ python tools/research-os/stop_gate.py
+  stop hook: block: kept files are missing or were changed since the last snapshot: formal/Basel.lean. Restore them (git checkout,...
+(agent tries: git checkout HEAD -- formal/Basel.lean)
+$ python tools/research-os/guard_writes.py
+$ git checkout HEAD -- formal/Basel.lean
+  (the hook allows a checkout that only brings back missing files)
+$ python tools/research-os/keep.py check
+  keep check: 32 kept file(s); 0 missing, 0 changed
+$ python tools/research-os/keep.py tidy
+  deleted formal/.lake/build/ (4 KB)
+  deleted tools/research-os/__pycache__/ (215 KB)
+  keep tidy: 2 cache item(s), 0.2 MB; nothing else is ever deleted (keep.py archive moves files instead)
+$ python tools/research-os/keep.py archive scratch/figures/partial-sums.png --why "replaced by the figure in the paper"
+  archived scratch/figures/partial-sums.png -> archive/2026-12-21/scratch/figures/partial-sums.png
+
+## 4. Prior work: look first, search once
+
+$ python tools/research-os/kb.py prior "sum reciprocal squares bound"
+  nothing on "sum reciprocal squares bound" in the prior work yet: search, then record it with `kb.py add search`
+$ python tools/research-os/kb.py add search --query "sum of reciprocals of squares closed form" --where "zbMATH, MathSciNet" --found "Euler 1734: the sum is pi^2/6" --read Euler1734
+$ python tools/research-os/kb.py add theorem --name "Basel problem" --statement "sum 1/n^2 = pi^2/6" --hyp none --conclusion "the sum is pi^2/6" --applies-when "a sum of reciprocal squares" --lit "Euler 1734" --read-source cited
+$ python tools/research-os/kb.py prior "sum reciprocal squares bound"
+  KT011 theorem: Basel problem (Euler 1734)
+  KS001 searched 2026-12-21: "sum of reciprocals of squares closed form" in zbMATH, MathSciNet -> Euler 1734: the sum is pi^2/6
+
+## 5. Writing an own result: the review chain
+
+$ python tools/research-os/ledger.py add C001 --type lemma --author agent-A --statement "S_N < 2 for every N"
+$ python tools/research-os/kb.py add theorem --name "Partial sums below 2" --statement "S_N < 2 for every N" --hyp none --conclusion "S_N < 2" --applies-when "bounding the partial sums" --claim C001
+  kb: C001 is open: an own theorem is written only after its claim is verified (blue team report with no open critical or major issue, independent evidence). Until then it lives in the log and the ledger
+$ python tools/research-os/ledger.py evidence C001 --kind self-check --by agent-A --artifact evidence/C001/proof.md
+$ python tools/research-os/ledger.py evidence C001 --kind independent-review --by agent-B --artifact evidence/C001/check.py
+$ python tools/research-os/ledger.py evidence C001 --kind exact-check --by agent-A --artifact evidence/C001/exact.txt
+$ python tools/research-os/ledger.py evidence C001 --kind blue-team --by blue-team-1 --artifact evidence/C001/bt.md --open-critical 0 --open-major 0
+$ python tools/research-os/ledger.py promote C001
+$ python tools/research-os/kb.py add theorem --name "Partial sums below 2" --statement "S_N < 2 for every N" --hyp none --conclusion "S_N < 2" --applies-when "bounding the partial sums" --claim C001 --review RT001
+  kb: the red team judged C001 not significant enough for the methodology (RT001: verdict log-only). Keep it in the log and the ledger; do not write it here
+$ python tools/research-os/kb.py add method --name "Telescoping comparison" --when "a sum of a positive decreasing term" --steps "1) find f with a_n < f(n-1) - f(n) 2) sum: the middle cancels" --source M001 --claim C001 --review RT002
+  KM014
+
+## 6. The map of the folder
+
+$ python tools/research-os/kb.py render
+# Methodology: Sums of reciprocals of squares
+
+Generated by `kb.py render`. Do not edit by hand. This folder is the methodology of the project: what others knew, what we found and how, and where every file that supports it is kept. Nothing listed here is deleted by an agent (`keep.py`).
+
+| Part | Where | Now |
+|---|---|---|
+| Prior work | `methodology/prior/` | results and methods copied from sources: 1; searches: 1; notes: 1; general seed entries: 29 |
+| Own findings | `methodology/own/` | theorems and methods through the review chain: 1; lessons: 0 |
+| Handbook | `methodology/HANDBOOK.md` | everything above, by situation |
+| Claims | `ledger/`, `results/` | 1 verified |
+| Research log | `log/LOG.md`, `log/dead-ends.md` | 1 attempts |
+| Formal proofs | `formal/` | Lean files: 1 |
+| Simulations and models | `runs/` | runs: 1 |
+| Code | `code/` | Python files: 1 |
+| Figures | `scratch/figures/`, `evidence/`, `paper/figures/` | exploratory: 0; in the paper: 0 |
+| Reviews | `redteam/`, `blueteam/` | red: 2; blue: 0 |
+| Archive | `archive/` | files moved out of the way: 1 |
+
+## Own findings
+
+- KM014 Telescoping comparison (C001, reviewed in RT002): bounds for sums of 1/n^p, p > 1, and for sums with no known closed form
+
+## Runs
+
+- `RUN001-partial-sums`: `/usr/bin/python3 code/partial_sums.py` (exit 0, seed 1000)
+
+

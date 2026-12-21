@@ -3,17 +3,26 @@
 A research project runs for months. After a few months the log holds hundreds of attempts, and no person and
 no AI session can remember all of them: which routes were tried, why they failed, which technique worked
 where, what the exact hypotheses of a lemma were. The log (`rlog.py`) **records things as they happen**; the
-knowledge base (`kb.py`, source of truth `knowledge/entries.jsonl`, append-only and hash-chained) makes them
+methodology (`kb.py`, source of truth `methodology/entries.jsonl`, append-only and hash-chained) makes them
 **findable and reusable later**.
 
-## 1. Four entry types
+The methodology has two halves (`methodology/README.md`): **prior work** (`methodology/prior/`: theorems and
+methods from the literature, copied with their source and whether the original was read, and every search,
+type `search`, id `KS###`, so nothing is searched twice; `kb.py prior <words>` before a search) and **own
+findings** (`methodology/own/`: an own theorem or method only after the write chain of `write-rules.md` §7,
+a verified claim and a red-team significance review with verdict `keep`; plus the cases and pitfalls
+distilled from the log). `kb.py render` writes both halves' pages and `METHODOLOGY.md`, the map of the
+project folder.
+
+## 1. Entry types
 
 | Type | Id | Required (`kb.py add <type>` refuses an entry without them) | Purpose |
 |---|---|---|---|
 | `case` | KC001… | `--title`, `--situation`, `--tried`, `--outcome`, `--why`, `--lesson`, `--source` | A concrete success or failure. Add `--revive-if` for "under what conditions this is worth retrying". |
-| `method` | KM001… | `--name`, `--when`, `--steps`, `--source` | A reusable technique. Write prerequisites (`--prereq`) and traps (`--pitfalls`); record where it succeeded and failed with `worked-in` / `failed-in` links. |
-| `theorem` | KT001… | `--name`, `--statement`, **every hypothesis** (`--hyp`, repeatable), `--conclusion`, `--applies-when`, and `--claim` or `--lit` | A result that can be carried over to other problems. |
+| `method` | KM001… | `--name`, `--when`, `--steps`, and `--source` (own: plus `--claim` verified and `--review` RT###) or `--lit` with `--read-source` (prior) | A reusable technique. Write prerequisites (`--prereq`) and traps (`--pitfalls`); record where it succeeded and failed with `worked-in` / `failed-in` links. |
+| `theorem` | KT001… | `--name`, `--statement`, **every hypothesis** (`--hyp`, repeatable), `--conclusion`, `--applies-when`, and `--claim` with `--review` (own: the write chain) or `--lit` with `--read-source original\|cited` (prior) | A result that can be carried over to other problems. |
 | `pitfall` | KP001… | `--name`, `--signals`, `--why`, `--instead` | A recurring type of mistake. Link concrete cases to it with `instance-of`. |
+| `search` | KS001… | `--query`, `--where`, `--found` (and `--read` for what was read in full) | A literature search, recorded so it is not made twice; `kb.py prior <words>` finds it. |
 
 `--outcome` takes the same five values as an attempt's `--result`: `worked`, `failed`, `partial`,
 `inconclusive`, `abandoned`. A theorem with no hypotheses still needs `--hyp none`.
@@ -92,7 +101,7 @@ Procedure:
    | A refuted claim | Add a `case` stating the counterexample and which hypothesis was wrong. |
    | Not worth keeping | `kb.py skip <id> --why "..."` |
 
-3. Run `kb.py render` to generate `knowledge/HANDBOOK.md`: quick reference (pitfalls, methods used,
+3. Run `kb.py render` to generate `methodology/HANDBOOK.md` (and the prior, own and project-map pages): quick reference (pitfalls, methods used,
    theorems) → methods → theorem and lemma catalog → pitfalls → case library → tag index. When nothing is
    pending, `render` records a consolidation and the reminder counter resets.
 4. An entry that is outdated or wrong: `kb.py revise ID --set field=new-value --why "..."` or

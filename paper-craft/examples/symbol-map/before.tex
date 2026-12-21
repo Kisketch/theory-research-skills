@@ -1,0 +1,70 @@
+% BEFORE: what a language model tends to write. Every formula is right; the reader is told, never shown.
+% Eleven quantities appear in passing, the main result arrives with no hint of where it came from, and
+% there is no figure: no roadmap, no simulation, no map of the symbols.
+\documentclass{amsart}
+\usepackage{amssymb}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\title{Peak timing and vaccination threshold in the SIR model}
+\author{A.~Sample}
+\begin{document}
+\begin{abstract}
+We derive the peak condition and the critical vaccination coverage for the SIR model with homogeneous mixing.
+We show that $S^*/N=1/R_0$ and $p_c=1-1/R_0$, where $R_0=cqD$.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+The SIR model~\cite{KermackMcKendrick1927} is the basic compartmental model of epidemiology~\cite{AndersonMay1991}.
+In this paper we derive two classical results: the epidemic peaks when $S/N=1/R_0$, and vaccination coverage
+$p_c=1-1/R_0$ prevents an outbreak. Section 2 introduces the model, Section 3 the threshold, Section 4 the
+peak, Section 5 vaccination, and Section 6 concludes.
+
+\section{Model}
+Let $c$ be the contact rate, $q$ the transmission probability, $D$ the infectious period and $N$ the
+population. Let $\beta=cq$ and $\gamma=1/D$. Under homogeneous mixing,
+\[
+  \dot S = -\beta\,\frac{SI}{N},\qquad \dot I = \beta\,\frac{SI}{N}-\gamma I,\qquad \dot R=\gamma I .
+\]
+
+\section{Threshold}
+\begin{lemma}
+$\dot I = \gamma I\,(R_e(t)-1)$, where $R_e(t)=R_0S(t)/N$ and $R_0=\beta/\gamma=cqD$.
+\end{lemma}
+\begin{lemma}
+$R_e(t)$ is non-increasing.
+\end{lemma}
+\begin{corollary}
+If $R_e(0)\le1$ then $I$ is non-increasing.
+\end{corollary}
+
+\section{Peak}
+\begin{proposition}
+If $R_e(0)>1$, $I$ attains its maximum when $S^*/N=1/R_0$.
+\end{proposition}
+\begin{proof}
+By the lemmas, $\dot I>0$ while $R_e>1$ and $\dot I<0$ after, and $R_e$ decreases while $I>0$. Hence the maximum
+occurs at $R_e=1$, i.e.\ $R_0S^*/N=1$.
+\end{proof}
+
+\section{Vaccination}
+\begin{corollary}
+Vaccinating a fraction $p\ge p_c=1-1/R_0$ gives $R_e(0)\le 1$.
+\end{corollary}
+
+\section{Conclusion}
+We derived $S^*/N=1/R_0$ and $p_c=1-1/R_0$. Future work includes heterogeneous mixing~\cite{Diekmann1990}.
+
+\begin{thebibliography}{9}
+\bibitem{AndersonMay1991} R.~M. Anderson and R.~M. May, \emph{Infectious Diseases of Humans: Dynamics and
+  Control}, Oxford University Press, 1991.
+\bibitem{Diekmann1990} O.~Diekmann, J.~A.~P. Heesterbeek and J.~A.~J. Metz, On the definition and the
+  computation of the basic reproduction ratio $R_0$ in models for infectious diseases in heterogeneous
+  populations, \emph{J. Math. Biol.} \textbf{28} (1990), 365--382.
+\bibitem{KermackMcKendrick1927} W.~O. Kermack and A.~G. McKendrick, A contribution to the mathematical theory
+  of epidemics, \emph{Proc. R. Soc. Lond. A} \textbf{115} (1927), 700--721.
+\end{thebibliography}
+\end{document}

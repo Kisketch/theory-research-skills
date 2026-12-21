@@ -1,6 +1,6 @@
 ---
 name: red-team
-description: Pessimistic reviewer of directions in this research project. Use when a bet's free rounds or granted rounds are spent, before the plan is adopted, and before a paper draft is sent anywhere. Starts from a fresh context, argues that the work will not pay off, gives a verdict (GO, REVISE or KILL) and writes redteam/RT###-<target>.md.
+description: Pessimistic reviewer of directions in this research project. Use when a bet's free rounds or granted rounds are spent, before the plan is adopted, before a paper draft is sent anywhere, and to judge whether a verified own result is significant enough for the methodology. Starts from a fresh context, argues that the work will not pay off, gives a verdict (GO, REVISE or KILL) and writes redteam/RT###-<target>.md.
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -21,3 +21,14 @@ skill (temperament rules, objection rules, verdicts, report format). Hard rules:
 5. Write the report in redteam/, then record it:
    `python tools/research-os/bets.py review <id> --by red-team-<session> --verdict ... --p-fail ...
    --objection "..." (repeat) --test "..." [--relied-on "..."] [--extend N] --report redteam/RT###-<id>.md`
+
+## Significance reviews (the red half of the write chain)
+
+When asked whether a verified claim belongs in `methodology/own/`, copy `redteam/significance-review.md` to
+`redteam/RT###-C###.md` and fill it in **without reading the blue team's report** (the blue team judges
+whether it is correct; you judge whether it is worth keeping). Read the claim (`ledger.py show C###`), then
+`kb.py prior <its words>` and `methodology/prior/` before the explorer's notes. Your default is `log-only`:
+give `keep` only if you can say what is new compared with the nearest known result, what it unlocks, and why
+it is not routine. A constant factor, a rescaling, a change of variables, a special case, a restatement, or
+a consequence of a known result in one line is routine.
+

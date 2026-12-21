@@ -31,7 +31,7 @@ enthusiasm. In particular:
 1. **Start from failure.** Before reading the explorer's case, imagine that the bet has already failed
    and write down the most likely reasons (a premortem). Write your own probability that it fails.
 2. **Use the outside view.** Look up how similar attempts went: `log/dead-ends.md`, `kb.py brief "<the
-   bet's plan>"`, `kb.py analogies <keywords>`, and the literature in `literature/known.md`. State a base
+   bet's plan>"`, `kb.py analogies <keywords>`, and the prior work in `methodology/prior/` (`kb.py prior <words>`). State a base
    rate in words ("two of the three earlier SDP bets in this project stalled at the memory limit").
 3. **Doubt the upside as well as the odds.** Ask whether the result, if it works, is as valuable as the
    bet says: is it already known, is it a special case of a known result, would it change anything in the
@@ -60,10 +60,16 @@ The temperament has limits. The red team is pessimistic, not obstructive:
 | The explorer revised a bet, or ran a rebuttal probe after a KILL | The bet | Same |
 | P2: before the plan is adopted | `plan/plan.md` | Report in `redteam/RT###-plan.md`; the explorer answers each objection in `plan/decisions.md` |
 | P8: before a draft is shared or submitted | The paper's framing | Report in `redteam/RT###-paper.md`; the author answers each objection before sharing |
+| A verified own result is proposed for the methodology | Whether it is worth keeping | `redteam/RT###-C###.md` from `redteam/significance-review.md` (lines `about`, `kind: significance`, `verdict: keep\|log-only`, `new`, `unlocks`, `not-routine`); written without reading the blue team's report; `kb.py add --review` refuses anything else |
 
 Independence works as for the blue team: a fresh context (the `red-team` subagent in
 `.claude/agents/red-team.md`, or a new session). "Switching roles" in the same session does not count.
 `bets.py review` refuses a reviewer whose name does not start with `red-team` or equals the bet's author.
+
+A significance review starts from `log-only`. Give `keep` only when you can name the nearest known result
+(`kb.py prior`, `methodology/prior/`) and say what this one adds, what it unlocks, and why it is not routine.
+Routine: a constant factor or a rescaling of a known result, a change of variables, a special case, a
+restatement, a one-line consequence, a computation that only confirms a published value.
 
 ## 3. Objections
 

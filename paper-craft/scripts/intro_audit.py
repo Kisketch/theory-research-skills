@@ -50,6 +50,19 @@ Whole paper
                        it carries to another problem ("more generally", "the same argument", "applies
                        whenever"), or none says where it stops working ("fails", "breaks down", "does not
                        extend")
+Figures and symbols (paper-craft/references/figures/symbol-maps.md)
+  I18 symbol-map       --max-symbols (default 10) or more named quantities in the mathematics (indices and
+                       variables i..n, s..z, d..g left out; R_e and R_0 count apart, h_1..h_6 count once)
+                       and no figure or table that maps them (caption or label with "symbol", "notation", "nomenclature"):
+                       draw one with symbol_map.py (what each symbol is, where it comes from, what it feeds)
+  I19 observe-first    no theorem or proposition is preceded by something the reader can see (a figure, a
+                       table, a computation, a simulation, "we observe"): every result is announced, none is
+                       found
+  I20 roadmap          --roadmap-sections (default 5) or more sections and no overview figure (caption or
+                       label with "roadmap", "overview", "structure", "outline", "flow"): draw the parts and
+                       the symbol each hands to the next (symbol_map.py roadmap)
+  I21 unread-figure    a figure with a label that the text never refers to: a figure nobody is told to look
+                       at is not read
 
 Prints file:line: [Inn] message, then a summary. Exit code 1 if anything was flagged. Standard library only.
 """
@@ -90,6 +103,12 @@ BRIDGE = r"(section|we now|so far|above|previous|next|in this section|here we|we
          r"this section|the rest|turn to|本节|上一节|前面)"
 GUIDE = r"(overview|first example|a first look|guided|tour|warm-?up|toy|the idea|why it (works|holds)|" \
         r"intuition|how (it|we) (works|found)|example|概览|初步|示例|思路)"
+OBSERVE = r"(\\(c|C|auto)?ref\{(fig|tab)|figure|table|we (observe|see|notice|computed|simulated)|shows?\b|" \
+          r"suggests?|simulat|numerical|computed|computation|plot|experiment|data|in the example|" \
+          r"观察|可见|图|表|模拟|计算)"
+BOUND = set("ijklmnstuvxyzdefg")
+MAPCAP = r"(symbol|notation|nomenclature|glossary|记号|符号)"
+ROADCAP = r"(roadmap|road map|overview|structure|outline|flow|organi[sz]ation|plan of|路线|结构|框架|总览)"
 BACKGROUND = r"(background|preliminar|notation|setup|set-up|basic|definitions|terminology|primer|基础|预备|记号)"
 
 
@@ -302,6 +321,53 @@ def audit(path, a):
     if miss:
         add(i1, "I17", "the method is not handed over: nothing says " + " or ".join(miss)
             + " (line-of-thought.md §3: key move, why it works, when it applies, a transfer, where it fails)")
+    # I18-I21 figures and symbols
+    figenv = list(re.finditer(r"\\begin\{(figure|figure\*|table|table\*)\}(.*?)\\end\{\1\}", src, re.S))
+
+    def fig_matches(rx):
+        for f in figenv:
+            cap = re.search(r"\\caption(?:\[[^\]]*\])?\{(.*)", f.group(2), re.S)
+            lab = " ".join(re.findall(r"\\label\{([^}]+)\}", f.group(2)))
+            if re.search(rx, (cap.group(1)[:400] if cap else "") + " " + lab, re.I):
+                return True
+        return False
+
+    maths = " ".join(re.findall(r"\$\$(.+?)\$\$|\$([^$]+)\$|\\\[(.+?)\\\]", main, re.S) and
+                     ["".join(g) for g in re.findall(r"\$\$(.+?)\$\$|\$([^$]+)\$|\\\[(.+?)\\\]", main, re.S)])
+    maths += " " + " ".join(re.findall(r"\\begin\{(?:equation|align|gather|multline)\*?\}(.*?)\\end\{", main, re.S))
+    greek = r"alpha|beta|gamma|delta|epsilon|varepsilon|zeta|eta|theta|vartheta|kappa|lambda|mu|nu|xi|pi|rho|" \
+            r"sigma|tau|phi|varphi|chi|psi|omega|Gamma|Delta|Theta|Lambda|Xi|Pi|Sigma|Phi|Psi|Omega"
+    syms = set()
+    for m in re.finditer(r"\\(%s)(?![A-Za-z])(_\{?[A-Za-z0-9]+\}?)?|(?<![\\A-Za-z])([A-Za-z])(_\{?[A-Za-z0-9,]+\}?)?(?![A-Za-z])"
+                         % greek, maths):
+        base = m.group(1) or m.group(3)
+        sub = re.sub(r"[_{}]", "", m.group(2) or m.group(4) or "")
+        if base in BOUND and not sub:
+            continue                        # indices, variables and d, e, f, g as function names
+        # a word subscript names a new quantity (R_e, V_H); a numeric one is an instance (h_1..h_6 -> h)
+        syms.add(base + ("_" + sub if sub.isalpha() and base not in BOUND else ""))
+    if len(syms) >= a.max_symbols and not fig_matches(MAPCAP):
+        add(i1, "I18", f"{len(syms)} distinct symbols and no figure or table that maps them: draw a symbol map "
+            "(what each one is, where it comes from, what it feeds) with symbol_map.py")
+    mains = list(re.finditer(r"\\begin\{(theorem|thm|proposition|prop)\}", src))
+    if mains:
+        def seen_first(m):
+            back = src[max(i0, m.start() - 2500):m.start()]
+            return bool(re.search(OBSERVE, back, re.I))
+        if not any(seen_first(m) for m in mains):
+            add(mains[0].start(), "I19", "no theorem or proposition starts from something the reader can see: "
+                "show the figure, table or computation that suggests it, say what it shows, then state it")
+    body_secs = [x for x in rest if not re.search(r"references|bibliograph|appendix|参考文献|附录", x[1], re.I)]
+    if len(body_secs) + 1 >= a.roadmap_sections and not fig_matches(ROADCAP):
+        add(i0, "I20", f"{len(body_secs) + 1} sections and no overview figure: draw the parts and the symbol "
+            "each hands to the next (symbol_map.py roadmap), and read the arrows in the text")
+    for f in figenv:
+        if not f.group(1).startswith("figure"):
+            continue
+        for lab in re.findall(r"\\label\{([^}]+)\}", f.group(2)):
+            if not re.search(r"\\(?:c|C|auto|page|name)?ref\{[^}]*\b%s\b" % re.escape(lab), src):
+                add(f.start(), "I21", f"figure {lab} is never referred to: tell the reader when to look at it "
+                    "and what it shows")
     return out, n
 
 
@@ -312,6 +378,8 @@ def main(argv=None):
     p.add_argument("--long-proof", type=int, default=80)
     p.add_argument("--newcomers", action="store_true")
     p.add_argument("--practical", action="store_true")
+    p.add_argument("--max-symbols", type=int, default=10)
+    p.add_argument("--roadmap-sections", type=int, default=5)
     p.add_argument("--json", default="")
     a = p.parse_args(argv)
     out, n = audit(a.tex, a)

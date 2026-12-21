@@ -8,9 +8,12 @@ cannot be mistaken for claims.
 
 | Kind | Place | When you may write | Usable as evidence? |
 |---|---|---|---|
-| Free zone | `scratch/` (including `scratch/figures/`), `ideas/` | Any time | No |
+| Free zone | `scratch/` (including `scratch/figures/`), `ideas/` | Any time; never deleted (archive instead) | No |
 | Record zone | `log/`, `ledger/` | Append only, and only through `rlog.py` / `ledger.py` | A factual record of what happened, not a claim |
-| Knowledge zone | `knowledge/` | Append only, through `kb.py`; every entry MUST cite real log or ledger ids | No: clues only. A theorem entry's credence is that of the ledger claim it cites |
+| Methodology, prior | `methodology/prior/` | Through `kb.py add ... --lit --read-source` and `kb.py add search`; notes by hand | No: what others claim, with its source. A result used in a proof is also a `literature` claim |
+| Methodology, own | `methodology/own/` | Through `kb.py add`, and for an own theorem or method only after the write chain (section 7) | No: an index. A theorem entry's credence is that of the ledger claim it cites |
+| Run zone | `runs/` | Only through `keep.py run`; written once | Yes, as an artifact the log or the ledger cites |
+| Archive | `archive/` | Only through `keep.py archive`; written once | No |
 | Evidence zone | `evidence/C###/`, `blueteam/`, `code/`, `data/derived/`, `formal/` | Any time; once the ledger references a file, MUST NOT change it | Yes, but only for the claim it belongs to |
 | Review zone | `redteam/` | Only the red team, one new file per review; never edited | No: a red-team GO decides time, not truth |
 | Results zone | `results/` | Only through `ledger.py promote`, after the gate passes | Yes: may be cited and written into the paper |
@@ -91,3 +94,51 @@ cases, MUST NOT run `promote` even if the evidence is complete; fix the cause fi
 | A claim of type `numerical` | Worded as "numerical evidence suggests ...", never as a theorem. |
 | A claim stamped NOT FORMALISED | Written as an ordinary proof; MUST NOT be described as "formally verified". |
 | A conjecture, an open case, a failed route | Allowed, labelled explicitly as what it is. |
+
+## 7. The write chain: what goes into the methodology
+
+Not everything true is worth keeping. The methodology (`methodology/`) is what a later session, a later
+project or a reader of the paper will reuse, so an own theorem or method goes in only after two
+independent reviews, and only if it matters.
+
+| Step | Who | Checks | Record |
+|---|---|---|---|
+| 1. Correct | blue team, fresh context | the proof or computation holds; independent evidence agrees | `blueteam/BT###-C###.md`, then `ledger.py promote` (the gate) |
+| 2. Worth keeping | red team, fresh context, without reading the blue team's report | what is new compared with `methodology/prior/`; what it unlocks; why it is not routine | `redteam/RT###-C###.md` from `redteam/significance-review.md`, verdict `keep` or `log-only` |
+| 3. Written | anyone | `kb.py add theorem --claim C### --review RT###` (method: `--source M### --claim C### --review RT###`) | `methodology/entries.jsonl` → `own/OWN.md`, `METHODOLOGY.md` |
+
+The two reviews run at the same time and independently: the blue team does not see the red team's
+judgement of importance, and the red team does not see the blue team's report, so neither anchors on the
+other. A finding from either is answered before step 3: a blue-team issue sends the claim back to proof; a
+red-team `log-only` keeps it in the log and the ledger.
+
+`kb.py add` refuses, with the reason:
+
+- an own theorem or method whose claim is not verified;
+- one without a red-team review, or with a review about another claim, of another kind, with the verdict
+  `log-only`, or with `new`, `unlocks` or `not-routine` left empty;
+- a theorem whose statement is an existing theorem's with only its numbers changed.
+
+What the red team gives `log-only`: a constant factor or a rescaling of a known result ("a term times a
+coefficient"); a change of variables; a special case of a known result; a restatement; a step that follows
+from a known result in one line; a computation that only confirms a published value. These stay in the log
+and the ledger, where the paper can still cite them as lemmas; they are not findings.
+
+Prior work goes in without the chain, because its correctness is the source's, but it says what was read:
+`--lit` (author, year, theorem number) and `--read-source original|cited`, with a note in
+`methodology/prior/notes/` that copies the statement word for word. Every literature search is recorded
+(`kb.py add search`), and `kb.py prior <words>` is run before searching again.
+
+Cases and pitfalls (lessons from attempts) need only the log ids they came from (`--source`).
+
+`write_chain = true` under `[knowledge]` in `policy.toml` turns the chain on (the default). Turning it off
+is a human decision.
+
+## 8. Nothing the project made is deleted
+
+Lean files, figures, runs, code, evidence, the paper, drafts, notes and the record are kept. Files leave
+the project only through `keep.py archive` (moved, with the reason), and caches through `keep.py tidy`.
+`keep.py check` flags a kept file that is missing, or a frozen one (runs, evidence, raw data, reviews,
+the archive) that changed; the Stop hook does not let a session end while it does. Details and the list of
+caches: `project-layout.md`, "What is kept".
+

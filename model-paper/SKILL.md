@@ -79,8 +79,13 @@ goal contract applies (`../research-os/references/persistence.md`).
    (`../paper-craft/references/writing/line-of-thought.md`): the decision on one concrete case with Figure 1
    showing the trade-off (not the method's flowchart), why the obvious choice fails, the idea of the model,
    each modelling choice with its reason, and the method handed over (when it applies, how to apply it to
-   other data step by step, when its answer should not be trusted). Check with
-   `python ../paper-craft/scripts/intro_audit.py paper.tex --practical`.
+   other data step by step, when its answer should not be trusted). A model has many symbols: draw the
+   symbol map (each quantity, whether it is data, fitted, assumed or derived, where its value comes from,
+   what it feeds) before the model section and a roadmap of the sub-problems with the quantity each hands
+   to the next on its arrow (`../paper-craft/references/figures/symbol-maps.md`, `symbol_map.py`). Before
+   each result, the figure or table that shows it, read in the text first. Check with
+   `python ../paper-craft/scripts/intro_audit.py paper.tex --practical` and
+   `python ../paper-craft/scripts/symbol_map.py check symbols.toml paper.tex`.
 8. **Audit the PDF** you will hand in or share:
 
        python ../paper-craft/scripts/pdf_audit.py check paper.pdf --records refs-verified.json

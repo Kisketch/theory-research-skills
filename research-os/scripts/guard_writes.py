@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""Claude Code PreToolUse hook: keep the record honest.
+"""Claude Code PreToolUse hook: keep the record honest, and keep what the project made.
 
 Blocks direct edits to the parts of a research-os project that only the tools may
-write: results/, log/events.jsonl, ledger/claims.jsonl, knowledge/entries.jsonl,
-knowledge/HANDBOOK.md and data/raw/ (once a file
-exists there). Exit code 2 blocks the tool call and shows the reason to the agent.
+write: results/, log/events.jsonl, ledger/claims.jsonl, the methodology store and
+its generated pages, METHODOLOGY.md, KEEP.lock, runs/ and data/raw/ (once a file
+exists there). Blocks deleting kept files (Lean sources, figures, runs, code, evidence,
+the paper, scratch, the record) with rm, git rm, git clean, find -delete, mv out of
+the project, git reset --hard and the like: files leave the project only through
+`keep.py archive`, and caches only through `keep.py tidy`. Exit code 2 blocks the tool
+call and shows the reason to the agent.
 
 Limits: Bash commands are checked by pattern, so an unusual command can slip
 through; `ledger.py check` and `rlog.py check` catch hand edits afterwards.
@@ -16,9 +20,21 @@ import sys
 from pathlib import Path
 
 PROTECTED = ("results/", "log/events.jsonl", "ledger/claims.jsonl", "knowledge/entries.jsonl",
-             "knowledge/HANDBOOK.md")
+             "knowledge/HANDBOOK.md", "methodology/entries.jsonl", "methodology/HANDBOOK.md",
+             "methodology/prior/PRIOR.md", "methodology/prior/SEARCHES.md", "methodology/own/OWN.md",
+             "METHODOLOGY.md", "KEEP.lock")
 TOOLS_OK = re.compile(r"(rlog|ledger|kb|bets|goal|generalize|paper_claims)\.py")
 WRITE_BASH = re.compile(r"(>|>>|\btee\b|\bcp\b|\bmv\b|\brm\b|\bsed\s+-i|\btruncate\b|\bdd\b|\bln\b)")
+# kept files: see keep.py. Caches inside them may go (keep.py tidy does it).
+KEPT = ("formal/", "runs/", "code/", "evidence/", "data/raw/", "archive/", "paper/", "scratch/", "ideas/", "plan/",
+        "methodology/", "redteam/", "blueteam/", "results/", "log/", "ledger/", "literature/", "knowledge/")
+CACHE = re.compile(r"(^|/)(\.lake/build|build|__pycache__|\.pytest_cache)(/|$)|\.(pyc|aux|log|fls|fdb_latexmk|out|toc|"
+                   r"bbl|blg)$|\.synctex\.gz$|\.index\.sqlite$")
+DELETE = re.compile(r"(^|[\s;&|(])(rm|rmdir|unlink|shred|trash|trash-put)\s|\bgit\s+rm\b|\bfind\b.*\s-delete\b|"
+                    r"\bfind\b.*-exec\s+rm\b|os\.remove|os\.unlink|shutil\.rmtree|\.unlink\(|rmtree\(")
+DISCARD = re.compile(r"\bgit\s+clean\b(?!.*\s(-n|--dry-run)\b)|\bgit\s+reset\s+--hard\b|\bgit\s+checkout\s+(--\s+)?\.(\s|$)|"
+                     r"\bgit\s+checkout\s+(HEAD\s+)?--\s|\bgit\s+restore\s+(?!--staged)|\bgit\s+stash\s+(-u|--include-untracked|--all|-a)\b")
+EVERYTHING = re.compile(r"(^|\s)(\*|\.|\./|\./\*|\.\./?\S*)(\s|$)")
 
 
 def block(msg):
@@ -31,6 +47,21 @@ def rel(path, root):
         return str(Path(path).resolve().relative_to(root))
     except Exception:
         return None
+
+
+def kept_targets(cmd, root):
+    """Paths in a shell command that are kept files and not caches."""
+    hits = []
+    for tok in re.findall(r"""[^\s'";&|()]+""", cmd):
+        t = tok
+        if t.startswith(str(root)):
+            t = t[len(str(root)):].lstrip("/")
+        t = t.lstrip("./") if t.startswith("./") else t
+        if any(t == k.rstrip("/") or t.startswith(k) for k in KEPT) and not CACHE.search(t):
+            hits.append(t)
+        elif t.rstrip("/") in ("formal", "runs", "code", "evidence", "paper", "scratch", "archive", "methodology"):
+            hits.append(t)
+    return hits
 
 
 def main():
@@ -47,10 +78,56 @@ def main():
         if any(r == p or r.startswith(p) for p in PROTECTED):
             block(f"{r} is written only by the research-os tools. Use `ledger.py promote` for results "
                   "and `rlog.py` for the log, `kb.py` for the knowledge base; add a correction instead of editing history.")
+        if r.startswith(("runs/", "archive/")) and (root / r).exists():
+            block(f"{r} is a kept run or archived file and is written once. Start a new run with `keep.py run`.")
         if r.startswith("data/raw/") and (root / r).exists():
             block(f"{r} is raw data and read-only after import. Write derived files to data/derived/.")
     elif tool == "Bash":
         cmd = ti.get("command", "")
+        if re.search(r"keep\.py\b.*--accept-missing", cmd):
+            block("`keep.py snapshot --accept-missing` forgets kept files for good: only the human runs it, "
+                  "outside the agent. Restore the missing files, or use `keep.py archive` to move a file away.")
+        if re.search(r"keep\.py\s+(tidy|archive|run|snapshot|check|list)\b", cmd) and not DELETE.search(
+                re.sub(r"keep\.py.*", "", cmd)):
+            return 0
+        rs = re.search(r"\bgit\s+(?:checkout(?:\s+HEAD)?\s+--|restore(?:\s+--source[= ]\S+)?(?:\s+--worktree)?)\s+(.+?)\s*(?:$|[;&|])",
+                       cmd)
+        if rs and DISCARD.search(cmd) and len(DISCARD.findall(cmd)) == 1:
+            paths = [x.strip("'\"") for x in rs.group(1).split()]
+            if paths and "." not in paths and all(not (root / x).exists() and "*" not in x for x in paths):
+                return 0                  # brings back files that are gone; overwrites nothing
+        if DISCARD.search(cmd):
+            block("this git command can throw away files the project made (untracked Lean files, figures, runs). "
+                  "Commit what you have first; to drop changes to one file, ask the human. Caches: `keep.py tidy`.")
+        for m in re.finditer(r"\bmv\s+((?:-\S+\s+)*)(.+?)(?=$|[;&|])", cmd):
+            args = m.group(2).split()
+            if len(args) >= 2 and kept_targets(" ".join(args[:-1]), root):
+                dest = args[-1]
+                inside = not dest.startswith(("/", "~")) or dest.startswith(str(root))
+                if not inside or dest in ("/dev/null",):
+                    block(f"this would move kept files out of the project ({dest}). Use `keep.py archive PATH "
+                          "--why ...`; moving files inside the project to reorganise them is fine.")
+        fm = re.search(r"\bfind\b(.*?)(-delete\b|-exec\s+rm\b)", cmd)
+        if fm:
+            pats = re.findall(r"-i?name\s+['\"]?([^\s'\"]+)", fm.group(1))
+            paths = [t for t in fm.group(1).split() if not t.startswith("-") and t not in pats
+                     and not t.strip("'\"") in pats]
+            if not (pats and all(CACHE.search(x.replace("*", "x")) for x in pats)) and \
+                    not (paths and all(CACHE.search(x) for x in paths)):
+                block("`find ... -delete` here could remove kept files (Lean sources, figures, runs). Delete caches "
+                      "with `keep.py tidy`; move other files away with `keep.py archive PATH --why ...`.")
+        if DELETE.search(cmd):
+            hits = kept_targets(cmd, root)
+            cd = re.search(r"\bcd\s+[\"']?(\S*?)(formal|runs|code|evidence|paper|scratch|archive|methodology|data/raw)\b", cmd)
+            if cd and not hits:
+                after = re.split(r"\b(?:rm|rmdir|unlink)\b", cmd, maxsplit=1)
+                targets = [t for t in (after[1].split() if len(after) > 1 else []) if not t.startswith("-")]
+                hits = [t for t in targets if not CACHE.search(t.strip("'\"")) and t.strip("'\"") not in (".lake", "build")]
+            if hits or EVERYTHING.search(re.sub(r"^.*?\b(rm|rmdir|unlink)\b", "", cmd)) and re.search(r"\brm\b", cmd):
+                block("this command would delete or move kept files" + (f" ({', '.join(hits[:4])})" if hits else "")
+                      + ". Lean files, figures, runs, code, evidence, the paper and the record are never deleted by "
+                      "an agent: `keep.py archive PATH --why ...` moves a file out of the way, `keep.py tidy` "
+                      "deletes caches (Lean build output, __pycache__, LaTeX aux files).")
         if TOOLS_OK.search(cmd):
             return 0
         if WRITE_BASH.search(cmd) and any(p in cmd for p in PROTECTED):

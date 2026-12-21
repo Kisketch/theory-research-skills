@@ -154,6 +154,7 @@ def cmd_round(a, root):
         if not a.summary or not a.next:
             die("--summary and --next are both required")
         st.append(log_path(root), {"kind": "round_close", "id": rid, "summary": a.summary, "next": a.next})
+        _keep_snapshot(root)
         print(rid)
         _kb_nudge(root)
 
@@ -169,7 +170,7 @@ def _kb():
 def _kb_brief(root, text):
     """The consult step: show what the knowledge base already knows before work starts."""
     kb = _kb()
-    if kb and (root / "knowledge").exists():
+    if kb and ((root / "methodology").exists() or (root / "knowledge").exists()):
         try:
             print()
             kb.brief(root, text, limit=6)
@@ -189,10 +190,20 @@ def _synthesis_nudge(root):
         print(f"(synthesis check skipped: {e})")
 
 
+def _keep_snapshot(root):
+    """Record every kept file (Lean sources, figures, runs, code) so a later deletion is caught."""
+    try:
+        import keep
+        if keep.snapshot(root, quiet=True):
+            print("keep: kept files are missing since the last round (keep.py check); restore them before going on")
+    except Exception as e:  # noqa: BLE001  the log must never fail because the snapshot did
+        print(f"(keep snapshot skipped: {e})")
+
+
 def _kb_nudge(root):
     _synthesis_nudge(root)
     kb = _kb()
-    if not kb or not (root / "knowledge").exists():
+    if not kb or not ((root / "methodology").exists() or (root / "knowledge").exists()):
         return
     try:
         every = kb.policy(root).get("consolidate_every")

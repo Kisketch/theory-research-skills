@@ -19,10 +19,11 @@ If a user request conflicts with a rule here, MUST NOT silently pick one: state 
 
 ## A. Session start (do all six, in order, before any other work)
 
-1. Run `python $R/rlog.py check && python $R/ledger.py check && python $R/kb.py check && python $R/bets.py check && python $R/goal.py check`.
+1. Run `python $R/rlog.py check && python $R/ledger.py check && python $R/kb.py check && python $R/bets.py check && python $R/goal.py check && python $R/keep.py check`.
    If any line says ERROR, fix it or report it to the human before doing anything else.
 2. Read, in this order: `RESEARCH.md`; `plan/plan.md`; the "Quick reference" section of
-   `knowledge/HANDBOOK.md`; the last 30 lines of `log/LOG.md`; `results/INDEX.md`.
+   `methodology/HANDBOOK.md`; `METHODOLOGY.md` (the map of the whole folder); the last 30 lines of
+   `log/LOG.md`; `results/INDEX.md`.
 3. Run `python $R/kb.py brief "<goal of the current step>"` and read every pitfall and dead end it lists.
 4. Run `python $R/bets.py status`. A blocked bet needs its next action (a red-team review, your response,
    or a close) before any other work on it.
@@ -101,7 +102,7 @@ Full rules: `references/roles.md` in the research-os skill, and the research-red
 2. A general claim is added with `ledger.py add ... --generalizes C###,C###` and proved like any claim. Once
    it is verified, prove the instances from it (`--instance-of C###`) and cite it instead of re-proving cases.
 3. MUST NOT run the same laborious method a third time on a new case without first checking
-   `generalize.py candidates` and the methods in `knowledge/HANDBOOK.md`.
+   `generalize.py candidates` and the methods in `methodology/HANDBOOK.md`.
 
 ## D4. Cite and claim honestly
 
@@ -116,22 +117,46 @@ Full rules: `references/roles.md` in the research-os skill, and the research-red
 5. Before a draft or a package leaves this folder: `paper_claims.py`, `ref_audit.py check --project .` and
    `package_check.py --build` are clean. Details: `references/integrity.md` in the research-os skill.
 
-## E. Curate the knowledge base
+## E. Curate the methodology (methodology/README.md)
 
 1. Every 3 closed rounds (`consolidate_every` under `[knowledge]` in `policy.toml`) `rlog.py` prints a
    reminder. Hand the work to the `librarian` subagent, or do it yourself.
 2. Procedure: run `kb.py pending`; turn each item into a case, a method, a theorem (with every hypothesis,
    when it applies, where it was used, what it unlocked) or a pitfall, or skip it with `kb.py skip <id> --why "..."`;
    then run `kb.py render`.
+3. Prior work is collected once. Before a literature search run `kb.py prior <words>`; after it,
+   `kb.py add search ...`. A result that matters gets a note in `methodology/prior/notes/` with its statement
+   copied word for word and `kb.py add theorem|method --lit ... --read-source original|cited`.
+4. An own theorem or method is written only through the write chain: its claim verified (blue team) and a
+   red-team significance review with verdict `keep` (`redteam/RT###-C###.md`, written without reading the
+   blue team's report). Not everything true is worth keeping: a constant factor, a rescaling, a change of
+   variables, a special case or a restatement stays in the log (verdict `log-only`).
+
+## E2. Keep what the project made
+
+1. Never delete, empty or move out of the project: Lean files and anything in `formal/` except
+   `formal/.lake/`, figures, runs, code, evidence, the paper, scratch drafts, notes, reviews or the record.
+   None of them is a cache. In Claude Code the hook blocks `rm`, `git clean`, `git reset --hard`,
+   `find -delete` and the like on them; the rule holds for every agent.
+2. Caches go only through `python $R/keep.py tidy` (Lean build output, `__pycache__`, LaTeX by-products).
+   To clear a file out of the way, `python $R/keep.py archive PATH --why "..."`: it moves the file to
+   `archive/<date>/` and records why.
+3. Run every simulation or modelling computation whose output the project may use through
+   `python $R/keep.py run --name <what> [--seed N] -- <command>`: it keeps the command, seed, versions,
+   output and hashes in `runs/RUN###-<what>/`. Cite the run in the log with `--artifact`.
+4. `rlog.py round close` records every kept file in `KEEP.lock`; `keep.py check` flags any that is missing
+   or, for runs, evidence, raw data, reviews and the archive, changed. A session does not end while it
+   flags anything. Deleting a kept file for good is the human's decision.
 
 ## F. Where you may write
 
 | Place | Rule |
 |---|---|
-| `scratch/`, `ideas/` | Write any time. MUST NOT be cited or used as evidence. |
+| `scratch/`, `ideas/` | Write any time. MUST NOT be cited or used as evidence. Never deleted (E2). |
 | `redteam/` | Only the red team writes here, one new file per review. |
 | `evidence/<claim>/`, `blueteam/`, `code/`, `formal/` | Write any time. Once the ledger cites a file, MUST NOT change it (a change voids that evidence). |
-| `log/`, `ledger/`, `knowledge/` | Only through `rlog.py` / `ledger.py` / `kb.py`. |
+| `log/`, `ledger/`, `methodology/` (store and pages) | Only through `rlog.py` / `ledger.py` / `kb.py`; notes in `methodology/prior/notes/` by hand. |
+| `runs/`, `archive/` | Only through `keep.py run` / `keep.py archive`; written once. |
 | `results/` | Only through `ledger.py promote`, which applies the gate in `policy.toml`. |
 | `data/raw/` | Read-only after import; record the source in `data/PROVENANCE.md`. |
 | `paper/` | MUST NOT call anything "proved" unless it is a verified claim in `results/`. |

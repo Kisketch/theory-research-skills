@@ -12,7 +12,8 @@ do not need standard notions explained. They need every choice explained: why th
 step now, why not the obvious route. Write so that they could have found the argument themselves, one
 step at a time.
 
-`intro_audit.py` checks the source (I1-I17); `pdf_audit.py` checks the PDF (A13-A16). `exposition.md` has
+`intro_audit.py` checks the source (I1-I17 here, I18-I21 for figures and symbols in
+`../figures/symbol-maps.md`); `pdf_audit.py` checks the PDF (A13-A16). `exposition.md` has
 the wording patterns for motivation, "why it holds" and provenance; this file says how the whole paper
 reads as one line of thought.
 
@@ -75,7 +76,9 @@ applicability and the limits; `pdf_audit.py` A16 does the same on the PDF.
 
 The introduction carries one figure (I2) that shows the reasoning, not the method's boxes: the failed
 attempt and the clue side by side, the key step on a small instance, or the extremal object. A flowchart of
-stage names tells an expert nothing. Draw the same small instance the text uses, with `figstyle` and
+stage names tells an expert nothing; a roadmap of a paper with several parts is different, because each of
+its arrows carries the symbol one part hands to the next and the text reads the arrows
+(`../figures/symbol-maps.md` §3). Draw the same small instance the text uses, with `figstyle` and
 `storyboard.py`, and let the caption say what to look at. Kinds of explanatory figures:
 `../figures/explanatory-figures.md`.
 

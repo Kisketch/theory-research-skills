@@ -98,8 +98,15 @@ with tempfile.TemporaryDirectory() as tmp:
     rc, out = run(p, K, "brief", "enumerating decompositions is too slow"); expect("kb brief finds a logged case", "KC001" in out, out)
     rc, out = run(p, K, "brief", "symmetry reduction of the search space"); expect("kb brief finds seeds in English", "KM007" in out or "KP001" in out, out)
     rc, out = run(p, K, "add", "theorem", "--name", "T", "--statement", "S", "--hyp", "h", "--conclusion", "c",
-                  "--applies-when", "a", "--claim", "C2"); expect("kb theorem from a claim", rc == 0, out)
-    rc, out = run(p, K, "show", "KT011"); expect("kb theorem trust is read live from the ledger", "suspended" in out, out)
+                  "--applies-when", "a", "--claim", "C2")
+    expect("write chain: an own theorem waits until its claim is verified", rc != 0 and "suspended" in out, out)
+    rc, out = run(p, K, "add", "theorem", "--name", "Mantel", "--statement", "e <= n^2/4", "--hyp", "triangle-free",
+                  "--conclusion", "c", "--applies-when", "a", "--lit", "Mantel 1907")
+    expect("prior work says whether the source itself was read", rc != 0 and "--read-source" in out, out)
+    rc, out = run(p, K, "add", "theorem", "--name", "Mantel", "--statement", "e <= n^2/4", "--hyp", "triangle-free",
+                  "--conclusion", "c", "--applies-when", "a", "--lit", "Mantel 1907", "--read-source", "cited")
+    expect("prior theorem added", rc == 0 and "KT011" in out, out)
+    rc, out = run(p, K, "show", "KT011"); expect("kb literature theorem: trust says not checked here", "literature" in out, out)
     lib = Path(tmp) / "lib"
     rc, out = run(p, K, "publish", "KT011", env={"RESEARCH_LIBRARY": str(lib)})
     expect("library refuses an unverified theorem", rc != 0, out)
@@ -112,14 +119,17 @@ with tempfile.TemporaryDirectory() as tmp:
     run(p, K, "skip", "S01.R01.A2", "--why", "test fixture for --origin")
     rc, out = run(p, K, "pending"); expect("pending empties once distilled", out.strip().startswith("0 item"), out)
     rc, out = run(p, K, "render")
-    expect("handbook rendered", rc == 0 and "KC001" in (p / "knowledge/HANDBOOK.md").read_text(), out)
+    expect("handbook rendered", rc == 0 and "KC001" in (p / "methodology/HANDBOOK.md").read_text(), out)
+    expect("prior and own pages and the project map rendered",
+           "KT011" in (p / "methodology/prior/PRIOR.md").read_text() and "KC001" in (p / "methodology/own/OWN.md").read_text()
+           and (p / "METHODOLOGY.md").exists(), out)
     pol = p / "policy.toml"; pol.write_text(pol.read_text().replace("consolidate_every = 3", "consolidate_every = 1"))
     rc, out = run(p, R, "round", "open", "S01", "--goal", "enumerate decompositions")
     expect("round open prints the brief", "brief for" in out and "KC001" in out, out)
     run(p, R, "attempt", "S01.R02", "--method", "m2", "--result", "failed", "--why", "w2", "--lesson", "l2")
     rc, out = run(p, R, "round", "close", "S01.R02", "--summary", "s", "--next", "n")
     expect("round close asks for consolidation", "consolidate" in out, out)
-    kf = p / "knowledge/entries.jsonl"; kgood = kf.read_text()
+    kf = p / "methodology/entries.jsonl"; kgood = kf.read_text()
     kf.write_text(kgood.replace("Brute-force enumeration timed out", "edited title")); rc, out = run(p, K, "check"); expect("kb tamper detected", rc != 0, out)
     kf.write_text(kgood)
 
@@ -151,6 +161,29 @@ with tempfile.TemporaryDirectory() as tmp:
     rc, out = run(p, K, "analogies", "symmetry"); expect("kb analogies finds methods", rc == 0 and "KM" in out, out)
     run(p, R, "round", "close", "S01.R03", "--summary", "s", "--next", "n")
 
+    # the write chain: own findings need a verified claim and a red-team significance review that says keep
+    own = ["add", "theorem", "--name", "Five", "--statement", "S5 holds for n = 3", "--hyp", "h", "--conclusion", "c",
+           "--applies-when", "a", "--claim", "C5"]
+    rc, out = run(p, K, *own); expect("write chain: a verified claim still needs the red team", rc != 0 and "--review" in out, out)
+    (p / "redteam/RT001-C5.md").write_text("about: C5\nkind: significance\nverdict: log-only\nnew: -\nunlocks: -\n"
+                                           "not-routine: it is S3 times a constant\n")
+    rc, out = run(p, K, *own, "--review", "RT001"); expect("write chain: verdict log-only keeps it out", rc != 0 and "log-only" in out, out)
+    (p / "redteam/RT002-C5.md").write_text("about: C5\nkind: significance\nverdict: keep\nnew: first case beyond n = 2\n"
+                                           "unlocks: <what it unlocks>\nnot-routine: needs a new invariant\n")
+    rc, out = run(p, K, *own, "--review", "RT002"); expect("write chain: the review must say what it unlocks", rc != 0 and "unlocks" in out, out)
+    (p / "redteam/RT003-C5.md").write_text("about: C5\nkind: significance\nverdict: keep\nnew: first case beyond n = 2\n"
+                                           "unlocks: the induction step for all n\nnot-routine: needs a new invariant\n")
+    rc, out = run(p, K, *own, "--review", "RT003"); expect("write chain: verified claim + keep review -> own theorem", rc == 0 and "KT012" in out, out)
+    rc, out = run(p, K, "add", "theorem", "--name", "Five again", "--statement", "S5 holds for n = 7", "--hyp", "h",
+                  "--conclusion", "c", "--applies-when", "a", "--claim", "C5", "--review", "RT003")
+    expect("a statement that only changes a number is not a new result", rc != 0 and "KT012" in out, out)
+    rc, out = run(p, K, "add", "search", "--query", "S5 small n", "--where", "arXiv", "--found", "nothing relevant")
+    expect("a literature search is recorded", rc == 0 and "KS001" in out, out)
+    rc, out = run(p, K, "prior", "S5 small cases"); expect("kb prior finds the earlier search before a new one", "KS001" in out, out)
+    run(p, K, "render")
+    expect("own page shows the review and what it unlocks",
+           "RT003" in (p / "methodology/own/OWN.md").read_text() and "induction step" in (p / "METHODOLOGY.md").read_text())
+
     env = {"CLAUDE_PROJECT_DIR": str(p)}
     def hook(tool, **inp):
         return run(p, G, stdin=json.dumps({"tool_name": tool, "tool_input": inp}), env=env)[0]
@@ -158,7 +191,8 @@ with tempfile.TemporaryDirectory() as tmp:
     expect("hook blocks Edit of the log", hook("Edit", file_path=str(p / "log/events.jsonl")) == 2)
     expect("hook blocks shell write to ledger", hook("Bash", command="echo x >> ledger/claims.jsonl") == 2)
     expect("hook allows ledger.py", hook("Bash", command="python3 tools/research-os/ledger.py status") == 0)
-    expect("hook blocks Write to the kb", hook("Write", file_path=str(p / "knowledge/entries.jsonl"), content="x") == 2)
+    expect("hook blocks Write to the kb", hook("Write", file_path=str(p / "methodology/entries.jsonl"), content="x") == 2)
+    expect("hook blocks Write to the project map", hook("Write", file_path=str(p / "METHODOLOGY.md"), content="x") == 2)
     expect("hook allows kb.py", hook("Bash", command="python3 tools/research-os/kb.py add case > /dev/null") == 0)
     expect("hook allows scratch", hook("Write", file_path=str(p / "scratch/n.md"), content="x") == 0)
     (p / "data/raw/d.csv").write_text("1")

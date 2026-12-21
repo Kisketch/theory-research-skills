@@ -153,6 +153,27 @@ The minimum requirements:
    are general. A derivation caption is usually 60–150 words; a one-line caption on a multi-panel figure
    is a defect.
 
+### 3c. See first, derive second: observation figures, symbol maps, roadmaps
+
+People find results by looking: they plot something, notice what it looks like or what stays fixed, and
+then prove it. Write the paper the same way, and when the symbols pile up, draw them. Read
+`references/figures/symbol-maps.md`. In short:
+
+1. **Observation before the result.** Before each main result, the figure, table or computation that
+   suggests it, read in three sentences: what to look at, what it shows, what it suggests. Then the
+   statement. The script that draws the figure asserts every fact the text reads off it; simulated data
+   say "(simulated)".
+2. **Symbol map** when there are about ten or more named quantities: one box per symbol (what it is; data,
+   parameter, assumption, derived or result; where its value comes from), arrows from each quantity to
+   those built from it, placed before the first derivation, which then builds the map box by box. One
+   spec gives the figure and the notation table: `scripts/symbol_map.py draw | table | check`.
+3. **Roadmap** in the introduction for a paper with several parts: one box per part, and on each arrow
+   the symbol one part hands to the next (`symbol_map.py roadmap`); the text reads the arrows.
+4. **One style**: one palette with one meaning per colour across all figures, one font, at least the
+   journal's minimum size, values in the legends and text right after each figure that interprets them.
+
+`examples/symbol-map/` shows one model written both ways (23 findings before, 0 after).
+
 ## 4. Writing
 
 Write in this order, not in the order of the paper:
@@ -195,7 +216,7 @@ execution with a reason for each step, then the method stated apart from the pro
 works, when it applies, one transfer, where it fails). Then:
 
 ```bash
-python scripts/intro_audit.py paper.tex [--newcomers] [--practical]   # I1-I17: lead-ins, stacked results, bridges, method, ...
+python scripts/intro_audit.py paper.tex [--newcomers] [--practical]   # I1-I21: lead-ins, stacked results, bridges, method, figures, ...
 ```
 
 and give the PDF to a reader who did not write it (a fresh subagent with `templates/read-through.md`, or a
@@ -260,7 +281,8 @@ mathematics as an unguided first draft (63 language hits, 12 design findings) an
   python ../paper-latex/scripts/proselint.py paper.tex               # language rules L1-L15 and rates
   python scripts/design_audit.py --brief design.toml --paper paper.pdf --tex paper.tex \
          --figures figures/*.pdf                                     # design rules D1-D10
-  python scripts/intro_audit.py paper.tex                            # line of thought I1-I17
+  python scripts/intro_audit.py paper.tex                            # line of thought and figures I1-I21
+  python scripts/symbol_map.py check symbols.toml paper.tex          # symbol map agrees with the paper (M1-M4)
   ```
 - References: every reference must exist and be cited for what it proves. Look each one up (Crossref,
   arXiv, OpenAlex, the publisher, a reference-lookup tool) and record what you found, then check:

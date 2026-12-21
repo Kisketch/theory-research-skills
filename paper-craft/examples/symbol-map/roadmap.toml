@@ -1,0 +1,44 @@
+# Roadmap of the worked example: one box per section, arrows carry the symbol handed on.
+[[node]]
+id = "obs"
+title = "1. What the curves show"
+items = ["peak when $S/N$ falls to a fixed level", "the level moves with $\\beta/\\gamma$"]
+col = 0
+row = 0
+
+[[node]]
+id = "r0"
+title = "2. The threshold $R_0$"
+items = ["$I$ grows iff $\\beta S/N > \\gamma$", "$R_0 = \\beta/\\gamma$"]
+col = 1
+row = 0
+
+[[node]]
+id = "peak"
+title = "3. Where the peak sits"
+items = ["$\\dot I = 0$ when $R_e(t) = 1$", "$S^*/N = 1/R_0$"]
+col = 2
+row = 0
+
+[[node]]
+id = "vac"
+title = "4. Vaccination target"
+items = ["start below the peak level", "$p_c = 1 - 1/R_0$"]
+col = 2
+row = 1
+final = true
+
+[[edge]]
+from = "obs"
+to = "r0"
+label = "S^*/N"
+
+[[edge]]
+from = "r0"
+to = "peak"
+label = "R_0"
+
+[[edge]]
+from = "peak"
+to = "vac"
+label = "R_e(t)<1"

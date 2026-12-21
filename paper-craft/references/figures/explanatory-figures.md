@@ -11,6 +11,10 @@ obvious attempt failing, the clue, the key step, the extremal object), so that t
 and the picture explain each other. Which kind to draw: `../writing/line-of-thought.md` §4;
 a worked sample: `../../examples/line-of-thought/make_figure.py`.
 
+When a paper has many symbols, or a main result was suggested by something seen, also read
+`symbol-maps.md`: the observation figure before the result, the symbol map before the derivation, the
+roadmap in the introduction, and one style for all of them.
+
 This file covers two uses of figures that data-figure guides (`figure-design.md`) do not:
 
 1. **Exploratory figures**, drawn during research to get ideas (research-os phase P3).

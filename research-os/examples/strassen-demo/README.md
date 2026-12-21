@@ -37,9 +37,15 @@ When the third round closes, `rlog.py` prints a reminder: 3 rounds closed since 
 1. `kb.py pending` lists the 9 items: two successful computations, one method, two failed searches, one lesson, one literature attempt that checked only the bibliography, and two verified claims.
 2. The failed searches become case KC001, linked to the seed pitfall KP001 (treating an uncalibrated search failure as nonexistence).
 3. The bibliography-only attempt becomes case KC002, linked to KP005 (citing a theorem without checking its hypotheses).
-4. The entrywise tensor check becomes method KM014, recorded as having worked in two attempts.
-5. The verified C002 is registered as theorem KT011 (hypotheses, conclusion, when it applies, used in C005).
-6. `kb.py render` writes `knowledge/HANDBOOK.md`.
+4. The entrywise tensor check becomes own method KM014 through the write chain: C002 is verified (blue team)
+   and the red team's significance review RT002 says keep (it verifies any proposed decomposition,
+   independently of how it was found). It is recorded as having worked in two attempts.
+5. The verified C002 itself is refused as an own theorem: the red team's review RT001 says `log-only`,
+   because R(⟨2,2,2⟩) ≤ 7 is Strassen's 1969 result, reproduced. It goes into prior work instead (KT012,
+   `--lit "Strassen 1969" --read-source cited`), next to Winograd's lower bound (KT011), which the demo found
+   with one recorded search (KS001) and a note in `methodology/prior/notes/`; a second `kb.py prior` finds
+   both without searching again.
+6. `kb.py render` writes `methodology/HANDBOOK.md`, the prior and own pages, and `METHODOLOGY.md`.
 7. Finally, `kb.py brief "use local search to show that 3×3 has no rank-22 decomposition"` lists KP001 and KM013 (calibrate a search before trusting it) first, and this project's KC001 after them. This is exactly what the next problem (3×3) should see before work starts.
 
 ## Thinking aids at the end
