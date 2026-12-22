@@ -37,6 +37,10 @@ script MUST start with a header like this:
 Fix and record the seed of every random process; record how parallel work was split; write checkpoints for
 long computations.
 
+Before a search or enumeration that a line of attack depends on, write down the size of the space and the
+expected running time. If it cannot finish within the budget, do not start it: find structure that shrinks
+the space, or ask the human. A search that cannot be completed proves nothing (`exploration.md` §3).
+
 Exploratory plots made from a computation (parameter sweeps, small-case pictures) go in `scratch/figures/`
 and are logged with `--artifact` on the attempt they informed. A plot that is part of a claim's evidence
 (for example a coverage map) goes in `evidence/C###/` instead. See `project-layout.md`, "Where figures go".

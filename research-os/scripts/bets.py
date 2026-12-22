@@ -1,20 +1,25 @@
 #!/usr/bin/env python3
-"""Bets: committed lines of work, each with a budget, kill criteria and red-team reviews.
+"""Bets: planned lines of attack, each with a reason it could work, a budget, kill criteria and red-team reviews.
+
+("Bet" is only the command's name. A line of attack is chosen for the reason it could work, not for the size
+of a hoped-for payoff, and it ends when a kill criterion fires or the red team kills it.)
 
 The explorer (the optimistic main agent) opens a bet; the red team (a pessimistic reviewer in a fresh
 context) reviews it; the explorer answers every review. This script decides whether another round may be
 spent on the bet, so that neither an over-optimistic nor an over-pessimistic model sets the pace alone.
 
     bets.py open B01 --title "..." --plan "the approach" --deliver "what it produces if it works" \
-            --upside "why that matters" --p 0.3 --budget 4 \
+            --why-it-could-work "the mechanism: the structure it uses, the known result it adapts, or the
+                                 small cases that suggest it" [--upside "why that matters"] --p 0.3 --budget 4 \
             --kill-if "observable condition that ends the bet" [--kill-if ...] \
             --milestone "what must be true when half the budget is spent" [--author explorer]
     bets.py review B01 --by red-team-<session> --verdict go|revise|kill --p-fail 0.7 \
             --objection "..." --objection "..." --objection "..."   (strongest first; policy sets the minimum)
             --test "cheap test that would settle the strongest objection" \
             [--relied-on "evidence that justifies a GO"] [--extend N] [--report redteam/RT001-B01.md]
-    bets.py respond B01 --action probe|revise|drop|accept --text "..." \
-            [--plan "..." --budget N --kill-if "..." --milestone "..."]   (revise replaces these)
+    bets.py respond B01 --action revise|drop|accept --text "..." \
+            [--plan "..." --budget N --kill-if "..." --milestone "..." --why-it-could-work "..."]
+            (revise replaces these; after a KILL a revision needs a new --why-it-could-work)
     bets.py kill B01 --fired "which kill-if fired, with the evidence" --why "..." --lesson "..." [--revive-if "..."]
     bets.py close B01 --outcome paid|killed|parked|dropped --why "..." --lesson "..." \
             [--evidence "..."] [--revive-if "..."]
@@ -25,7 +30,8 @@ spent on the bet, so that neither an over-optimistic nor an over-pessimistic mod
     bets.py check
 
 `rlog.py round open S03 --bet B01 ...` calls `allow` and refuses the round when it says no. A round with
-no --bet is a probe: probes are never gated, so cheap trial and error is never vetoed.
+no --bet is a probe: a short test of one stated question. After `max_probes_per_step` probes in a row on a step
+with no attempt that worked, more work on the step needs a bet with a reason it could work, or a step back.
 
 Source of truth: log/events.jsonl (the same hash-chained file as rlog.py). Rules: policy.toml [bets].
 """
@@ -40,10 +46,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _store as st  # noqa: E402
 
 VERDICTS = ("go", "revise", "kill")
-ACTIONS = ("probe", "revise", "drop", "accept")
+ACTIONS = ("revise", "drop", "accept")      # "probe" (a rebuttal round after a KILL) was removed
 OUTCOMES = ("paid", "killed", "parked", "dropped")
 DEFAULTS = {"free_rounds": 2, "min_objections": 3, "min_objections_rereview": 1, "max_rounds_per_bet": 12,
-            "kills_before_park": 2, "exploration_window": 4}
+            "kills_before_park": 2, "exploration_window": 4, "max_probes_per_step": 4}
+MIN_MECHANISM_WORDS = 12
 VAGUE = re.compile(r"^\s*(it'?s |this is |too )?(hard|difficult|risky|unlikely|ambitious|complicated|"
                    r"might not work|may not work|not promising)\.?\s*$", re.I)
 
@@ -80,7 +87,7 @@ def load(root):
             b = bets[e["bet"]]
             b["events"].append(e)
             if k == "bet_response" and e["action"] == "revise":
-                for f in ("plan", "budget", "kill_if", "milestone"):
+                for f in ("plan", "budget", "kill_if", "milestone", "mechanism"):
                     if e.get(f):
                         b[f] = e[f]
             if k == "bet_extend":
@@ -131,11 +138,11 @@ def allowance(b, pol):
             "ask the red team to re-review; an extension needs the milestone met (`--extend N`)"
     if not responses:
         return False, f"the last verdict was {last['verdict'].upper()} and the explorer has not answered it", \
-            "answer with `bets.py respond` (probe, revise or drop)"
+            "answer with `bets.py respond` (revise with a new reason it could work, or drop)"
     resp = responses[-1]
     if resp["action"] == "probe" and last["verdict"] == "kill":
         if not rounds_after:
-            return True, "one rebuttal probe allowed against the strongest objection", ""
+            return True, "one rebuttal round allowed (a response recorded before rebuttal probes were removed)", ""
         return False, "the rebuttal probe is done", "ask the red team to re-review with the probe's result"
     if resp["action"] in ("revise", "probe"):
         return False, "the bet was revised (or probed) and has not been re-reviewed", "ask the red team to re-review"
@@ -161,10 +168,13 @@ def cmd_open(a, root):
         die("--budget is a number of rounds, at least 1")
     if not a.kill_if:
         die("give at least one --kill-if: an observable condition that ends the bet, decided before you start")
-    if not a.upside.strip():
-        die("--upside is required: say what the result would be worth if it works")
+    mech = (a.why_it_could_work or "").strip()
+    if len(mech.split()) < MIN_MECHANISM_WORDS or VAGUE.match(mech):
+        die("--why-it-could-work is required: in at least 12 words, the mechanism by which this route could "
+            "succeed (the structure it exploits, the known result it adapts, or what small cases showed). "
+            "Hope, a large payoff or 'nothing else worked' is not a reason")
     rec = {"kind": "bet_open", "id": a.id, "title": a.title, "plan": a.plan, "deliver": a.deliver,
-           "upside": a.upside, "p": a.p, "budget": a.budget, "kill_if": a.kill_if, "milestone": a.milestone,
+           "mechanism": mech, "upside": a.upside or "", "p": a.p, "budget": a.budget, "kill_if": a.kill_if, "milestone": a.milestone,
            "author": a.author}
     st.append(log_path(root), rec)
     print(a.id)
@@ -241,14 +251,17 @@ def cmd_respond(a, root):
     last = reviews[-1]
     if last["verdict"] == "go":
         die("the last verdict is GO: there is nothing to answer, just work")
-    if a.action == "probe" and last["verdict"] != "kill":
-        die("a rebuttal probe answers a KILL; for a REVISE, revise the bet")
     rec = {"kind": "bet_response", "bet": a.id, "action": a.action, "text": a.text}
     if a.action == "revise":
         changed = {k: v for k, v in (("plan", a.plan), ("budget", a.budget), ("kill_if", a.kill_if),
-                                     ("milestone", a.milestone)) if v}
+                                     ("milestone", a.milestone), ("mechanism", a.why_it_could_work)) if v}
         if not changed:
-            die("a revision must change something: give --plan, --budget, --kill-if or --milestone")
+            die("a revision must change something: give --plan, --budget, --kill-if, --milestone or --why-it-could-work")
+        if last["verdict"] == "kill":
+            mech = (a.why_it_could_work or "").strip()
+            if len(mech.split()) < MIN_MECHANISM_WORDS:
+                die("after a KILL, a revision needs a new --why-it-could-work that answers the strongest objection "
+                    "with mathematics (at least 12 words). Without one, drop the bet")
         rec.update(changed)
     st.append(log_path(root), rec)
     print(f"{a.id}: {a.action}")
@@ -310,9 +323,37 @@ def exploration_warning(root, pol):
     w = pol["exploration_window"]
     last = rounds[-w:]
     if len(last) == w and len({r.get("bet") or "" for r in last}) == 1 and last[0].get("bet"):
-        return (f"the last {w} rounds were all on {last[0]['bet']}. Spend the next one on a probe of an approach "
-                "you have not tried (a round without --bet).")
+        return (f"the last {w} rounds were all on {last[0]['bet']}. Before the next round, write in its --hypothesis "
+                "what these rounds established and why this line is still the best use of time. Switching to an "
+                "untried approach is not required; continuing without a reason is not allowed.")
     return ""
+
+
+def probes_on_step(root, step):
+    """Probes (rounds without --bet) on a step since the step opened or since an attempt on it last worked.
+
+    A worked attempt resets the count: the limit is on trial and error that keeps failing, not on steady work."""
+    n = 0
+    for e in st.read(log_path(root)):
+        if e["kind"] == "step_open" and e.get("id") == step:
+            n = 0
+        elif e["kind"] == "round_open" and e["id"].startswith(step + ".") and not e.get("bet"):
+            n += 1
+        elif e["kind"] == "attempt" and e.get("id", "").startswith(step + ".") and e.get("result") == "worked":
+            n = 0
+    return n
+
+
+def probe_allowance(root, step):
+    pol = policy(root)
+    cap = int(pol.get("max_probes_per_step", 4) or 0)
+    used = probes_on_step(root, step)
+    if cap and used >= cap:
+        return False, (f"{used} probes in a row on {step} with no attempt that worked (max_probes_per_step = {cap}). "
+                       "More work on this step "
+                       "needs a bet that says why it could work (`bets.py open ... --why-it-could-work ...`), "
+                       "or step back: write what the probes showed and ask the human")
+    return True, f"probe {used + 1} of {cap}" if cap else "probe"
 
 
 def cmd_status(a, root):
@@ -353,7 +394,7 @@ def calibration(root):
     if mean_p - rate > 0.25 and len(done) >= 3:
         print("explorer: optimistic. Set tighter kill criteria and smaller budgets on the next bets.")
     elif rate - mean_p > 0.25 and len(done) >= 3:
-        print("explorer: pessimistic. Bets you doubted paid off; open bolder ones.")
+        print("explorer: pessimistic. Bets you doubted delivered; your stated reasons were better than your p.")
     first = [(b, next(e for e in b["events"] if e["kind"] == "bet_review")) for b in done
              if any(e["kind"] == "bet_review" for e in b["events"])]
     if first:
@@ -364,9 +405,9 @@ def calibration(root):
         kills = sum(1 for b, _ in first if any(e["kind"] == "bet_review" and e["verdict"] == "kill"
                                                for e in b["events"]))
         print(f"red team: mean p-fail at first review {mean_fail:.2f}; {len(killed_then_paid)} bet(s) it voted "
-              f"KILL paid off after a rebuttal probe; {len(go_failed)} bet(s) it passed at first review failed")
+              f"KILL paid off after a revision with a new reason; {len(go_failed)} bet(s) it passed at first review failed")
         if kills and len(killed_then_paid) >= 2 and len(killed_then_paid) / kills >= 0.3:
-            print("red team: too harsh. Its KILLs are often overturned by a probe; it should name a decisive "
+            print("red team: too harsh. Bets it killed often paid off after a revision; it should name a decisive "
                   "test, not a feeling.")
         gos = sum(1 for _, r in first if r["verdict"] == "go")
         if gos >= 2 and len(go_failed) / gos >= 0.7:
@@ -404,7 +445,8 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     o = sub.add_parser("open"); o.add_argument("id"); o.add_argument("--title", required=True)
     o.add_argument("--plan", required=True); o.add_argument("--deliver", required=True)
-    o.add_argument("--upside", required=True); o.add_argument("--p", type=float, required=True)
+    o.add_argument("--upside", default=""); o.add_argument("--p", type=float, required=True)
+    o.add_argument("--why-it-could-work", "--mechanism", dest="why_it_could_work")
     o.add_argument("--budget", type=int, required=True); o.add_argument("--kill-if", action="append")
     o.add_argument("--milestone", required=True); o.add_argument("--author", default="explorer")
     r = sub.add_parser("review"); r.add_argument("id"); r.add_argument("--by", required=True)
@@ -414,6 +456,7 @@ def main(argv=None):
     s = sub.add_parser("respond"); s.add_argument("id"); s.add_argument("--action", required=True)
     s.add_argument("--text", required=True); s.add_argument("--plan"); s.add_argument("--budget", type=int)
     s.add_argument("--kill-if", action="append"); s.add_argument("--milestone")
+    s.add_argument("--why-it-could-work", "--mechanism", dest="why_it_could_work")
     k = sub.add_parser("kill"); k.add_argument("id"); k.add_argument("--fired", required=True)
     k.add_argument("--why", required=True); k.add_argument("--lesson", required=True); k.add_argument("--revive-if")
     c = sub.add_parser("close"); c.add_argument("id"); c.add_argument("--outcome", required=True)

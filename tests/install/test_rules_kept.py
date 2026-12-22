@@ -48,6 +48,11 @@ def norm(s):
 CHANGED = {
     "with `lean-mwe`; rule out a version problem": "modules/lean/references/proving.md section 6 (minimal example, version check)",
     "| `scripts/make_gallery.py` | Redraws every picture": "the picture script moved to extras/venue/make_gallery.py",
+    # 2026-12-22: a KILL ends a line; no rebuttal probe (one more try) without a new reason it could work
+    "4. **Do not soften.**": "renumbered to 5 after the new rule 4 (ask for the mechanism)",
+    "or ran a rebuttal probe after a KILL": "modules/redteam/GUIDE.md section 2: revised only with a new reason",
+    "the test the explorer can run as a rebuttal probe": "redteam-review.md: the test that would show the objection wrong",
+    "Response (rebuttal probe / revised / dropped / accepted)": "redteam-review.md: revised with a new reason / dropped / accepted",
 }
 RULE = re.compile(r"(MUST|NEVER|never|must not|\bdo not\b|^\s*\d+\.|^\s*[-*] |^\s*\|)")
 fails, checked = 0, 0

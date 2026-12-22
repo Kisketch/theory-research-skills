@@ -104,6 +104,9 @@ with tempfile.TemporaryDirectory() as t:
                "--fields --limit" in lib and "safety check" in lib and "log/LOG.md" not in lib, lib[:400])
         expect("CLAUDE.md carries the safety-stop rule and asks agents for records, not their thinking",
                "safety-stop" in claude and "research records only" in claude, claude[:600])
+        expect("CLAUDE.md asks for a reason before every line of attack and has no long shot or rebuttal probe",
+               "--why-it-could-work" in claude and "long shot" not in claude and "rebuttal probe" not in claude
+               and "step-back" in claude, claude[:300])
         expect("RESEARCH.md is left alone, and the report says to add the AI-use section by hand",
                "to do by hand" in out and "AI help" in out, out)
         st = json.loads((p1 / ".claude/settings.json").read_text())
@@ -116,7 +119,8 @@ with tempfile.TemporaryDirectory() as t:
                pol["bets"]["min_objections"] == 4 and pol["bets"]["min_objections_rereview"] == 4
                and pol["review"]["merge_types"] == [] and pol["review"]["max_fix_rounds"] == 2
                and pol["bets"]["free_rounds"] == 1 and pol["knowledge"]["consolidate_every"] == 3
-               and pol["goal"]["max_blocks_per_session"] == 20 and pol["knowledge"]["librarian_batch"] == 8,
+               and pol["goal"]["max_blocks_per_session"] == 20 and pol["knowledge"]["librarian_batch"] == 8
+               and pol["goal"]["max_rounds_without_progress"] == 8 and pol["bets"]["max_probes_per_step"] == 4,
                json.dumps(pol)[:600])
         expect("the report names the earlier defaults it left alone", "free_rounds: 1 (an earlier default) -> 2" in out, out)
         expect("Lean file, figure and RESEARCH.md are untouched",

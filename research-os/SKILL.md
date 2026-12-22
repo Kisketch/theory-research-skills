@@ -59,7 +59,7 @@ Phases are not a line: when P6 finds a problem, go back to P3-P5.
 | `methods` | Clarifying with the human, plans, debugging (root cause first), "done" only with fresh evidence, subagents, smallest code change |
 | `math-check` | Two independent checks per result (methods A-K), exact and symbolic computation, counterexample hunts, numerical grades, sharpening conjectures |
 | `lean` | Lean 4 + Mathlib: anti-cheating rules, statement freeze, `lean_audit.py`, proving technique (`modules/lean/references/proving.md`) |
-| `blueteam` / `redteam` | Refuting a finished claim / arguing a plan, bet or paper framing will not pay off |
+| `blueteam` / `redteam` | Refuting a finished claim / arguing a plan, bet or paper framing has no reason to work or is not worth the time |
 | `paper` | Paper structure, line of thought, figures and symbol maps, language, layout, journals, audits |
 | `latex` / `data` / `blender` | LaTeX and TikZ; public data and statistics; 3D figures |
 | `venue` / `model-paper` | House styles of top venues; papers whose result is a model's output on data |

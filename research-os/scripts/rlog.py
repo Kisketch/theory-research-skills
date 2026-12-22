@@ -4,7 +4,9 @@
     rlog.py step open S03 --title "Bound the border rank" --goal "..."
     rlog.py round open S03 --goal "..." --hypothesis "..." [--bet B01]   -> S03.R01
             (with --bet, the round is refused unless `bets.py allow B01` says yes;
-             a round with no --bet is a probe and is never gated)
+             a round with no --bet is a probe of one question; after max_probes_per_step failed
+             probes in a row on a step, or max_rounds_without_progress rounds with no step closed,
+             no new round opens: open a bet with a reason, or step back (goal.py))
     rlog.py attempt S03.R01 --method "..." --result failed \
             --why "root cause" --lesson "what this teaches" [--revive-if "..."] [--artifact path ...]
             [--origin "where the idea came from: analogy with X, special case of C012,
@@ -119,6 +121,18 @@ def cmd_round(a, root):
         if not a.goal:
             die("--goal is required")
         rec = {"kind": "round_open", "id": rid, "goal": a.goal, "hypothesis": a.hypothesis or ""}
+        try:
+            import goal as _goal
+            ok_p, why_p = _goal.progress_gate(root)
+        except Exception:  # noqa: BLE001
+            ok_p, why_p = True, ""
+        if not ok_p:
+            die(f"no new round: {why_p}")
+        if not a.bet:
+            import bets as _bets
+            ok, why = _bets.probe_allowance(root, step)
+            if not ok:
+                die(f"no probe round: {why}")
         if a.bet:
             import bets as _bets
             all_bets, _ = _bets.load(root)

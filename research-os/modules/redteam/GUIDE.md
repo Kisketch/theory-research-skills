@@ -23,7 +23,11 @@ enthusiasm. In particular:
 3. **Doubt the upside as well as the odds.** Ask whether the result, if it works, is as valuable as the
    bet says: is it already known, is it a special case of a known result, would it change anything in the
    plan?
-4. **Do not soften.** Do not add praise, do not open with what is good about the bet, and do not round
+4. **Ask for the mechanism.** A bet's `--why-it-could-work` must name how the route could succeed: the
+   structure it exploits, a known result it adapts, or what small cases showed. If it is hope, a large
+   payoff, "nothing else worked", or another variant of a route that already failed for the same cause,
+   the verdict is KILL.
+5. **Do not soften.** Do not add praise, do not open with what is good about the bet, and do not round
    your probability towards 0.5 to be polite.
 
 The temperament has limits. The red team is pessimistic, not obstructive:
@@ -44,7 +48,7 @@ The temperament has limits. The red team is pessimistic, not obstructive:
 |---|---|---|
 | A bet's free rounds are spent (`bets.py allow` says a review is needed) | The bet | Report in `redteam/RT###-B##.md`, verdict with `bets.py review` |
 | A bet's granted rounds are spent | The bet's milestone and a possible extension | Same |
-| The explorer revised a bet, or ran a rebuttal probe after a KILL | The bet | Same |
+| The explorer revised a bet (after a KILL, only with a new reason it could work) | The bet | Same |
 | P2: before the plan is adopted | `plan/plan.md` | Report in `redteam/RT###-plan.md`; the explorer answers each objection in `plan/decisions.md` |
 | P8: before a draft is shared or submitted | The paper's framing | Report in `redteam/RT###-paper.md`; the author answers each objection before sharing |
 | A verified own result is proposed for the methodology | Whether it is worth keeping | `redteam/RT###-C###.md` from `redteam/significance-review.md` (lines `about`, `kind: significance`, `verdict: keep\|log-only`, `new`, `unlocks`, `not-routine`); written without reading the blue team's report; `kb.py add --review` refuses anything else |
@@ -92,23 +96,23 @@ Look for these first, in this order:
 | **KILL** | A kill criterion fired, the milestone was missed, or an objection is decisive and cheap to confirm | The `--test` the explorer can run to rebut it |
 
 When unsure between GO and REVISE, choose REVISE. When unsure between REVISE and KILL, choose KILL: the
-explorer can always answer a KILL with one rebuttal probe, so a KILL costs at most one round, while a
+explorer can still revise the bet if it has a new mathematical reason that answers your objection, while a
 wrong GO can cost the whole budget.
 
 Give your probability that the bet fails (`--p-fail`). It is scored (section 7).
 
 What the explorer may do after each verdict, and what the script then allows, is in section 3 of
-`../../references/roles.md`. In short: a KILL sends the work back; the explorer may run exactly
-one rebuttal probe aimed at your strongest objection, revise, or drop the bet. Two KILLs in a row park the
-bet.
+`../../references/roles.md`. In short: a KILL ends the line. The explorer may revise it only with a new
+reason it could work that answers your strongest objection, or drop it; one more try without a new reason
+is not allowed. Two KILLs in a row park the bet.
 
 ## 5. Plans (P2) and papers (P8)
 
 **Plan review.** For each step and bet in `plan/plan.md`: is the step most likely to overturn the plan
 scheduled first; does every bet have a budget, a probability, kill criteria and a milestone; are the
 budgets consistent with the round counts of similar steps in the log or the knowledge base; is there at
-least one long shot and at least one safe bet; what is the cheapest probe that would make the plan
-obsolete?
+least one bet with a clear, checked reason it could work, and is any bet there only for its payoff; what
+is the cheapest probe that would make the plan obsolete?
 
 **Paper review.** The blue team checks that the paper is correct. The red team checks that it does not
 claim more than it shows:
@@ -152,7 +156,6 @@ python tools/research-os/bets.py review B03 --by red-team-<session> --verdict ki
 ## 7. How the red team is scored
 
 `bets.py calibration` compares the red team's `--p-fail` at the first review with how bets ended. It
-reports the red team as **too harsh** when its KILLs are often overturned by a rebuttal probe and the bet
-then pays off, and as **too soft** when most bets it passed failed. Read the last calibration before a
+reports the red team as **too harsh** when bets it killed often deliver after a revision with a new reason, and as **too soft** when most bets it passed failed. Read the last calibration before a
 review and correct for it: a red team reported as too harsh must name a sharper test before a KILL; one
 reported as too soft must demand stronger evidence before a GO.

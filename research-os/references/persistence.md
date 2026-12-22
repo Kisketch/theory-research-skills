@@ -53,9 +53,9 @@ These are not reasons to stop, and the Stop hook refuses them:
 | "I have formalized the problem. Shall I proceed?" | Proceed. The user asked for the solution. |
 | "Here is my plan: 1. … 2. … 3. … Let me know if this looks good." | Do step 1, then 2, then 3. Ask only if a step needs a decision that only the human can make. |
 | "I proved Lemma 1. Next I will prove Lemma 2." (then stops) | Prove Lemma 2. |
-| "This is a hard problem; here is a summary of the difficulties." | Try a route. Log why it failed. Try the next one. |
+| "This is a hard problem; here is a summary of the difficulties." | Pick the route with the best reason to work. If it fails, write why in the mathematics and say why the next route avoids that cause before trying it. |
 | "I've drafted the introduction. Would you like me to write the rest?" | Write the rest. |
-| "Due to the complexity, I'll stop here." | Complexity is not a reason. Use `kb.py stuck`, try another route, or record a `blocked` pause after logged failures. |
+| "Due to the complexity, I'll stop here." | Complexity is not a reason. Use `kb.py stuck` to find what the failures share, or record a `blocked` pause after logged failures. |
 
 Progress reports go in the log, which the human can read at any time. If the human is watching, a
 one-line progress note is fine, and then you keep working.
@@ -71,12 +71,27 @@ Record the reason with `goal.py pause`; the script checks each one.
 | `budget` | A bet or a step has used its budget and the red team or the policy says stop | `--detail` naming the budget |
 | `external-wait` | A long computation or an outside reply is pending | `--detail` naming what you wait for |
 | `session-limit` | The context or the session is running out | `--unblock` with the exact command the next session starts with |
+| `step-back` | `max_rounds_without_progress` rounds closed with no step closed (§3b) | `--report`: a plain status report of at least 80 words |
 | `safety-stop` | A platform safety check or a denied permission stopped a step (yours or a subagent's) | `--detail` naming the step (three words are enough), `--request-id` if one was shown. Always valid |
 
 A pause holds only until the next piece of work is logged. After that, the agent must either reach the
 goal or record a new pause.
 
-Before you use `blocked`, run `kb.py stuck <step>` and try its top suggestion. Before you use
+Before you use `blocked`, run `kb.py stuck <step>` and try its top suggestion.
+
+## 3b. Step back when nothing closes
+
+Keeping going is not the same as making progress. After `max_rounds_without_progress` closed rounds
+(`policy.toml` [goal], default 8) with no step closed and no goal criterion met:
+
+- `rlog.py round open` refuses a new round, and the Stop hook stops sending the agent back for another
+  variant;
+- write `plan/status-<date>.md` in plain words: what is proved, what is missing, why each remaining part is
+  hard, whether the current strategy can finish and roughly what it would cost;
+- record `goal.py pause --reason step-back --detail "..." --report plan/status-<date>.md`, give the human the
+  report, and stop;
+- rounds open again after the human decides: `goal.py resume --by human:<name> --decision "..."`. Only the
+  human runs this. Before you use
 `needs-human`, check whether `RESEARCH.md`, `plan/decisions.md` or the policy already answers the
 question.
 

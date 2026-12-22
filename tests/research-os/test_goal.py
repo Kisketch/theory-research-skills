@@ -162,6 +162,44 @@ with tempfile.TemporaryDirectory() as tmp:
     rc, out = run(p, T / "rlog.py", "check")
     expect("the shared log's hash chain is intact", rc == 0, out)
 
+    # step back: after max_rounds_without_progress closed rounds with no step closed, no new round and no
+    # more pushing; a plain report and the human's decision first
+    q = Path(tmp) / "sb"
+    run(tmp, S / "rinit.py", "new", q, "--title", "t")
+    pq = q / "policy.toml"
+    pq.write_text(pq.read_text().replace("max_rounds_without_progress = 8", "max_rounds_without_progress = 3")
+                  .replace("max_probes_per_step = 4", "max_probes_per_step = 0"))
+    Gq, Rq = q / "tools/research-os/goal.py", q / "tools/research-os/rlog.py"
+    run(q, Gq, "set", "--goal", "close every row", "--source", "user msg", "--done-when", "file:results/all.md")
+    run(q, Rq, "step", "open", "S01", "--title", "t", "--goal", "g")
+    for i in range(3):
+        rc, out = run(q, Rq, "round", "open", "S01", "--goal", f"variant {i}")
+        rid = out.splitlines()[0].strip()
+        run(q, Rq, "attempt", rid, "--method", f"variant {i}", "--result", "failed", "--why", "w", "--lesson", "l")
+        run(q, Rq, "round", "close", rid, "--summary", "s", "--next", "n")
+    rc, out = run(q, Rq, "round", "open", "S01", "--goal", "variant 4")
+    expect("after max_rounds_without_progress rounds with no step closed, no new round",
+           rc != 0 and "Step back" in out and "step-back" in out, out)
+    rc, j, out = hook(q)
+    expect("the Stop hook asks for the status report, not for another variant",
+           j and j.get("decision") == "block" and "plain words" in j.get("reason", ""), out)
+    rc, out = run(q, Gq, "pause", "--reason", "step-back", "--detail", "three variants failed the same way",
+                  "--report", "plan/status.md")
+    expect("step-back needs a written report", rc != 0 and "report" in out, out)
+    (q / "plan/status.md").write_text(("Proved: rows 1-71. Missing: rows 72-79. " * 16) + "\n")
+    rc, out = run(q, Gq, "pause", "--reason", "step-back", "--detail", "three variants failed the same way",
+                  "--report", "plan/status.md")
+    expect("step-back pause recorded with the report", rc == 0 and "human" in out, out)
+    rc, j, out = hook(q)
+    expect("the hook lets the session end after the step back", rc == 0 and not j, out)
+    rc, out = run(q, Rq, "round", "open", "S01", "--goal", "variant 4")
+    expect("still no new round until the human decides", rc != 0, out)
+    rc, out = run(q, Gq, "resume", "--by", "agent", "--decision", "go on with rows 72-79")
+    expect("only the human can resume", rc != 0, out)
+    rc, out = run(q, Gq, "resume", "--by", "human:lg", "--decision", "change course to the hyperplane route")
+    rc2, out2 = run(q, Rq, "round", "open", "S01", "--goal", "hyperplane route")
+    expect("after the human's decision rounds open again", rc == 0 and rc2 == 0, out + out2)
+
     # guard hook lets goal.py through
     rc, out = run(p, T / "guard_writes.py",
                   stdin=json.dumps({"tool_name": "Bash", "tool_input": {"command": "python goal.py set > log/events.jsonl"}}))

@@ -80,6 +80,12 @@ python tools/research-os/ledger.py belief C021 --p 0.6 --why "holds for all n โ
 **Falsify before proving.** The first thing to do with a new conjecture is a cheap counterexample search
 (small cases, random cases, extreme cases). Log the search even when it finds nothing.
 
+**A search is a check, not a strategy.** Exhaustive or random search over small cases checks a proof and
+hunts for counterexamples. A plan whose success rests on searching or enumerating a space (cases,
+decompositions, coefficients) needs, before it starts, an estimate of the size of that space and of the
+time, written in the bet. If the search cannot finish in the budget, do not start it; look for structure
+that shrinks the space, or ask the human. "Not found" in a search is never evidence that none exists.
+
 ## 4. Record where each idea came from
 
 A paper that only states results reads as if they fell from the sky. Researchers write "we first noticed
@@ -120,17 +126,21 @@ Run it when a step has made no real progress for two consecutive rounds. It:
 4. lists related methods from the handbook and knowledge base not yet tried in this step;
 5. when the round budget is exceeded, first suggests narrowing the scope or abandoning.
 
-**How to choose**: pick the candidate with the highest information-to-cost ratio. The usual order is:
-cheap falsification > special case > compute examples > draw > analogy > change representation >
-generalize > direct attack. Write one sentence in the round's `--hypothesis` saying why you chose it over
-the others, and tag the attempt `move:<name>`.
+**How to choose**: first read the failures side by side and name their common cause, if there is one; an
+approach that does not touch that cause will fail the same way. Then pick the candidate whose reason to
+work is strongest for the information it costs. The usual order is: cheap falsification > special case >
+compute examples > draw > analogy > change representation > generalize > direct attack. Write one
+sentence in the round's `--hypothesis` saying why you chose it over the others, and tag the attempt
+`move:<name>`.
 
-### Before you pick: three options, one long shot
+### Before you pick: two or three options, each with a reason
 
-Whatever `kb.py stuck` ranks first, write at least three candidate approaches before choosing, one of them
-a long shot (p below 0.2, large payoff). Try a doubtful idea as a probe (a round without `--bet`) rather
-than arguing it away. Anything you commit more than one round to becomes a bet with a budget and kill
-criteria, reviewed by the pessimistic red team: `roles.md`.
+Whatever `kb.py stuck` ranks first, write two or three candidate approaches before choosing, each with the
+mechanism by which it could work and the quickest observation that would show it cannot. Do not add an
+option for its payoff alone. Anything you commit more than one round to becomes a bet with that reason
+(`--why-it-could-work`), a budget and kill criteria, reviewed by the red team: `roles.md`. When the
+step has gone `max_rounds_without_progress` rounds without closing, do not pick another option: step back
+and report to the human (`persistence.md` ยง3b).
 
 ## 7. When to widen and when to narrow the scope
 

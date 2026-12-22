@@ -108,26 +108,32 @@ Rules for every entry:
    subagent.
 6. When a step exceeds its round budget: narrow the scope, or close it as abandoned with a revive-if.
 
-## Three roles: the optimistic explorer, the pessimistic red team, the synthesizer
+## Three roles: the explorer, the pessimistic red team, the synthesizer
 
 Models differ in temperament: some overrate every approach and sink time into dead ends, others reject
 most plans before trying them and explore almost nothing. The suite does not rely on the model's own
 temperament. It fixes one per role. Full rules: `roles.md` (explorer) and the
 the `redteam` module (red team).
 
-- **The explorer (you, the main agent) is optimistic.** Before ranking options, write at least three
-  candidate approaches, one of them a long shot (p below 0.2, large payoff). Never drop an idea only
-  because it is risky or hard: drop it after a failed probe, a fired kill criterion or an unrebutted
-  red-team KILL. Prefer a quick probe to an argument about whether something might work.
-- **Probes are free.** A round opened without `--bet` is a probe. Nobody can veto it.
-- **Anything longer than one round is a bet**, opened with `bets.py open`: what it delivers, why that
-  matters, your honest probability `--p`, a budget in rounds, kill criteria fixed in advance, and a
-  milestone for half the budget. Its rounds are opened with `rlog.py round open <step> --bet B##`.
+- **The explorer (you, the main agent) proposes with reasons.** Before ranking options, write two or three
+  candidate approaches, each with the mechanism by which it could work and the quickest observation that
+  would show it cannot. After a failure, write its cause in the mathematics and say why the next approach
+  avoids it; a variant with no new reason is not a new approach.
+- **A probe tests one stated question.** A round opened without `--bet` is a probe. After
+  `max_probes_per_step` (4) probes in a row on a step with no attempt that worked, `rlog.py` refuses
+  another: open a bet with a reason, or step back.
+- **Anything longer than one round is a bet** (a planned line of attack; the word is only the command's
+  name), opened with `bets.py open`: what it delivers, `--why-it-could-work` (the mechanism, required),
+  your honest probability `--p`, a budget in rounds, kill criteria fixed in advance, and a milestone for
+  half the budget. Its rounds are opened with `rlog.py round open <step> --bet B##`.
 - **The red team is pessimistic.** A fresh-context `red-team` subagent reviews the bet when its free
   round is spent and again when its granted rounds are spent. It gives at least three testable
   objections and a verdict: GO (with the evidence it relied on), REVISE, or KILL.
-- **A KILL sends the work back; it does not end it.** Answer it with one rebuttal probe aimed at the red
-  team's strongest objection, a revision, or a drop. Two KILLs in a row park the bet with a revive-if.
+- **A KILL ends the line.** Drop it, or revise it with a new reason it could work that answers the
+  strongest objection; there is no "one more try". Two KILLs in a row park the bet with a revive-if.
+- **Step back when nothing closes.** After `max_rounds_without_progress` (8) closed rounds with no step
+  closed and no criterion met, no new round opens until a plain status report is written
+  (`goal.py pause --reason step-back`) and the human decides (`persistence.md` §3b).
 - **Time is capped.** `rlog.py` refuses rounds the bet has not been granted. A kill criterion that fires
   ends the bet the same round (`bets.py kill`). No bet passes `max_rounds_per_bet` (12) without the human.
 - **The synthesizer generalizes.** A third role, the methodology and command team (`synthesizer` subagent,

@@ -86,25 +86,32 @@ named in `tools/research-os/SKILL_PATH`.
    to a special case. Record either decision in `plan/decisions.md`. Details: `references/exploration.md` in
    the research-os skill.
 
-## D2. Two roles: you are the optimistic explorer, the red team is the pessimist
+## D2. Two roles: you propose lines of attack with reasons, the red team checks them
 
 Full rules: `references/roles.md` and `modules/redteam/GUIDE.md` in the research-os skill.
 
-1. Before choosing a direction, write at least three candidate approaches, one of them a long shot
-   (p below 0.2, large payoff if it works). MUST NOT drop an approach only because it seems risky or hard.
-2. A round without `--bet` is a probe: try ideas this way freely; nobody may veto a probe.
-3. Before spending more than one round on an approach, open a bet:
-   `bets.py open B## --title ... --plan ... --deliver ... --upside ... --p ... --budget ... --kill-if ... --milestone ...`
-   and open its rounds with `rlog.py round open S## --bet B## ...`.
+1. Before choosing a direction, write two or three candidate approaches, each with the mechanism by which it
+   could work and the quickest observation that would show it cannot. MUST NOT add an approach for its
+   payoff alone, and MUST NOT try a variant of a failed route without a new reason it avoids the cause of
+   the failure. Write that cause in `--why` and the new reason in the next round's `--hypothesis`.
+2. A round without `--bet` is a probe of one stated question. After `max_probes_per_step` probes in a row
+   on a step with no attempt that worked, `rlog.py` refuses another: open a bet, or step back (5 below).
+3. Before spending more than one round on an approach, open a bet (a planned line of attack; "bet" is only
+   the command's name): `bets.py open B## --title ... --plan ... --deliver ... --why-it-could-work ... --p ...
+   --budget ... --kill-if ... --milestone ...` and open its rounds with `rlog.py round open S## --bet B## ...`.
 4. When `rlog.py` refuses a round on a bet, do what it says next. To get a review, hand the bet to the
    `red-team` subagent (`.claude/agents/red-team.md`). MUST NOT review your own bet.
-5. Answer every REVISE or KILL with `bets.py respond`: a rebuttal probe (one round, aimed at the red
-   team's strongest objection, using its test), a revision, or a drop. Two KILLs in a row: close the bet as
-   parked with a revive-if.
+5. A KILL ends the line: drop it, or revise it only with a new `--why-it-could-work` that answers the
+   strongest objection with mathematics; there is no "one more try". Answer a REVISE with a revision or a
+   drop. Two KILLs in a row: close the bet as parked with a revive-if. After `max_rounds_without_progress`
+   closed rounds with no step closed, step back: write `plan/status-<date>.md` in plain words, record
+   `goal.py pause --reason step-back --report ...` and let the human decide (`references/persistence.md` §3b).
 6. When a kill criterion fires, run `bets.py kill` in the same round. MUST NOT reinterpret it afterwards.
-7. When `bets.py status` warns that the last rounds all went to one bet, make the next round a probe of
-   an approach not yet tried.
-8. Before the plan is adopted (P2) and before a draft is shared (P8), ask the red team for a review
+7. When `bets.py status` warns that the last rounds all went to one bet, write in the next round's
+   `--hypothesis` what those rounds established and why the line is still the best use of time.
+8. A search or enumeration is a check or a counterexample hunt. Before a line of attack that depends on
+   one, write the size of the space and the time in the bet; if it cannot finish, do not start it.
+9. Before the plan is adopted (P2) and before a draft is shared (P8), ask the red team for a review
    (`redteam/RT###-plan.md`, `redteam/RT###-paper.md`) and answer each objection.
 
 ## D3. Generalize: the synthesizer's job

@@ -16,6 +16,11 @@ before then. A finished sub-step is never a reason to stop.
             [--tried "what you tried"] [--unblock "what would unblock it"] [--request-id ID]
             (safety-stop: a platform safety check or a denied permission stopped a step. Always valid; the
              step is not retried, reworded, moved to another model or taken over: the human decides.)
+    goal.py pause --reason step-back --detail "..." --report plan/status-YYYY-MM-DD.md
+            (after max_rounds_without_progress closed rounds with no step closed and no criterion met: a plain
+             report of what is proved, what is missing, whether the current strategy can finish and at what
+             cost; the human decides)
+    goal.py resume --by human:<name> --decision "go on with ..., or change course to ..."   (the human only)
     goal.py done --summary "what was delivered"   (refused while any criterion fails)
     goal.py status           # the goal, each criterion PASS/FAIL, the last pause
     goal.py next             # what to do now: the first unmet criterion and the log's last "next"
@@ -44,9 +49,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _store as st  # noqa: E402
 
-REASONS = ("needs-human", "blocked", "budget", "external-wait", "session-limit", "safety-stop")
+REASONS = ("needs-human", "blocked", "budget", "external-wait", "session-limit", "safety-stop", "step-back")
 DEFAULTS = {"cmd_timeout": 600, "min_failed_attempts_for_blocked": 2, "max_idle_blocks": 3,
-            "max_blocks_per_session": 20}
+            "max_blocks_per_session": 20, "max_rounds_without_progress": 8}
 # Words that describe a step on the way, not an end state. A criterion made only of these is a warning sign.
 INTERMEDIATE = re.compile(r"\b(formali[sz](e|ed|ation)|restate|outline|plan|framework|set ?up|sketch|"
                           r"understand|survey|literature|notation|define|definitions?|approach|strategy|"
@@ -62,6 +67,45 @@ def die(msg, code=1):
 
 def log_path(root):
     return root / "log" / "events.jsonl"
+
+
+ADVANCE_KINDS = ("step_close", "goal_meet", "goal_set", "goal_resume", "goal_done")
+
+
+def rounds_without_progress(recs):
+    """Closed rounds since a step was closed, a criterion was met, or the human last decided to go on."""
+    n = 0
+    for e in recs:
+        if e["kind"] in ADVANCE_KINDS:
+            n = 0
+        elif e["kind"] == "round_close":
+            n += 1
+    return n
+
+
+def stepped_back(recs):
+    """True if a step-back pause was recorded after the last progress event."""
+    for e in reversed(recs):
+        if e["kind"] in ADVANCE_KINDS:
+            return False
+        if e["kind"] == "goal_pause" and e.get("reason") == "step-back":
+            return True
+    return False
+
+
+def progress_gate(root):
+    """(allowed, message) for opening another round: refused after too many rounds without progress."""
+    recs = st.read(log_path(root))
+    cap = int(policy(root).get("max_rounds_without_progress", 8) or 0)
+    n = rounds_without_progress(recs)
+    if not cap or n < cap:
+        return True, ""
+    return False, (f"{n} rounds closed since the last step was closed or a criterion was met "
+                   f"(max_rounds_without_progress = {cap}). Step back instead of trying another variant: write "
+                   "plan/status-<date>.md in plain words (what is proved, what is missing, why each remaining part "
+                   "is hard, whether the current strategy can finish and roughly what it would cost), record "
+                   "`goal.py pause --reason step-back --report <that file>` and ask the human. Rounds open again "
+                   "after `goal.py resume --by human:<name> --decision ...`")
 
 
 def policy(root):
@@ -241,6 +285,11 @@ def cmd_pause(a, root):
     pol = policy(root)
     if goal["done"]:
         die("the goal is already done")
+    if a.reason == "step-back":
+        rp = root / (a.report or "")
+        if not a.report or not rp.is_file() or len(rp.read_text(encoding="utf-8", errors="replace").split()) < 80:
+            die("step-back: give --report, a plain status report in the project of at least 80 words (what is "
+                "proved, what is missing, why the rest is hard, whether the strategy can finish)")
     if a.reason == "safety-stop":
         if len(a.detail.split()) < 3:
             die("safety-stop: --detail names the step that was stopped (for example: librarian batch 2, items S01.R02.A1-A4)")
@@ -260,13 +309,27 @@ def cmd_pause(a, root):
         die("session-limit: give --unblock with the exact command the next session starts with")
     st.append(log_path(root), {"kind": "goal_pause", "goal": goal["set"]["id"], "reason": a.reason,
                                "detail": a.detail, "question": a.question or "", "tried": a.tried or "",
-                               "unblock": a.unblock or "", **({"request_id": a.request_id} if a.request_id else {})})
-    if a.reason == "safety-stop":
+                               "unblock": a.unblock or "", **({"request_id": a.request_id} if a.request_id else {}),
+                               **({"report": a.report} if a.report else {})})
+    if a.reason == "step-back":
+        print("pause recorded (step-back). Stop now and give the human the report. Do not open more rounds until "
+              "they decide (`goal.py resume --by human:<name> --decision ...`).")
+    elif a.reason == "safety-stop":
         print("pause recorded (safety-stop). Stop now and tell the human which step was stopped"
               + (f" (request id {a.request_id})" if a.request_id else "") + ". Do not retry the step, reword it, "
               "run it on another model, or do it yourself in this session; the human decides what happens next.")
     else:
         print(f"pause recorded ({a.reason}). It lets you stop only until the next piece of work is logged.")
+
+
+def cmd_resume(a, root):
+    goal, _, _ = require_goal(root)
+    if not (a.by or "").startswith("human:"):
+        die("resume needs --by human:<name>: only the human decides whether to go on after a step-back")
+    if len(a.decision.split()) < 4:
+        die("--decision says what the human chose: go on with the same strategy, change course to ..., or stop")
+    st.append(log_path(root), {"kind": "goal_resume", "goal": goal["set"]["id"], "by": a.by, "decision": a.decision})
+    print(f"resumed by {a.by}: {a.decision}")
 
 
 def cmd_done(a, root):
@@ -298,6 +361,11 @@ def stop_decision(root, run_cmds=True):
     if goal["pauses"] and goal["pauses"][-1]["seq"] == last:
         p = goal["pauses"][-1]
         return True, f"Paused ({p['reason']}): {p['detail']}"
+    if stepped_back(recs):
+        return True, "Stepped back: the status report is with the human, who decides whether and how to go on."
+    ok_more, why_more = progress_gate(root)
+    if not ok_more:
+        return False, why_more
     nxt = next_hint(root, recs)
     lines = [f"The user's goal is not met yet, so do not stop and do not wait for instructions. "
              f"Goal {goal['set']['id']}: {goal['set']['goal']}",
@@ -308,8 +376,10 @@ def stop_decision(root, run_cmds=True):
               "the problem, a plan, one lemma, one section) is not a reason to stop. Report progress in the "
               "log and keep working in the same turn.",
               "Stop only for a reason that goal.py pause accepts: needs-human (a decision only the human can "
-              "make), blocked (after logged failed attempts), budget, external-wait, session-limit, or "
-              "safety-stop.",
+              "make), blocked (after logged failed attempts), budget, external-wait, session-limit, "
+              "safety-stop, or step-back (a plain status report after many rounds without progress).",
+              "Before another attempt, say why the last one failed in the mathematics and why the next one avoids "
+              "that cause. Do not try variants without a reason they should work.",
               "If a platform safety check or a denied permission stopped a step (yours or a subagent's), that is "
               "always a valid reason: record `goal.py pause --reason safety-stop --detail \"<the step>\"` and stop. "
               "Do not retry it, reword it, run it on another model or take it over yourself."]
@@ -404,6 +474,10 @@ def main(argv=None):
     s.add_argument("--tried")
     s.add_argument("--unblock")
     s.add_argument("--request-id", help="safety-stop: the request id the platform showed, if any")
+    s.add_argument("--report", help="step-back: the plain status report written for the human")
+    s = sub.add_parser("resume")
+    s.add_argument("--by", required=True)
+    s.add_argument("--decision", required=True)
     s = sub.add_parser("done")
     s.add_argument("--summary", required=True)
     for name in ("status", "next", "check-stop"):
@@ -414,7 +488,7 @@ def main(argv=None):
     root = Path(a.root).resolve() if a.root else st.find_root()
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     {"set": cmd_set, "meet": cmd_meet, "pause": cmd_pause, "done": cmd_done, "status": cmd_status,
-     "next": cmd_next, "check-stop": cmd_check_stop, "check": cmd_check}[a.cmd](a, root)
+     "next": cmd_next, "check-stop": cmd_check_stop, "check": cmd_check, "resume": cmd_resume}[a.cmd](a, root)
 
 
 if __name__ == "__main__":

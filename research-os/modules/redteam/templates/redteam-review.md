@@ -38,9 +38,9 @@
 - p-fail:
 - For GO: evidence relied on, and rounds granted (`--extend N` if this is an extension):
 - For REVISE: exactly what must change:
-- For KILL: the test the explorer can run as a rebuttal probe:
+- For KILL: the test that would show the objection wrong (the explorer may revise only with a new reason it could work):
 
 ## 6. Explorer's response (filled in by the explorer)
 
-| # | Response (rebuttal probe / revised / dropped / accepted) | What was done and what it showed |
+| # | Response (revised with a new reason / dropped / accepted) | What was done and what it showed |
 |---|---|---|

@@ -16,10 +16,10 @@ are modules inside it, read only when their phase comes up. It provides research
   why, the lesson, the method, and **where each idea came from**;
 - a claims ledger with a promotion gate: when a result may be written to `results/`, when it may not, and
   what counts as enough checking;
-- two reviewers with opposite jobs: a pessimistic **red team** that argues a plan or line of work will
-  not pay off and sends it back, and a **blue team** that tries to refute a finished result;
-- budgets and kill criteria for every line of work, so an optimistic agent cannot sink unlimited time into
-  a dead end and a pessimistic one cannot veto ideas before they are tried;
+- two reviewers with opposite jobs: a pessimistic **red team** that argues a plan or line of work has no
+  reason to work or is not worth the time, and a **blue team** that tries to refute a finished result;
+- a stated reason, a budget and kill criteria for every line of work, a limit on runs of failed probes, and a
+  step back to the human after many rounds that close nothing, so the agent cannot fall into trial and error;
 - a folder structure for large projects;
 - a goal contract: the user's goal, with conditions that a file, a ledger claim or a command can show, is the
   only finish line. A Stop hook sends the agent back to work when it tries to stop after a sub-step (for
@@ -47,7 +47,7 @@ paragraphs that never end.
 | Part | What it does |
 |---|---|
 | [`research-os`](research-os/SKILL.md) | **The skill itself** (`SKILL.md` is a short router): the nine-phase research workflow, goal contract `goal.py` with a Stop hook (keeps working until the user's goal is met), research log `rlog.py` (with idea provenance `--origin` → `log/provenance.md`), claims ledger and promotion gate `ledger.py`, the methodology `kb.py` (prior work collected once with every search recorded; own findings written only after a blue-team and a red-team review, and only if significant), nothing deleted `keep.py` (Lean files, figures, simulation runs kept; caches tidied; runs recorded with command, seed and hashes), a one-command session start `state.py start` (checks quietly, then a short state card `STATE.md`; run by a SessionStart hook) with rules that save quota and keep the prompt cache warm, write-guard hook, project setup `rinit.py`, optional upstream skill installer `install_upstream.py`, batched reviews (`references/review.md`), rules, a demo project |
-| [module `redteam`](research-os/modules/redteam/GUIDE.md) | Red team: a deliberately pessimistic reviewer of plans, bets and a paper's framing; premortem and outside view, at least three testable objections, GO / REVISE / KILL verdicts that send work back to the optimistic explorer, budget extensions only when a milestone is met, and a calibration score for the red team itself |
+| [module `redteam`](research-os/modules/redteam/GUIDE.md) | Red team: a deliberately pessimistic reviewer of plans, bets and a paper's framing; premortem and outside view, at least three testable objections, GO / REVISE / KILL verdicts (a KILL ends a line unless a new reason answers it), a demand for the mechanism behind every bet, budget extensions only when a milestone is met, and a calibration score for the red team itself |
 | [module `blueteam`](research-os/modules/blueteam/GUIDE.md) | Blue team: independence protocol, attack checklists by claim type (including the written paper), severities, report template, author response and re-review |
 | [module `lean`](research-os/modules/lean/GUIDE.md) | What makes a Lean 4 formalisation count: it is really compiled (`lean_audit.py verify`); nothing is faked (sorry, custom axioms, native_decide, statements that are `True` or have impossible hypotheses, tactic-redefining macros, local instances); the statement is reviewed, frozen and has a non-vacuity witness; only Lean core, Mathlib and the packages Mathlib pins are used |
 | [module `math-check`](research-os/modules/math-check/GUIDE.md) | Two different checks for every result (substitute back, domain, boundary, reverse derivation, sampling, units, limits, an independent method, counterexample hunt, logic, recomputation), exact and symbolic computation with sympy and networkx, counterexample hunts and numerical grades, turning a pattern into a falsifiable conjecture, rival explanations, reading a claimed result critically |
@@ -122,13 +122,14 @@ python $R/kb.py stuck S03               # common cause of failures, most uncerta
 python $R/kb.py analogies "lower bound rank"   # structurally similar methods and theorems here and across projects
 python $R/rlog.py calibration           # were the predictions right: optimistic or pessimistic?
 
-# Optimistic explorer, pessimistic red team: every line of work longer than one round is a bet
-python $R/bets.py open B03 --title "..." --plan "..." --deliver "..." --upside "..." --p 0.25 --budget 4 \
-       --kill-if "observable condition that ends it" --milestone "what must hold at half the budget"
+# Every line of work longer than one round is a "bet" (a planned line of attack) with a reason it could work
+python $R/bets.py open B03 --title "..." --plan "..." --deliver "..." --why-it-could-work "the mechanism" --p 0.25 \
+       --budget 4 --kill-if "observable condition that ends it" --milestone "what must hold at half the budget"
 python $R/rlog.py round open S04 --bet B03 --goal "..."   # refused once the granted rounds are spent
 python $R/bets.py review B03 --by red-team-s12 --verdict kill --p-fail 0.8 --objection "..." --objection "..." \
        --objection "..." --test "cheap test of the strongest objection" --report redteam/RT004-B03.md
-python $R/bets.py respond B03 --action probe --text "run the red team's test"   # one rebuttal round, then re-review
+python $R/bets.py respond B03 --action drop --text "objection 1 holds"   # or revise with a new --why-it-could-work
+python $R/goal.py pause --reason step-back --detail "..." --report plan/status.md   # many rounds, nothing closed
 python $R/bets.py status                # rounds used and granted, last verdict, what is needed next
 python $R/bets.py calibration           # is the explorer too optimistic? is the red team too harsh or too soft?
 python $R/ledger.py calibration         # Brier score of the credences
@@ -162,12 +163,12 @@ python $R/ledger.py calibration         # Brier score of the credences
   origin is shown as "(not recorded)".
 - Full example: `python extras/research-os/examples/strassen-demo/run_demo.py /tmp/strassen-demo` (2×2 matrix
   multiplication: successes, failures, three refused promotions, curation into a handbook).
-- Two temperaments (`research-os/references/roles.md`): the main agent is optimistic by role (at least
-  three candidate approaches including a long shot, never dropping an idea for being "risky", free probes
-  that nobody can veto); the red team is pessimistic by role. A red-team KILL sends the work back: the
-  explorer may answer it with one rebuttal probe aimed at the red team's own strongest objection, revise,
-  or drop the bet; two KILLs in a row park it. `rlog.py` refuses rounds past a bet's granted budget, kill
-  criteria are binding, and no bet passes 12 rounds without the human.
+- Two roles (`research-os/references/roles.md`): the main agent proposes lines of attack, each with the
+  mechanism by which it could work, and says why a failed attempt failed before trying the next; the red
+  team is pessimistic by role. A red-team KILL ends the line unless the explorer brings a new reason that
+  answers the strongest objection; two KILLs in a row park it. `rlog.py` refuses rounds past a bet's granted
+  budget, after 4 failed probes in a row on a step, and after 8 rounds that closed no step (then a plain
+  status report goes to the human); kill criteria are binding, and no bet passes 12 rounds without the human.
 - How to think on your own (exploration and proof modes, drawing before deriving, where conjectures come
   from, how to choose when stuck, when to widen or narrow scope): `research-os/references/exploration.md`.
   These tools do not make the model cleverer. They lay out the steps of exploring, keep what was learned,
@@ -180,7 +181,7 @@ python $R/ledger.py calibration         # Brier score of the credences
   (`tests/research-os/test_review.py`).
 - Self-test: `python tests/research-os/test_tools.py` (104 checks), `python tests/research-os/test_keep.py`
   (33 checks: kept files, tidy, archive, runs, the hook, migration) and `python tests/research-os/test_bets.py`
-  (50 checks: budgets, verdicts, rebuttal probes, parking, the hard cap, the exploration warning).
+  (budgets, the reason a line could work, verdicts, parking, the probe limit, the hard cap, the exploration warning).
 
 ### Upstream skills (optional)
 

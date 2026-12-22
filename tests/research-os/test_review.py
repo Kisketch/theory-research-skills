@@ -32,6 +32,10 @@ def evidence_count(p, cid, kind):
 with tempfile.TemporaryDirectory() as tmp:
     p = Path(tmp) / "proj"
     run(tmp, S / "rinit.py", "new", p, "--title", "t")
+    # these checks open many failed probes on one step on purpose; the probe limit is tested in test_bets.py
+    pol = p / "policy.toml"
+    pol.write_text(pol.read_text().replace("max_probes_per_step = 4", "max_probes_per_step = 0")
+                   .replace("max_rounds_without_progress = 8", "max_rounds_without_progress = 0"))
     T = p / "tools/research-os"
     L, R, G, B, ST = T / "ledger.py", T / "rlog.py", T / "generalize.py", T / "bets.py", T / "state.py"
     pol = (p / "policy.toml").read_text()

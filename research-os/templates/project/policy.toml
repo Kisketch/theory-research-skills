@@ -95,15 +95,17 @@ write_chain = true
 # library = "~/research-library"
 
 [bets]
-# A bet is a committed line of work (bets.py). The explorer opens it with a budget and kill criteria;
-# the red team reviews it; rlog.py refuses a round on a bet that this policy does not allow.
-# Rounds without --bet are probes and are never gated.
+# A bet is a planned line of attack (bets.py; "bet" is only the command's name). The explorer opens it with
+# the reason it could work, a budget and kill criteria; the red team reviews it; rlog.py refuses a round on
+# a bet that this policy does not allow. A round without --bet is a probe of one stated question.
 free_rounds = 2           # rounds a new bet may use before its first red-team review
 min_objections = 3        # objections the red team MUST raise in a first review, strongest first
 min_objections_rereview = 1  # a re-review reads only what changed since the last review and objects to that
 kills_before_park = 2     # this many KILL verdicts in a row park the bet (close it with a revive-if)
 max_rounds_per_bet = 12   # hard cap; past it only the human can extend (bets.py extend --by human:<name>)
 exploration_window = 4    # warn when this many rounds in a row went to the same bet
+max_probes_per_step = 4   # probes in a row on one step with no attempt that worked; then a bet (with a reason it
+                          # could work) or a step back. 0 = no limit
 
 [goal]
 # The goal contract (goal.py). The user's goal is the only finish line; the Stop hook (stop_gate.py)
@@ -113,6 +115,9 @@ min_failed_attempts_for_blocked = 2  # logged failed attempts needed before a pa
 max_idle_blocks = 3                  # refusals in a row with no new work before the hook lets go (logged as a stall)
 max_blocks_per_session = 20          # times in one session the hook may send the agent back, even while work is
                                      # logged; then it lets go (logged as goal_session_cap). 0 = never send it back
+max_rounds_without_progress = 8      # closed rounds with no step closed and no criterion met; then no new round
+                                     # until a plain status report (pause --reason step-back) and the human's
+                                     # decision (goal.py resume --by human:<name>). 0 = no limit
 
 [generalize]
 # Synthesis (generalize.py): the synthesizer subagent lifts families of small results into general claims.

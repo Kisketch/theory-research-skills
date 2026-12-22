@@ -24,6 +24,10 @@ def expect(name, cond, out=""):
 with tempfile.TemporaryDirectory() as tmp:
     p = Path(tmp) / "proj"
     run(tmp, S / "rinit.py", "new", p, "--title", "t")
+    # these checks open many failed probes on one step on purpose; the probe limit is tested in test_bets.py
+    pol = p / "policy.toml"
+    pol.write_text(pol.read_text().replace("max_probes_per_step = 4", "max_probes_per_step = 0")
+                   .replace("max_rounds_without_progress = 8", "max_rounds_without_progress = 0"))
     T = p / "tools/research-os"
     L, R, G, PC = T / "ledger.py", T / "rlog.py", T / "generalize.py", T / "paper_claims.py"
     expect("rinit copies generalize.py, paper_claims.py and the synthesizer agent",
