@@ -1,4 +1,4 @@
-# Exposition: showing the thinking
+# Exposition: showing how each result was found
 
 A human-written research paper tells the reader why each object was introduced, what suggested each
 lemma, and what the proof is going to do before it does it. A typical machine-written draft states

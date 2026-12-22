@@ -23,7 +23,7 @@ my-problem/
 │   ├── HANDBOOK.md        generated: everything, by situation
 │   ├── prior/             PRIOR WORK, collected once
 │   │   ├── known.md       known results: statement, conditions, source, whether the original was read
-│   │   ├── notes/         one note per source, statement copied word for word
+│   │   ├── notes/         one note per source, statement as the source gives it, no long passages
 │   │   ├── PRIOR.md       generated: theorems and methods from the literature, with source and "read?"
 │   │   └── SEARCHES.md    generated: every search (query, where, found, read), so none is made twice
 │   └── own/               OWN FINDINGS, only through the write chain

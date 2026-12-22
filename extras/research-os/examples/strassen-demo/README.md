@@ -48,8 +48,8 @@ When the third round closes, `rlog.py` prints a reminder: 3 rounds closed since 
 6. `kb.py render` writes `methodology/HANDBOOK.md`, the prior and own pages, and `METHODOLOGY.md`.
 7. Finally, `kb.py brief "use local search to show that 3×3 has no rank-22 decomposition"` lists KP001 and KM013 (calibrate a search before trusting it) first, and this project's KC001 after them. This is exactly what the next problem (3×3) should see before work starts.
 
-## Thinking aids at the end
+## Exploration aids at the end
 
 - `ledger.py belief C005 --p 0.95` records a credence for the open goal; the gate never counts it as evidence.
-- `kb.py stuck S02` reads the failures of the stuck step together and ranks the next thinking moves.
+- `kb.py stuck S02` reads the failures of the stuck step together and ranks the next approaches.
 - `kb.py analogies "lower bound rank"` lists methods, theorems and pitfalls that look structurally similar.

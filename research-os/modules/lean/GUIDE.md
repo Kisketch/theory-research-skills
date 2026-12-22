@@ -271,7 +271,7 @@ switch to native evaluation.
 ## 9. Why these libraries
 
 No journal or conference publishes an official list of acceptable Lean libraries, so this rule is a
-judgement. The reasoning:
+judgement. Why:
 
 - Mathlib is the community library that Lean formalization work is built on. Its description, "The Lean
   mathematical library", appeared at CPP 2020 (ACM). Large projects such as the formalization of

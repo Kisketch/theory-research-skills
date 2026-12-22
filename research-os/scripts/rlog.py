@@ -21,7 +21,7 @@
     rlog.py calibration           # were the --expected predictions on attempts right?
 
 Attempts can carry --expected (the result you predicted before running it) and
---tag move:<name> (which thinking move it was: specialize, generalize, analogy ...);
+--tag move:<name> (which approach it was: specialize, generalize, analogy ...);
 `kb.py stuck` uses both.
 
 Source of truth: log/events.jsonl (hash-chained, never edited). The .md files

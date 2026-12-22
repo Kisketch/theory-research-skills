@@ -40,7 +40,7 @@ of what is wrong is not the result; the fixed paper is. In a research-os project
 6. Then run the paper module checks for sentences, layout and figures (`proselint.py`, `texlint.py --layout`,
    `design_audit.py`). This skill checks structure against the venue; those check everything else.
 7. **Make the reasoning visible.** The specimens in `extras/venue/examples/ekr/` show the venue's structure at its most
-   compact; they are not the target for how much reasoning a paper shows. Keep the venue's order (the result
+   compact; they are not the target for how much of the argument a paper shows. Keep the venue's order (the result
    early), then let the following paragraphs give the failed attempt, the clue and the idea, introduce every
    lemma by what it is for, and hand the method over at the end of the main proof, as
    `../paper/references/writing/line-of-thought.md` says, and show the figure or computation that

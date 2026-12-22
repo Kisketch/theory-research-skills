@@ -180,7 +180,7 @@ subject close to verb, …): `references/writing/style.md`, which also covers co
 writers (articles, tense, hedging, long chained sentences). Field conventions for physics, chemistry and
 biology: `references/writing/discipline-conventions.md`.
 
-### 4b. Exposition: show the thinking
+### 4b. Exposition: show how each result was found
 
 Read `references/writing/exposition.md`. For each main result the text MUST contain:
 
@@ -192,7 +192,7 @@ Read `references/writing/exposition.md`. For each main result the text MUST cont
 
 ### 4b'. The line of thought, and the method handed over
 
-A paper shares a way of solving a problem, not only its answer; readers reuse the reasoning and the method.
+A paper shares a way of solving a problem, not only its answer; readers reuse the argument and the method.
 Model-written papers hide both: results first, reasons never, lemmas stacked with no prose between them,
 proofs that do not say where they go, and nothing a reader could take to the next problem. Read
 `references/writing/line-of-thought.md` and write in its order: question, failed attempt, clue, idea, result,
@@ -329,7 +329,9 @@ all of them look consistent in one paper.
 - Do not overstate the user's results. The strength of a claim equals the strength of its evidence (see
   the hedging section of `style.md`).
 - AI-assisted writing must be declared according to the journal's policy (Nature, Science, APS, ACS,
-  Annals and Springer all require a statement, and an AI cannot be an author). Remind the user.
+  Annals and Springer all require a statement, and an AI cannot be an author). Every paper template has a
+  "Use of AI tools" section, and `package_check.py` (K9) fails until it is written. If the venue, course or
+  contest does not allow the help this skill gives, tell the user before writing, not after.
 - Do not copy journal guidelines or other papers wholesale; summarize in your own words and give the
   source link.
 - Talk to the user in the user's language; write the paper in the target journal's language (usually

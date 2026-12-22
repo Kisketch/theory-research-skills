@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""Audit the finished PDF, the file a reader actually opens, for the faults that make a paper look machine-made.
+r"""Audit the finished PDF, the file a reader actually opens, for the faults a reader notices first.
 
 The other checkers read the LaTeX source. This one reads the compiled PDF, so it also works on a paper whose
 source is lost, and it sees what the reader sees: a dashboard of big numbers on page one, every second phrase
@@ -41,6 +41,9 @@ first author, title and year with it. Checks:
   A15 the introduction has no small worked example, no key idea in words, or no word on what makes the
       problem hard (intro_audit.py I3-I5); how to write them: references/writing/line-of-thought.md
 
+  A17 no statement on the use of AI tools, or the template's placeholder is still there (package_check.py
+      K9 checks the source). Tool names inside that statement are not counted as A3 leakage.
+
 Prints page: [Ann] message, then a summary. Exit code 1 if anything is flagged. Needs PyMuPDF.
 """
 from __future__ import annotations
@@ -66,6 +69,12 @@ except ImportError:                                   # older PyMuPDF
 LEAK = re.compile(r"(/home/\w|/tmp/|/mnt/|/Users/\w|[A-Z]:\\\\Users|artifacts/|ttl=\d|file_generation|"
                   r"intermediate/|theory-research-skills|paper-craft|research-os|modules/paper|figstyle|"
                   r"generated successfully|top[- ]venue|publication[- ]grade|as an ai language model)", re.I)
+AI_HEAD = re.compile(r"(use of (generative )?(AI|artificial intelligence|language models?)|AI[- ](use|statement|"
+                     r"disclosure|tools?)|generative AI)", re.I)
+AI_STATEMENT = re.compile(r"(use of (generative |AI )?(AI|artificial intelligence|language models?)|AI[- ](tools?|"
+                          r"assistance|use|statement|disclosure)|generative AI|large language model|language models?|"
+                          r"\bLLMs?\b|no AI tools)", re.I)
+AI_PLACEHOLDER = re.compile(r"Describe which AI tools were used")
 PRAISE = re.compile(r"\b(publication[- ]grade|top[- ]venue|groundbreaking|unprecedented|revolutionary|seamless(ly)?|"
                     r"proving that|proves that the (model|framework|method)|complete (decision )?stability|"
                     r"fully robust|perfectly robust|100(\.0+)?\s?% (robust|invariant|stable|stability|invariance|"
@@ -269,11 +278,28 @@ def audit(pdf, a):
     cpages = code_pages(texts)
     body_pages = [i for i in range(len(texts)) if i not in cpages]
     full = "\n".join(texts)
+    # A17 statement on AI use; its own text may name the tools, so A3 skips it
+    ai_spans = {}
+    for i, t in enumerate(texts):
+        flat = t.replace("\n", " ")
+        for m in AI_HEAD.finditer(flat):
+            ai_spans.setdefault(i, []).append((m.start(), m.start() + 900))
+    if not a.no_ai_statement:
+        body = re.sub(r"\s+", " ", full)
+        last = list(re.finditer(r"\b(References|Bibliography)\b", body))
+        body = body[:last[-1].start()] if last else body      # a reference title is not a statement
+        if AI_PLACEHOLDER.search(body):
+            out.append(("doc", "A17", "the statement on AI use still holds the template text: write what was used, "
+                                      "for what, and how it was checked"))
+        elif not AI_STATEMENT.search(body):
+            out.append(("doc", "A17", "no statement on the use of AI tools; add one that follows the venue's rules"))
     # A3 leakage (everywhere, code included)
     for i, t in enumerate(texts):
         seen = {}
         flat = t.replace("\n", " ")
         for m in LEAK.finditer(flat):
+            if any(s0 <= m.start() <= s1 for s0, s1 in ai_spans.get(i, [])):
+                continue
             k = m.group(0).lower()
             if k not in seen:
                 seen[k] = flat[max(0, m.start() - 25):m.end() + 25]
@@ -452,6 +478,8 @@ def cmd_check(a):
     by = {}
     for _, code, _ in out:
         by[code] = by.get(code, 0) + 1
+    if a.no_ai_statement:
+        print(f"A17 skipped: {a.no_ai_statement}")
     print(f"{len(out)} finding(s)" + (": " + ", ".join(f"{k} {v}" for k, v in sorted(by.items())) if by else "")
           + f"; {len(refs)} bibliography entries, {len(cpages)} code page(s)")
     if a.json:
@@ -491,6 +519,8 @@ def main(argv=None):
     c.add_argument("--max-bold", type=float, default=0.04)
     c.add_argument("--min-intro-words", type=int, default=350)
     c.add_argument("--no-intro", action="store_true", help="skip A13-A16 (a figure file, a letter)")
+    c.add_argument("--no-ai-statement", metavar="REASON", default="",
+                   help="skip A17 for a file that is not a paper or a submission (the reason is printed)")
     r = sub.add_parser("refs")
     r.add_argument("pdf")
     d = sub.add_parser("record")

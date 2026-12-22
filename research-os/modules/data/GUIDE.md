@@ -32,6 +32,9 @@ PROV.write("data/provenance.json")        # URL, parameters, time and SHA-256 of
   Where Crossref, NCBI and others ask for a contact email, the user passes it themselves with
   `mailto=` / `email=` or sets `PAPER_DATA_CONTACT`. The script MUST NOT add any personal information on its own,
   and you MUST NOT fill in the user's email unless they supply it.
+- **Terms of use**: fetch through each source's official API, within its terms of use and rate limits. Do
+  not scrape pages whose terms or robots rules forbid it, do not get around a sign-in or a paywall, and
+  check the data's licence before you redistribute it with a paper.
 - The list of data sources (by discipline) and notes on each API: `references/data-sources.md`.
 
 ## 3. Analysis: `scripts/analysis.py`

@@ -38,7 +38,7 @@ job is cheaper than doing the job in the main context. Match the model to the jo
 
 | Subagent | Job | Model (frontmatter `model:`) |
 |---|---|---|
-| `reader` | read a paper or a long file and return a note: statement word for word, hypotheses, location; format and link checks | `haiku` |
+| `reader` | read a paper or a long file and return a note: statement as the source gives it, hypotheses, location; format and link checks | `haiku` |
 | `librarian` | distil the log into the methodology (the write chain still guards own findings) | `sonnet` |
 | `blue-team` | independent verification of a claim | `inherit` (the main session's model) |
 | `red-team` | reviews of bets, plans, papers and significance | `inherit` |
@@ -58,10 +58,14 @@ rounds, 120 attempts, 20 claims) and runs it. What a session reads fresh before 
 
 | | Before | After |
 |---|---|---|
-| the research-os skill | `SKILL.md`, about 5,500 tokens | the router `SKILL.md`, about 2,000 tokens; `workflow.md` and the modules a section at a time |
+| the research-os skill | `SKILL.md`, about 5,500 tokens | the router `SKILL.md`, about 2,200 tokens; `workflow.md` and the modules a section at a time |
 | the start routine | ten commands and six files, about 2,100 tokens | `state.py start`, about 400 tokens |
-| together | about 7,600 tokens | about 2,400 tokens (68% less) |
+| together | about 7,600 tokens | about 2,600 tokens (66% less) |
 | skill descriptions sent with every request | 33 installed skills, about 4,000 tokens | one skill, about 250 tokens |
+
+These are estimates from file sizes (four bytes per token). Measured use, from the agent's own session
+records: `python $R/usage.py rounds` prints input, cache reads and writes, output, the cache hit rate and the
+share spent on reviews for each round; where the agent keeps no such record it says so and prints no number.
 
 Reviews cost more than reading: `review.md` batches them (58 review sessions down to 28 on a sample project,
 `extras/research-os/examples/review-load/` in the repository).

@@ -93,6 +93,9 @@ def good_pdf(path):
         y = lines(p, y, [BODY[:90], BODY[90:]])
     y = lines(p, y, ["Supplier A comes first under 98.8% of random weightings; the weight on price rises by",
                      "7.0 percentage points (31.2% -> 38.1%) between the scenarios."])
+    y = lines(p, y + 10, ["Use of AI tools"], font="hebo", size=11)
+    y = lines(p, y, ["A language model helped draft the code with the research-os skill; the authors checked",
+                     "every number against the data sheet."])
     y = lines(p, y + 10, ["References"], font="hebo", size=11)
     lines(p, y, ["[1] I. Jahan, M. T. R. Laskar, C. Peng and J. X. Huang, A comprehensive evaluation of large",
                  "language models on benchmark biomedical text processing tasks, Comput. Biol. Med. 173 (2024).",
@@ -127,25 +130,29 @@ with tempfile.TemporaryDirectory() as tmp:
            "imports kendalltau but never calls it" in out, out)
     expect("A10: 'self-contained' code that edits sys.path", "self-contained" in out, out)
     expect("A11: overlapping labels", "A11" in codes, out)
+    expect("A17: no statement on AI use (a reference title about language models does not count)",
+           "A17" in codes, out)
     rc, out = run(PA, "refs", t / "bad.pdf")
     expect("refs lists entries with first author and identifier",
            "[1] first author: Wang" in out and "doi:10.1016/j.compbiomed.2024.108189" in out, out)
 
     good_pdf(t / "good.pdf")
     rc, out = run(PA, "check", t / "good.pdf", "--records", rec)
-    expect("clean PDF with a verified reference passes", rc == 0 and "0 finding" in out, out)
+    expect("clean PDF with a verified reference and a statement on AI use passes; the tool named in that "
+           "statement is not A3 leakage", rc == 0 and "0 finding" in out, out)
 
-    rc, out = run(PA, "check", EKR / "journal.pdf", "--records", EKR / "refs-verified.json", "--no-intro")
+    rc, out = run(PA, "check", EKR / "journal.pdf", "--records", EKR / "refs-verified.json", "--no-intro",
+                  "--no-ai-statement", "venue style specimen")
     expect("EKR specimen passes with ref_audit's records (accents, 'P. Erdos' style)", rc == 0, out)
 
     # ------------------------------------------------ A13-A16: the line of thought, on the sample
     RF = REPO / "extras" / "paper" / "examples" / "line-of-thought"
-    rc, out = run(PA, "check", RF / "jumpy.pdf", "--json", t / "j.json")
+    rc, out = run(PA, "check", RF / "jumpy.pdf", "--json", t / "j.json", "--no-ai-statement", "writing sample")
     codes = [f["code"] for f in json.loads((t / "j.json").read_text())]
     expect("jumpy: A13 thin, A14 no figure, A15 no case / idea / failed attempt, A16 method not handed over",
            {"A13", "A14", "A15", "A16"} <= set(codes) and "the key idea in words" in out, out)
     expect("jumpy: theorem headings do not count as bold run-ins (no A8)", "A8" not in codes, out)
-    rc, out = run(PA, "check", RF / "flowing.pdf", "--json", t / "g.json")
+    rc, out = run(PA, "check", RF / "flowing.pdf", "--json", t / "g.json", "--no-ai-statement", "writing sample")
     codes = [f["code"] for f in json.loads((t / "g.json").read_text())]
     expect("flowing: no A13-A16 (only the two unverified classical references)",
            not ({"A13", "A14", "A15", "A16"} & set(codes)) and codes.count("A1") == 2, out)

@@ -91,6 +91,9 @@ with tempfile.TemporaryDirectory() as tmp:
     rc, out = run(p, K, "add", "theorem", "--name", "n", "--statement", "s", "--conclusion", "c",
                   "--applies-when", "a", "--claim", "C2"); expect("kb theorem needs hypotheses", rc != 0, out)
     rc, out = run(p, K, "pending"); expect("kb pending lists the failed attempt", "S01.R01.A1" in out, out)
+    rc, out = run(p, K, "pending", "--fields", "--limit", "1")
+    expect("kb pending --fields --limit gives one batch with each item's recorded fields",
+           "S01.R01.A1" in out and "    why:" in out and "    method:" in out, out)
     rc, out = run(p, K, "add", "case", "--title", "Brute-force enumeration timed out", "--situation", "enumerate all decompositions",
                   "--tried", "naive enumeration", "--outcome", "failed", "--why", "the search space grows exponentially",
                   "--lesson", "reduce by symmetry first",
@@ -103,6 +106,9 @@ with tempfile.TemporaryDirectory() as tmp:
     rc, out = run(p, K, "add", "theorem", "--name", "Mantel", "--statement", "e <= n^2/4", "--hyp", "triangle-free",
                   "--conclusion", "c", "--applies-when", "a", "--lit", "Mantel 1907")
     expect("prior work says whether the source itself was read", rc != 0 and "--read-source" in out, out)
+    rc, out = run(p, K, "add", "theorem", "--name", "Long", "--statement", " ".join(["word"] * 160), "--hyp", "h",
+                  "--conclusion", "c", "--applies-when", "a", "--lit", "Someone 2001", "--read-source", "original")
+    expect("prior work: a copied statement over 150 words is refused", rc != 0 and "150 words" in out, out)
     rc, out = run(p, K, "add", "theorem", "--name", "Mantel", "--statement", "e <= n^2/4", "--hyp", "triangle-free",
                   "--conclusion", "c", "--applies-when", "a", "--lit", "Mantel 1907", "--read-source", "cited")
     expect("prior theorem added", rc == 0 and "KT011" in out, out)

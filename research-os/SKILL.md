@@ -32,16 +32,18 @@ Every session, in the project root (`R=tools/research-os`): `python $R/state.py 
 check, prints only failures and counts, and ends with `STATE.md` (goal, where the work is, next step,
 blockers, last round summaries). Fix any FAIL line, then work on **Next**. The project's rules are in its
 `CLAUDE.md`, read automatically. No goal recorded: record the user's words first with `goal.py set`
-(`references/persistence.md`).
+(`references/persistence.md`). A project made with an earlier version: between sessions run
+`python <this skill>/scripts/rinit.py upgrade <project>` (new tools and rules; your edits, settings, Lean files
+and figures stay; `--dry-run` first). `env_check.py` lists what to install for each phase.
 
 ## Each phase: what it must produce, and what to read when you enter it
 
 | Phase | Must produce before moving on | Read on entering |
 |---|---|---|
-| P0 framing | Definitions, quantifiers, success criterion, scope in `RESEARCH.md`, agreed with the human; the goal recorded | `modules/methods/GUIDE.md` §1, `references/persistence.md` |
+| P0 framing | Definitions, quantifiers, success criterion, scope in `RESEARCH.md`, agreed with the human; whether the venue allows AI help, and how to declare it; the goal recorded | `modules/methods/GUIDE.md` §1, `references/persistence.md` |
 | P1 literature | Every result to be used, hypotheses read in the original. First `kb.py prior <words>`; search only what is missing, record each search | `references/knowledge.md` §1 |
 | P2 plan | `plan/plan.md`, riskiest step first; a bet for each approach longer than two rounds; red-team plan review answered | `modules/methods/GUIDE.md` §2, `references/roles.md`, `modules/redteam/GUIDE.md` |
-| P3 exploration | Data, exploratory figures, candidate patterns; every attempt logged with `--origin`; runs through `keep.py run` | `references/thinking.md`, `references/computation.md`, `modules/math-check/GUIDE.md` |
+| P3 exploration | Data, exploratory figures, candidate patterns; every attempt logged with `--origin`; runs through `keep.py run` | `references/exploration.md`, `references/computation.md`, `modules/math-check/GUIDE.md` |
 | P4 conjecture | Falsifiable statements in the ledger with credences, after a counterexample search | `modules/math-check/GUIDE.md` §3-5 |
 | P5 proof and Lean | Proofs in `evidence/C###/`; Lean where feasible, built in the background | `references/verification.md`, `modules/lean/GUIDE.md` |
 | P6 verification | At a milestone: one blue-team session per bundle of claims, no open critical or major item | `references/review.md`, `modules/blueteam/GUIDE.md` |
@@ -106,6 +108,9 @@ reading and format checks to the `reader` subagent; proofs and reviews stay on t
 Changing the question, a definition, the scope or the success criterion; loosening `policy.toml`; anything
 that leaves the project folder (submitting, posting, contacting anyone); services that cost money or need
 keys; a verified result that contradicts an accepted one. Give your recommended answer with the question.
+A step stopped by a platform safety check or a denied permission: keep what it wrote, leave the rest pending,
+`goal.py pause --reason safety-stop`, tell the human; never retry, reword, reroute or redo it yourself
+(`references/review.md` §7). Ask agents for research records, never for their thinking or a transcript.
 
 ## Ending a session
 

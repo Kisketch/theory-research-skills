@@ -87,6 +87,10 @@ def main(argv=None):
         chosen = [e for e in skills if e["dest"] in a.only]
     else:
         chosen = [e for e in skills if a.all or e["default"]]
+    unlicensed = [e["dest"] for e in chosen if e["license"].lower().startswith("none")]
+    if unlicensed:              # a repository with no licence gives no right to copy it: never installed
+        print(f"skipped, no licence: {', '.join(unlicensed)}")
+        chosen = [e for e in chosen if e["dest"] not in unlicensed]
 
     target, cache = Path(a.target).expanduser(), Path(a.cache).expanduser()
     print(f"{len(chosen)} skills -> {target}")

@@ -18,11 +18,11 @@ default upstream skills were installed for is written, in this suite's own words
 | systematic-debugging | `../modules/methods/GUIDE.md` §4 |
 | verification-before-completion | `../modules/methods/GUIDE.md` §5 |
 | dispatching-parallel-agents, subagent-driven-development | `../modules/methods/GUIDE.md` §6, `budget.md` §3 |
-| karpathy-guidelines, ponytail | `../modules/methods/GUIDE.md` §7 |
+| ponytail (and the ideas of karpathy-guidelines, not installed) | `../modules/methods/GUIDE.md` §7 |
 | math-skill (verification methods A-K) | `../modules/math-check/GUIDE.md` §1 |
 | sympy, symbolic-computation | `../modules/math-check/GUIDE.md` §2, `computation.md` |
 | counterexample-search, numerical-verification | `../modules/math-check/GUIDE.md` §3-4, `computation.md` §5-6 |
-| conjecture-formulation, hypothesis-generation | `../modules/math-check/GUIDE.md` §5-6, `thinking.md` §3 |
+| conjecture-formulation, hypothesis-generation | `../modules/math-check/GUIDE.md` §5-6, `exploration.md` §3 |
 | scientific-critical-thinking | `../modules/math-check/GUIDE.md` §7, the blue-team module |
 | literature-review | `knowledge.md` §1 (search once, record each search, read the original) |
 | lean-proof, lean-mwe, lean4 | `../modules/lean/references/proving.md`, `../modules/lean/GUIDE.md` |
@@ -38,7 +38,7 @@ name and description to every request the agent makes, so install only the ones 
 | obra/superpowers | found | 338,953 | MIT | Framing, planning, execution, root-cause debugging, verification before completion, parallel work and subagents | manifest (7 by default) |
 | mattpocock/skills | found | 349,034 | MIT | grilling: one-question-at-a-time P0 | manifest (default) |
 | affaan-m/ECC | found | 323,748 | MIT | 1092 skills, mostly software engineering; used as a catalog | pick by hand |
-| multica-ai/andrej-karpathy-skills | found | 241,494 | **no licence file** | Coding guidelines | manifest (default); installed from upstream for your own use only, not redistributed in this repository |
+| multica-ai/andrej-karpathy-skills | found | 241,494 | **no licence file** | Coding guidelines | not installed (no licence); its ideas are credited in `methodology.md` §1 |
 | DietrichGebert/ponytail | found | 214,358 | MIT | Smallest complete change | manifest (default) |
 | nextlevelbuilder/ui-ux-pro-max-skill | found | 164,368 | MIT | P8 posters, slides, web pages | manifest (optional) |
 | anthropics/skills | found | 208,596 | licensed per skill (skill-creator is Apache-2.0) | skill-creator: extending this suite | manifest (optional) |
@@ -57,7 +57,7 @@ name and description to every request the agent makes, so install only the ones 
 | yushui2022/MathModel-Skill | found | 466 | MIT | Modelling-contest QA (applied mathematics) | manifest (1 optional) |
 | chaobo8484/MathX-math-model-skills | found | 0 | MIT | Counterexample search, numerical verification, conjecture formulation, symbolic computation (default); proof assistant, setup (optional) | manifest |
 | zhnnky329/MathModeling-skills | found | 1,155 | MIT | consistency-auditor: symbols, numbers and claims agree throughout | manifest (optional) |
-| XiaoMaColtAI/math-modeling-skill | found | 2,037 | **no licence file** | Modelling-contest workflow | manifest (optional); not redistributed |
+| XiaoMaColtAI/math-modeling-skill | found | 2,037 | **no licence file** | Modelling-contest workflow | not installed (no licence); credited only |
 | Wholiver/Math.Skill | found | 63 | MIT | Checking methods A–K | manifest (default) |
 
 Notes:

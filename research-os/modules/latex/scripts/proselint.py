@@ -9,8 +9,9 @@ Prints file:line: [Lnn rule] message, then a summary (words, sentences, mean and
 that language.md limits) and exits 1 if any rule was hit or any rate is over its limit.
 
 Rules (each is explained, with Before -> After, in language.md):
-  L1  stock-phrase      words and phrases that mark machine-made or padded prose ("delve", "pivotal",
-                        "it is worth noting", "plays a crucial role", ...)
+  L1  stock-phrase      padding words and phrases ("delve", "pivotal", "it is worth noting", "plays a crucial
+                        role", ...). A writing-quality check, not a way to hide AI use: declare AI help
+                        as the venue requires (package_check.py K9)
   L2  hidden-gap        "clearly", "obviously", "trivially", "it is easy to see": say why instead
   L3  symbol-start      a sentence that starts with a formula or a symbol
   L4  touching-formulas two formulas separated only by a comma or space ("for $x>0$, $f(x)>0$")

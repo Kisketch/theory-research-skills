@@ -82,16 +82,6 @@
    "note": ""
   },
   {
-   "dest": "karpathy-guidelines",
-   "repo": "multica-ai/andrej-karpathy-skills",
-   "commit": "2c606141936f1eeef17fa3043a72095b4765b9c2",
-   "path": "skills/karpathy-guidelines",
-   "license": "none (no licence file)",
-   "default": true,
-   "role": "all phases: simple, surgical, goal-driven code",
-   "note": "No licence: installed from upstream for your own use; not redistributed in this repo."
-  },
-  {
    "dest": "ponytail",
    "repo": "DietrichGebert/ponytail",
    "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
@@ -380,16 +370,6 @@
    "default": false,
    "role": "checks that symbols, numbers and claims agree across a write-up",
    "note": "One of ten skills in that repo (all for modelling contests); the rest install the same way."
-  },
-  {
-   "dest": "math-modeling-skill",
-   "repo": "XiaoMaColtAI/math-modeling-skill",
-   "commit": "666956095b4797f99b2f9cbba09da7665acc0113",
-   "path": ".",
-   "license": "none (no licence file)",
-   "default": false,
-   "role": "modelling-contest workflow (applied maths)",
-   "note": "No licence: installed from upstream for your own use; not redistributed in this repo."
   }
  ],
  "tools": [

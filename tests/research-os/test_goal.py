@@ -21,9 +21,10 @@ def expect(name, cond, out=""):
         print("     " + out.strip().replace("\n", "\n     ")[:800])
 
 
-def hook(p):
+def hook(p, session="s1"):
     env = {**os.environ, "CLAUDE_PROJECT_DIR": str(p)}
-    rc, out = run(p, p / "tools/research-os/stop_gate.py", stdin=json.dumps({"stop_hook_active": False}), env=env)
+    rc, out = run(p, p / "tools/research-os/stop_gate.py",
+                  stdin=json.dumps({"stop_hook_active": False, "session_id": session}), env=env)
     try:
         return rc, json.loads(out.strip().splitlines()[0]) if out.strip().startswith("{") else None, out
     except Exception:
@@ -65,7 +66,8 @@ with tempfile.TemporaryDirectory() as tmp:
 
     rc, out = run(p, G, "check-stop")
     expect("check-stop refuses while criteria are unmet (exit 2)",
-           rc == 2 and "do not stop" in out and "K1" in out and "not a reason to stop" in out, out)
+           rc == 2 and "do not stop" in out and "K1" in out and "not a reason to stop" in out
+           and "safety-stop" in out and "another model" in out, out)
     rc, j, out = hook(p)
     expect("Stop hook blocks and gives the reason", rc == 0 and j and j.get("decision") == "block"
            and "K2" in j.get("reason", ""), out)
@@ -112,6 +114,32 @@ with tempfile.TemporaryDirectory() as tmp:
            "\n".join(o[2] for o in outs))
     rc, out = run(p, G, "status")
     expect("the stall is visible in status", "stopped 1 time" in out, out)
+
+    # a stop by a platform safety check or a denied permission is always a valid reason to end
+    rc, out = run(p, G, "pause", "--reason", "safety-stop", "--detail", "librarian batch 2 stopped",
+                  "--request-id", "req_123")
+    expect("safety-stop pause is accepted with a short detail and says not to retry or reroute",
+           rc == 0 and "Do not retry" in out and "another model" in out and "req_123" in out, out)
+    rc, j, out = hook(p)
+    expect("hook lets the agent stop after a safety-stop pause", rc == 0 and not j, out)
+
+    # per-session cap: even while work keeps being logged, the hook sends the agent back at most N times
+    pol = p / "policy.toml"
+    pol.write_text(pol.read_text().replace("max_blocks_per_session = 20", "max_blocks_per_session = 2"))
+    run(p, R, "round", "open", "S01", "--goal", "g2")
+    outs = []
+    for i in range(3):
+        run(p, R, "attempt", "S01.R02", "--method", f"route {i + 3}", "--result", "failed",
+            "--why", "the same loss", "--lesson", "l")
+        outs.append(hook(p, session="cap"))
+    blocks = [o for o in outs if o[1] and o[1].get("decision") == "block"]
+    expect("hook sends the agent back at most max_blocks_per_session times in one session",
+           len(blocks) == 2 and not outs[2][1], "\n".join(o[2] for o in outs))
+    rc, out = run(p, G, "status")
+    expect("the session cap is visible in status", "limit of automatic continuations" in out, out)
+    rc, j, out = hook(p, session="next")
+    expect("a new session starts counting again", j and j.get("decision") == "block", out)
+    pol.write_text(pol.read_text().replace("max_blocks_per_session = 2", "max_blocks_per_session = 20"))
 
     # meet every criterion
     run(p, L, "add", "C1", "--type", "computation", "--statement", "S", "--author", "A")

@@ -71,6 +71,7 @@ Record the reason with `goal.py pause`; the script checks each one.
 | `budget` | A bet or a step has used its budget and the red team or the policy says stop | `--detail` naming the budget |
 | `external-wait` | A long computation or an outside reply is pending | `--detail` naming what you wait for |
 | `session-limit` | The context or the session is running out | `--unblock` with the exact command the next session starts with |
+| `safety-stop` | A platform safety check or a denied permission stopped a step (yours or a subagent's) | `--detail` naming the step (three words are enough), `--request-id` if one was shown. Always valid |
 
 A pause holds only until the next piece of work is logged. After that, the agent must either reach the
 goal or record a new pause.
@@ -78,6 +79,11 @@ goal or record a new pause.
 Before you use `blocked`, run `kb.py stuck <step>` and try its top suggestion. Before you use
 `needs-human`, check whether `RESEARCH.md`, `plan/decisions.md` or the policy already answers the
 question.
+
+A stop by a safety check or a denied permission is never something to work around. Check what the stopped
+step had already written and keep it, leave the rest pending, record the `safety-stop` pause and tell the
+human. Do not retry it in a loop, reword it, run it on another model or take the step over yourself in the
+same session (`review.md` §7). The goal discipline in this file never overrides that.
 
 ## 4. Before ending any turn
 
@@ -94,7 +100,10 @@ Ask yourself, in this order:
   the agent tries to end its turn, the hook runs `goal.py check-stop`; when the answer is no, Claude Code
   sends the agent back to work with the unmet criteria and the last recorded next step. If the agent tries
   to stop three times in a row (`max_idle_blocks`) without logging any new work, the hook lets it stop and
-  records a `goal_stall` event, which `goal.py status` and the red team report.
+  records a `goal_stall` event, which `goal.py status` and the red team report. In one session it sends the
+  agent back at most `max_blocks_per_session` times (20 by default, even while work is being logged); then
+  it lets the session end and records `goal_session_cap`. The next session is started by the human. Lower
+  the number, or set 0 to turn automatic continuation off, if you want shorter unattended runs.
 - **Other agents** (Codex, Gemini CLI, Cursor, ...) read `AGENTS.md` or `GEMINI.md`, which repeat the rule:
   run `goal.py check-stop` before ending a turn and do what it prints.
 - **The record:** every goal, pause, stall and finish is an event in the hash-chained log, so a lazy stop

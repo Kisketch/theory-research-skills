@@ -5,7 +5,7 @@ Use a 3D figure **only when the 3D structure itself is the point** (molecular co
 packing, a knot, a surface, the layers of a device). Data that a 2D figure can show MUST NOT be made 3D
 (see `../paper/references/figures/figure-design.md`).
 
-In the introduction (Figure 1 of the paper), a 3D picture helps the reader follow the reasoning only when
+In the introduction (Figure 1 of the paper), a 3D picture helps the reader follow the argument only when
 the object they must imagine is itself 3D; otherwise draw the small case in 2D
 (`../paper/references/writing/line-of-thought.md` §4).
 

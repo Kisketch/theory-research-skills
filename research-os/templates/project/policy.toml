@@ -84,6 +84,7 @@ rounds_per_step = 5
 # Every this many closed rounds, rlog.py reminds you to distil the log into the
 # knowledge base (kb.py pending -> cases, methods, theorems, pitfalls -> kb.py render).
 consolidate_every = 6     # with [generalize] review_every: one milestone pass, only when there is something new
+librarian_batch = 8       # items the librarian distils per run (kb.py pending --fields --limit N); saved after each
 # The write chain for own findings in methodology/own/: an own theorem or method needs a verified claim
 # (blue team, independent evidence) and a red-team significance review with verdict keep. Loosening this is
 # a human decision (CLAUDE.md H2).
@@ -110,6 +111,8 @@ exploration_window = 4    # warn when this many rounds in a row went to the same
 cmd_timeout = 600                    # seconds a cmd: criterion may run
 min_failed_attempts_for_blocked = 2  # logged failed attempts needed before a pause with --reason blocked
 max_idle_blocks = 3                  # refusals in a row with no new work before the hook lets go (logged as a stall)
+max_blocks_per_session = 20          # times in one session the hook may send the agent back, even while work is
+                                     # logged; then it lets go (logged as goal_session_cap). 0 = never send it back
 
 [generalize]
 # Synthesis (generalize.py): the synthesizer subagent lifts families of small results into general claims.

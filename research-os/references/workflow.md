@@ -59,14 +59,16 @@ Read `persistence.md` once. In short:
    start the next part in the same turn. Restating or formalizing the problem, a plan, one lemma or one
    section is never the end.
 3. Stop early only with `goal.py pause` and a reason it accepts: needs-human (with the question and your
-   recommended answer), blocked (after logged failed attempts), budget, external-wait, session-limit.
+   recommended answer), blocked (after logged failed attempts), budget, external-wait, session-limit,
+   safety-stop (a platform safety check or a denied permission stopped a step: always valid, never retried
+   or routed around; `review.md` §7).
 4. Before ending a turn, `goal.py check-stop` must exit 0. In Claude Code the Stop hook enforces this.
 
 ## Phases
 
 | Phase | What it MUST produce before moving on |
 |---|---|
-| P0 framing | Quantifiers, definitions, success criterion and scope agreed with the human and written in `RESEARCH.md`, and the goal recorded with `goal.py set` |
+| P0 framing | Quantifiers, definitions, success criterion and scope agreed with the human and written in `RESEARCH.md`, the target venue's rules on AI use asked and recorded, and the goal recorded with `goal.py set` |
 | P1 literature | For every result you will use: its exact hypotheses, read in the original (level L) |
 | P2 plan | `plan/plan.md`, with the step most likely to overturn the plan scheduled first, a bet (budget, p, kill criteria, milestone) for every approach longer than one round, and a red-team plan review answered in `plan/decisions.md` |
 | P3 exploration and computation | Data, exploratory figures (below) and candidate patterns, each attempt logged with `--origin` |
@@ -137,10 +139,10 @@ the `redteam` module (red team).
 - **Both sides are scored.** `bets.py calibration` says whether the explorer's probabilities are too
   optimistic and whether the red team is too harsh or too soft.
 
-## Thinking on your own
+## Exploring on your own
 
 The agent decides its own next move; the rules only govern what counts as established. Details are in
-`thinking.md`.
+`exploration.md`.
 
 - **Draw before you derive.** In P3, make at least one exploratory figure for each new object or
   inequality: plot the quantity, sweep a parameter, draw the smallest configurations. Save it in
@@ -152,7 +154,7 @@ The agent decides its own next move; the rules only govern what counts as establ
   `ledger.py belief C021 --p 0.6 --why "..."`. Look for a counterexample before trying to prove it.
 - **Analogies**: `kb.py analogies <keywords>` searches this project's handbook and the cross-project library.
 - **Stuck**: `kb.py stuck S03` puts the failures side by side and ranks the next moves: the most uncertain
-  claims, the thinking moves not yet tried (including `move:draw`), and related methods.
+  claims, the approaches not yet tried (including `move:draw`), and related methods.
 - **Calibration**: write `--expected` before an attempt; `rlog.py calibration` and `ledger.py calibration`
   show whether your judgement is reliable.
 - **Scope**: generalize when a special case was easy and its proof did not use the special structure;
@@ -224,7 +226,7 @@ a file is unknown to the next session.
 | `persistence.md` | Recording the goal, what counts as done, valid reasons to pause, the Stop hook |
 | `integrity.md` | Citations (real, proved, formulas spot-checked), the size of claims, counts from one source of truth, script assertions, submission packages |
 | `generalization.md` | The synthesizer's job: families, lifts, checks against members, counterexamples outside the family |
-| `thinking.md` | Choosing a direction, drawing exploratory figures, proposing conjectures, being stuck, widening or narrowing scope, recording origins |
+| `exploration.md` | Choosing a direction, drawing exploratory figures, proposing conjectures, being stuck, widening or narrowing scope, recording origins |
 | `roles.md` | The explorer's rules, bets, budgets, kill criteria, how a red-team verdict is resolved, a full cycle |
 | `../modules/redteam/GUIDE.md` | Red-team rules: temperament, objections, verdicts, plan and paper reviews, report format |
 | `research-log.md` | How to write log entries, ids, examples |

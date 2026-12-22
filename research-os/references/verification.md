@@ -19,7 +19,7 @@
 | L | Literature | `source-read` | The statement and all its conditions were read in the original source, and the conditions were confirmed to apply |
 
 **Independent** means: a different person, or an agent session with a fresh context, that did not see the
-author's reasoning first. An independent implementation shares no core code with the first one. Two checks
+author's own proof write-up or log entries first. An independent implementation shares no core code with the first one. Two checks
 in the same session count as one.
 
 ## 2. What each claim type needs (`policy.toml` defaults)

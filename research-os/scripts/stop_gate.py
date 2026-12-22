@@ -8,9 +8,16 @@ the agent working and shows it the reason (the unmet criteria and what to do nex
 Before that, it blocks while a kept file (a Lean source, a figure, a run, code; see keep.py) is missing or a
 frozen one was changed since the last `keep.py snapshot`.
 
-Runaway guard: if the agent tries to stop `max_idle_blocks` times in a row (policy.toml [goal]) without
-logging any new work in between, the hook lets it stop, and records a `goal_stall` event so the next
-session, the red team and the human can see that it stopped without finishing and without a reason.
+Runaway guards (policy.toml [goal]):
+- if the agent tries to stop `max_idle_blocks` times in a row without logging any new work in between, the
+  hook lets it stop and records a `goal_stall` event, so the next session, the red team and the human can see
+  that it stopped without finishing and without a reason;
+- in one session the hook sends the agent back at most `max_blocks_per_session` times in all, even while
+  work keeps being logged; then it lets the agent stop and records `goal_session_cap`. The human starts the
+  next session. Set it to 0 to let every stop through.
+
+A pause with --reason safety-stop (a platform safety check or a denied permission stopped a step) always lets
+the agent stop. The hook never asks the agent to retry, reword or route around such a stop.
 
 Other agents (Codex, Gemini CLI, ...) do not run this hook; for them the same rule is in CLAUDE.md /
 AGENTS.md: run `goal.py check-stop` before ending a turn and do what it prints.
@@ -57,8 +64,21 @@ def main():
         state = json.loads(state_p.read_text())
     except Exception:
         state = {}
+    pol = g.policy(root)
+    session = str(data.get("session_id") or "")
+    blocks = state.get("blocks", 0) + 1 if state.get("session") == session else 1
+    cap = int(pol.get("max_blocks_per_session", 20) or 0)
+    if cap <= 0 or blocks > cap:
+        goal_rec, _, _ = g.load(root)
+        st.append(g.log_path(root), {"kind": "goal_session_cap", "goal": goal_rec["set"]["id"],
+                                     "detail": f"let the session stop after sending it back {blocks - 1} time(s) "
+                                               f"(max_blocks_per_session = {cap})"})
+        state_p.unlink(missing_ok=True)
+        sys.stderr.write("research-os: this session reached its limit of automatic continuations; "
+                         "the goal is not finished. Start a new session to go on.\n")
+        return 0
     idle = state.get("idle", 0) + 1 if state.get("last_seq") == last else 1
-    limit = g.policy(root)["max_idle_blocks"]
+    limit = pol["max_idle_blocks"]
     if idle > limit:
         goal_rec, _, _ = g.load(root)
         st.append(g.log_path(root), {"kind": "goal_stall", "goal": goal_rec["set"]["id"],
@@ -66,7 +86,7 @@ def main():
         state_p.unlink(missing_ok=True)
         sys.stderr.write("research-os: stopping without finishing the goal; recorded as a stall.\n")
         return 0
-    state_p.write_text(json.dumps({"last_seq": last, "idle": idle}))
+    state_p.write_text(json.dumps({"last_seq": last, "idle": idle, "session": session, "blocks": blocks}))
     print(json.dumps({"decision": "block", "reason": msg}))
     return 0
 

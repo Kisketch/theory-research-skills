@@ -40,6 +40,7 @@ The write chain for an own theorem or method (policy.toml [knowledge] write_chai
     kb.py search <words> [--global]        # FTS5 trigram index: English and non-Latin scripts
     kb.py brief "<what you are about to try>" [--limit 8] [--global]
     kb.py pending                          # log/ledger items not yet distilled into the kb
+    kb.py pending --fields --limit 8       # one librarian batch, with each item's recorded fields
     kb.py render                           # methodology/HANDBOOK.md, prior/PRIOR.md, prior/SEARCHES.md,
                                            # own/OWN.md and METHODOLOGY.md (the map of the whole folder)
     kb.py show KT002 | check | seed
@@ -261,6 +262,10 @@ def cmd_add(a, root):
     if a.lit and a.type in ("theorem", "method") and a.origin != "seed":
         if a.read_source not in ("original", "cited"):
             die("prior work needs --read-source original (you read it in the source) or cited (seen quoted elsewhere)")
+        long_f = [k for k in ("statement",) if len((f.get(k) or "").split()) > QUOTE_WORDS]
+        if long_f:
+            die(f"--{long_f[0]} has more than {QUOTE_WORDS} words. Copy only the statement the project needs, with "
+                "its source; put the rest in your own words (no proofs or long passages from other people's work)")
     if a.type == "case" and not a.source and a.origin != "seed":
         die("a case needs --source: the log ids it was distilled from")
     if a.type == "method" and not a.source and not a.lit and a.origin != "seed":
@@ -530,11 +535,40 @@ def rounds_since_consolidation(root):
     return sum(1 for e in log_events(root) if e["kind"] == "round_close" and e["seq"] > last)
 
 
+RECORD_FIELDS = {"attempt": ("method", "result", "expected", "why", "lesson", "evidence", "revive_if", "origin",
+                             "tags", "artifacts"),
+                 "method": ("name", "when", "steps", "limits", "src"),
+                 "lesson": ("text", "src")}
+
+
+def record_of(root, iid):
+    """The recorded fields of one pending item: the research record, never free text from elsewhere."""
+    for ev in log_events(root):
+        if ev.get("id") == iid and ev["kind"] in RECORD_FIELDS:
+            return [(f, ev.get(f)) for f in RECORD_FIELDS[ev["kind"]] if ev.get(f) not in (None, "", [])]
+    c = ledger_claims(root).get(iid)
+    if not c:
+        return []
+    ev = [f"{e.get('ev_kind', '')} by {e.get('by', '?')}: {e.get('note') or ''}".strip()
+          for e in c["evidence"]][-5:]
+    out = [("type", c["type"]), ("status", c["status"]), ("statement", c["statement"]),
+           ("depends", c.get("depends")), ("source", c.get("source")), ("evidence", ev)]
+    return [(f, v) for f, v in out if v not in (None, "", [])]
+
+
 def cmd_pending(a, root):
     items = pending(root)
+    total = len(items)
+    if a.limit:
+        items = items[:a.limit]
     for i, k, t in items:
         print(f"{i:14} {k:22} {(t or '')[:90]}")
-    print(f"{len(items)} item(s) to distil (add a case/method/theorem/pitfall citing them, link them, or skip them)")
+        if a.fields:
+            for f, v in record_of(root, i):
+                v = "; ".join(map(str, v)) if isinstance(v, list) else str(v)
+                print(f"    {f}: {v[:400]}")
+    more = f" (showing {len(items)}; the rest wait for the next batch)" if len(items) < total else ""
+    print(f"{total} item(s) to distil{more} (add a case/method/theorem/pitfall citing them, link them, or skip them)")
 
 
 # ---------------------------------------------------------------- handbook
@@ -663,7 +697,7 @@ def render_views(root, E, links, C):
     # prior work
     P = ["# Prior work", "", gen, "",
          "What others proved or used, copied with its source, so it is collected once. Notes with the statement "
-         "copied word for word are in `notes/`; the table of known results is `known.md`; every search is in "
+         "copied exactly (the statement only, with its source) are in `notes/`; the table of known results is `known.md`; every search is in "
          "`SEARCHES.md`. Look here (`kb.py prior <words>`) before searching the literature.", ""]
     lit = [e for e in prior if e.get("lit") and e.get("origin") not in ("seed", "library")]
     for t, title in (("theorem", "Theorems and lemmas"), ("method", "Methods")):
@@ -799,6 +833,10 @@ def cmd_show(a, root):
             print(f"link: {l['from']} {l['rel']} {l['to']} {l['note']}")
 
 
+QUOTE_WORDS = 150          # longest statement copied from a published source into a prior entry
+NOTE_WORDS = 1500          # a prior note longer than this probably copies more than the statement
+
+
 def check(root) -> int:
     probs = st.verify_chain(kpath(root))
     E, links, _ = entries(kpath(root))
@@ -816,6 +854,11 @@ def check(root) -> int:
     for l in links:
         if l["to"] not in ids:
             probs.append(f"link {l['from']} {l['rel']} {l['to']}: target unknown")
+    nd = kdir(root) / "prior" / "notes"
+    for f in sorted(nd.glob("*.md")) if nd.exists() else []:
+        if f.name != "README.md" and len(f.read_text(encoding="utf-8", errors="replace").split()) > NOTE_WORDS:
+            warns.append(f"methodology/prior/notes/{f.name} is long (> {NOTE_WORDS} words): keep the statements the "
+                         "project needs and summarize the rest in your own words")
     n = len(pending(root))
     every = policy(root).get("consolidate_every")
     if n and every and rounds_since_consolidation(root) >= every:
@@ -899,7 +942,7 @@ def cmd_library(a, root):
 
 
 
-# ---------------------------------------------------------------- thinking aids
+# ---------------------------------------------------------------- exploration aids
 
 MOVES = [  # the standard ways to change a problem when the direct attack stalls
     ("specialize", "Specialize: the smallest case, a degenerate case, or add a symmetry"),
@@ -1028,7 +1071,10 @@ def main(argv=None):
     se.add_argument("--global", dest="global_", action="store_true")
     br = sub.add_parser("brief"); br.add_argument("goal", nargs="+"); br.add_argument("--limit", type=int, default=8)
     br.add_argument("--local", action="store_true", help="leave the cross-project library out")
-    sub.add_parser("pending"); sub.add_parser("render"); sub.add_parser("check")
+    pe = sub.add_parser("pending", help="items not yet distilled; --fields prints each item's recorded fields")
+    pe.add_argument("--limit", type=int, help="show at most N items (one librarian batch)")
+    pe.add_argument("--fields", action="store_true", help="print the recorded fields of each item, so the log need not be read")
+    sub.add_parser("render"); sub.add_parser("check")
     sh = sub.add_parser("show"); sh.add_argument("id")
     sd = sub.add_parser("seed"); sd.add_argument("--file")
     pb = sub.add_parser("publish"); pb.add_argument("id")

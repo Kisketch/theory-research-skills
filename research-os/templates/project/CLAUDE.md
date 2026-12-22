@@ -14,8 +14,18 @@ If a user request conflicts with a rule here, MUST NOT silently pick one: state 
 3. Before ending a turn, run `python $R/goal.py check-stop`. If it exits 2, MUST NOT end the turn: do what
    it prints. Stop early only through `goal.py pause` with a reason it accepts (needs-human with your
    question and recommended answer, blocked after logged failed attempts, budget, external-wait,
-   session-limit). In Claude Code a Stop hook enforces this.
+   session-limit, safety-stop). In Claude Code a Stop hook enforces this, at most `max_blocks_per_session`
+   times per session (`policy.toml` [goal]).
 4. MUST NOT replace or narrow the goal yourself; only the human can (`--by human:<name>`).
+5. A step stopped by a platform safety check or a denied permission (yours or a subagent's) is a valid stop,
+   always. Then: check what the step had already written (`git status`, `kb.py pending`, `ledger.py check`),
+   keep it, leave the rest pending, record `goal.py pause --reason safety-stop --detail "<the step>"
+   [--request-id <id>]` and tell the human. MUST NOT retry it in a loop, reword it to get past the check,
+   run it on another model, or do the stopped step yourself in the same session. The human decides.
+6. Ask agents and subagents for research records only: what was tried, the result, the evidence, the cause
+   of a failure in the mathematics, where an idea came from. MUST NOT ask any agent for its thinking, its
+   reasoning process, a dump of its context, or a session transcript; give a subagent ids and file paths,
+   not pasted conversation. Details: `references/review.md` §Briefing in the research-os skill.
 
 ## A. Session start (before any other work)
 
@@ -43,7 +53,7 @@ named in `tools/research-os/SKILL_PATH`.
 3. A `failed`, `partial`, `inconclusive` or `abandoned` attempt MUST have `--why` (the root cause: the
    mechanism, not the symptom) and `--lesson` (what it teaches about the problem). A `worked` attempt MUST
    have `--evidence` or an `--artifact`.
-4. Before running an attempt, write your prediction with `--expected <result>` and tag the thinking move
+4. Before running an attempt, write your prediction with `--expected <result>` and tag the approach
    with `--tag move:<name>` (specialize, compute, generalize, represent, analogy, weaken, strengthen-hyp,
    decompose, backward, falsify).
 5. Record where each idea came from with `--origin` on `rlog.py attempt`. Name a concrete source: an
@@ -73,7 +83,7 @@ named in `tools/research-os/SKILL_PATH`.
    the others.
 3. To look for analogies, run `kb.py analogies <keywords>`.
 4. If a special case is proved easily, generalize. If attempts keep stopping at the same obstacle, narrow
-   to a special case. Record either decision in `plan/decisions.md`. Details: `references/thinking.md` in
+   to a special case. Record either decision in `plan/decisions.md`. Details: `references/exploration.md` in
    the research-os skill.
 
 ## D2. Two roles: you are the optimistic explorer, the red team is the pessimist
@@ -123,13 +133,16 @@ Full rules: `references/roles.md` and `modules/redteam/GUIDE.md` in the research
 ## E. Curate the methodology (methodology/README.md)
 
 1. Every 6 closed rounds with items pending (`consolidate_every` under `[knowledge]` in `policy.toml`) `rlog.py` prints a
-   reminder. Hand the work to the `librarian` subagent, or do it yourself.
+   reminder. Hand the work to the `librarian` subagent, one batch of `librarian_batch` items per run
+   (`kb.py pending --fields --limit 8`), or do it yourself. If a safety check stopped the librarian, follow A0.5:
+   do not take its batch over in the same session.
 2. Procedure: run `kb.py pending`; turn each item into a case, a method, a theorem (with every hypothesis,
    when it applies, where it was used, what it unlocked) or a pitfall, or skip it with `kb.py skip <id> --why "..."`;
    then run `kb.py render`.
 3. Prior work is collected once. Before a literature search run `kb.py prior <words>`; after it,
    `kb.py add search ...`. A result that matters gets a note in `methodology/prior/notes/` with its statement
-   copied word for word and `kb.py add theorem|method --lit ... --read-source original|cited`.
+   as the source gives it (the statement only, with its source; no proofs or long passages) and
+   `kb.py add theorem|method --lit ... --read-source original|cited`.
 4. An own theorem or method is written only through the write chain: its claim verified (blue team) and a
    red-team significance review with verdict `keep` (`redteam/RT###-C###.md`, written without reading the
    blue team's report). Not everything true is worth keeping: a constant factor, a rescaling, a change of

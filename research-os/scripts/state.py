@@ -47,7 +47,8 @@ LIMIT = {"rounds": 3, "blockers": 6, "open": 4}
 
 
 def tokens(n_bytes: int) -> int:
-    """Rough token estimate: 4 bytes per token for English, which is close enough to compare two routines."""
+    """Rough token estimate: 4 bytes per token for English, which is close enough to compare two routines.
+    It is an estimate; measured use per round is `usage.py rounds`."""
     return round(n_bytes / 4)
 
 
@@ -209,6 +210,39 @@ def cmd_render(a, root):
     return 0
 
 
+def env_lines(root):
+    """Lean, Python libraries, LaTeX: a FAIL only for what the project needs now (env_check.py)."""
+    try:
+        import env_check
+        return env_check.brief(root)
+    except Exception as e:  # noqa: BLE001
+        return 0, [f"ok   environment (not checked: {e})"]
+
+
+def tools_lines(root):
+    """The project's copies of the scripts against the skill they came from (tools/research-os/SKILL_PATH)."""
+    sp = root / "tools" / "research-os" / "SKILL_PATH"
+    if not sp.exists():
+        return 0, ["ok   tools       (no SKILL_PATH: run `rinit.py upgrade` from the research-os skill once)"]
+    skill = Path(sp.read_text(encoding="utf-8").strip())
+    src = skill / "scripts"
+    if not src.is_dir():
+        return 0, [f"ok   tools       (the skill recorded in SKILL_PATH is not at {skill})"]
+    here = root / "tools" / "research-os"
+    old = sorted(p.name for p in here.glob("*.py")
+                 if (src / p.name).exists() and (src / p.name).read_bytes() != p.read_bytes())
+    new = sorted(p.name for p in src.glob("*.py") if p.name in TOOL_NAMES and not (here / p.name).exists())
+    if not old and not new:
+        return 0, ["ok   tools       match the installed skill"]
+    return 0, [f"ok   tools       {len(old) + len(new)} script(s) differ from the installed skill: between sessions run "
+               f"`python {skill}/scripts/rinit.py upgrade .` (keeps your edits and settings)"]
+
+
+TOOL_NAMES = {"_store.py", "rlog.py", "ledger.py", "kb.py", "lean_audit.py", "bets.py", "goal.py", "generalize.py",
+              "paper_claims.py", "guard_writes.py", "stop_gate.py", "keep.py", "state.py", "env_check.py",
+              "usage.py"}
+
+
 def stable_hashes(root):
     return {f: hashlib.sha256((root / f).read_bytes()).hexdigest() for f in STABLE if (root / f).exists()}
 
@@ -223,13 +257,18 @@ def cmd_start(a, root):
         bad += 1 if rc else 0
         lines.append(f"{'FAIL' if rc else 'ok  '} {name:11s} {last[:90]}")
         lines += [f"     {l.strip()[:140]}" for l in flagged[:5]]
+    for name, (rc, extra) in (("environment", env_lines(root)), ("tools", tools_lines(root))):
+        if extra:
+            bad += rc
+            lines += extra
+            rep += [f"## {name}", *extra, ""]
     (root / "log").mkdir(exist_ok=True)
     (root / "log" / "start-report.txt").write_text("\n".join(rep) + "\n", encoding="utf-8")
     sess = {"stable": stable_hashes(root)}
     (root / "log" / ".session.json").write_text(json.dumps(sess, indent=1) + "\n", encoding="utf-8")
     (root / "STATE.md").write_text(card(root), encoding="utf-8")
     print("\n".join(lines))
-    print(f"checks: {len(CHECKS) - bad}/{len(CHECKS)} clean (full output: log/start-report.txt)" +
+    print(f"checks: {len(CHECKS) + 2 - bad}/{len(CHECKS) + 2} clean (full output: log/start-report.txt)" +
           ("; fix the FAIL lines first" if bad else ""))
     print()
     print((root / "STATE.md").read_text(encoding="utf-8"), end="")
@@ -311,6 +350,7 @@ def cmd_cost(a, root):
     print(f"session start, state.py start:           {new:7d} bytes ~{tokens(new):6d} tokens")
     if old:
         print(f"saving at each session start: {100 * (old - new) / old:.0f}%")
+    print("(estimates at 4 bytes per token; measured use per round: usage.py rounds)")
     return 0
 
 

@@ -70,3 +70,32 @@ promotion, a bet past its free rounds is reviewed before more rounds go to it. W
 review after every small step, a second session reading a lemma that the blue team has already read line by
 line, a full re-review of unchanged material, and a synthesis pass with nothing to synthesize.
 `tests/research-os/test_review.py` (in the repository) checks each of these in both directions.
+
+## 7. Briefing a review subagent, and when a safety check stops one
+
+A subagent starts from a fresh context. Give it what it needs as records, not as conversation:
+
+- the ids (claims, attempts, bets, kb items) and the file paths it should read;
+- the question it answers and the form of its answer (the report template named in its agent file);
+- for the librarian, one batch: `kb.py pending --fields --limit <librarian_batch>` prints the recorded
+  fields of each item, so it never needs to read the whole log.
+
+Ask for research records only: what was tried, the result, the evidence, the cause of a failure in the
+mathematics, where an idea came from. Never ask any agent for its thinking, its reasoning process, its
+private notes, a dump of its context or a session transcript, and never paste a conversation into a brief.
+Platform safety checks can stop a request worded like that, and the project does not need it: everything
+it keeps is in the log, the ledger and the reports.
+
+If a platform safety check or a denied permission stops a subagent (or one of your own steps):
+
+1. Check what was written before the stop: `git status`, `kb.py pending`, `kb.py check`, `ledger.py check`.
+   Keep what is there; nothing is deleted.
+2. Leave the unfinished items pending.
+3. Record `goal.py pause --reason safety-stop --detail "<the step>" [--request-id <id>]`. It is always a
+   valid reason to stop, and the Stop hook lets the session end.
+4. Tell the human which step stopped and what is still pending. If the same stop happens again, give the
+   request id the platform showed.
+
+Do not retry the step in a loop, reword it to get past the check, run it on another model, or do the
+stopped step yourself in the same session. Do not hide, encode or split the request to get it through.
+The human decides what happens next.

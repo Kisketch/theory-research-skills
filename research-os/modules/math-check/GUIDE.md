@@ -76,7 +76,7 @@ what is still unproved in two separate sentences, so nobody later quotes the com
    survived), or a statement with a proof outline. Register it in the ledger with a credence (`ledger.py
    belief`); the credence is a lead, never evidence.
 
-## 6. Thinking about competing explanations
+## 6. Weighing competing explanations
 
 When data suggest a mechanism (why a sequence grows, why a search keeps failing):
 

@@ -1,7 +1,7 @@
-# The line of thought: writing so that a reader can follow the reasoning and reuse the method
+# The line of thought: writing so that a reader can follow the argument and reuse the method
 
 A paper shares a way of solving a problem, not only its answer. Readers use the theorem, but what they
-take away and apply elsewhere is the reasoning and the method. People and language models reason in different orders. A researcher meets a question, tries the obvious
+take away and apply elsewhere is the argument and the method. People and language models reason in different orders. A researcher meets a question, tries the obvious
 thing, sees why it fails, notices a clue in a special case, forms an idea, and only then gets the result.
 A model writes the result first and the reasons never: definition, lemma, lemma, theorem, proof, each
 correct, none explained. An expert can verify such a paper line by line and still not see why it goes the
@@ -51,7 +51,7 @@ where the theorem came from before the technical sections.
 | Where the idea came from | Absent, or invented | From the log, or worded as a heuristic | I6 |
 | One running example | A different toy in each section | The example of Figure 1 returns in the proof and the remarks | read-through |
 
-Length follows the reasoning, not a quota. A short note can do all of this in a page; what matters is that
+Length follows the argument, not a quota. A short note can do all of this in a page; what matters is that
 no step arrives unexplained. An introduction that does 1-5 is rarely under 350 words (I1's default).
 
 ## 3. Hand the method over
@@ -74,7 +74,7 @@ applicability and the limits; `pdf_audit.py` A16 does the same on the PDF.
 
 ## 4. Figure 1
 
-The introduction carries one figure (I2) that shows the reasoning, not the method's boxes: the failed
+The introduction carries one figure (I2) that shows the argument, not the method's boxes: the failed
 attempt and the clue side by side, the key step on a small instance, or the extremal object. A flowchart of
 stage names tells an expert nothing; a roadmap of a paper with several parts is different, because each of
 its arrows carries the symbol one part hands to the next and the text reads the arrows
@@ -109,5 +109,5 @@ After (the opening of `extras/paper/examples/line-of-thought/flowing.tex`, abrid
 > vertices. [...]
 
 The before-version is correct and short. It names a method instead of showing why the method is the
-natural one, so a reader learns the theorem but not the reasoning, and has nothing to take to the next
+natural one, so a reader learns the theorem but not the argument, and has nothing to take to the next
 problem. The after-version ends its proof with the five parts of §3.

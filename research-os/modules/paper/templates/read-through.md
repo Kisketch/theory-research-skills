@@ -7,7 +7,7 @@ Give this prompt, with the PDF and nothing else, to a reader who did not write t
 
 You are reading a paper as a researcher who knows [the area, e.g. "extremal graph theory at the level of a
 graduate course"]. You are not checking whether it is correct. You are checking whether you can follow the
-reasoning without reconstructing it yourself, and whether you could reuse the method.
+argument without reconstructing it yourself, and whether you could reuse the method.
 
 Read from the start and stop at every place where the line of thought breaks. For each stop, write one line:
 

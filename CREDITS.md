@@ -57,7 +57,7 @@ Their methods are restated in our own words, with no text copied, in `research-o
 Checked on 2026-12-16. The full table (commit, purpose, installation method) is in `research-os/references/integrations.md`.
 - obra/superpowers (MIT) — verification before completion, root-cause debugging, brainstorming, writing plans, subagents
 - mattpocock/skills (MIT) — grilling: a one-question-at-a-time decision tree
-- multica-ai/andrej-karpathy-skills (no licence file: not redistributed, installed from upstream only) — coding guidelines
+- multica-ai/andrej-karpathy-skills (no licence file: credited for the idea only; not redistributed and no longer installed) — coding guidelines
 - DietrichGebert/ponytail (MIT) — minimal complete changes
 - anthropics/skills (skill-creator: Apache-2.0)
 - huggingface/skills (Apache-2.0)
@@ -72,7 +72,7 @@ Checked on 2026-12-16. The full table (commit, purpose, installation method) is 
 - qed-lean/qed (MIT)
 - chaobo8484/MathX-math-model-skills (MIT) — discipline for counterexample search and graded numerical verification
 - Wholiver/Math.Skill (MIT) — checking methods A–K
-- yushui2022/MathModel-Skill (MIT), zhnnky329/MathModeling-skills (MIT), XiaoMaColtAI/math-modeling-skill (no licence file: not redistributed)
+- yushui2022/MathModel-Skill (MIT), zhnnky329/MathModeling-skills (MIT), XiaoMaColtAI/math-modeling-skill (no licence file: credited only; not redistributed and no longer installed)
 - Directories and tools: affaan-m/ECC (MIT), vercel-labs/skills (MIT), sickn33/agentic-awesome-skills (MIT), itgoyo/awesome-claude-code-skills (no licence file)
 - Literature for the example project (bibliographic data checked against Crossref): Strassen V (1969) Gaussian elimination is not optimal. Numer Math 13:354–356. doi:10.1007/BF02165411; Winograd S (1971) On multiplication of 2×2 matrices. Linear Algebra Appl 4:381–388. doi:10.1016/0024-3795(71)90009-7; Hopcroft JE, Kerr LR (1971) On minimizing the number of multiplications necessary for matrix multiplication. SIAM J Appl Math 20:30–36. doi:10.1137/0120004
 

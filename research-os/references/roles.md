@@ -84,7 +84,7 @@ evidence it relied on.
 
 ## 3. How a veto is resolved: a KILL sends the work back, it does not end the exploration
 
-The red team can stop a bet. It cannot stop the explorer from thinking. A verdict is resolved like this:
+The red team can stop a bet. It cannot stop the explorer from exploring. A verdict is resolved like this:
 
 | Verdict | What the explorer does next | What `rlog.py round open --bet` allows |
 |---|---|---|

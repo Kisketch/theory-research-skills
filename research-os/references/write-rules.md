@@ -60,7 +60,7 @@ cases, MUST NOT run `promote` even if the evidence is complete; fix the cause fi
   computed value is 1e-12).
 - There is really only one implementation: the "independent implementation" reuses the same library
   function or the same code.
-- The "independent reviewer" read the author's reasoning before starting the review (it is no longer
+- The "independent reviewer" read the author's own proof write-up or log entries before starting the review (it is no longer
   independent).
 - The claim contradicts the literature or an existing claim, and the contradiction is not explained.
 - The basis is "no counterexample found", but the claim is worded as "holds" or "does not exist".
@@ -126,7 +126,12 @@ and the ledger, where the paper can still cite them as lemmas; they are not find
 
 Prior work goes in without the chain, because its correctness is the source's, but it says what was read:
 `--lit` (author, year, theorem number) and `--read-source original|cited`, with a note in
-`methodology/prior/notes/` that copies the statement word for word. Every literature search is recorded
+`methodology/prior/notes/` that gives the statement exactly as the source does. Only the statements the
+project uses are copied, with their source; proofs and surrounding text are summarized in your own words,
+never copied, and no whole paper or long passage is kept (`kb.py add` refuses a copied statement over 150
+words; `kb.py check` warns on a long note). `methodology/prior/` holds quotations from other people's work:
+before the project folder is published or shared, look through it, and leave it out of a submission package
+(`package_check.py` K10). Every literature search is recorded
 (`kb.py add search`), and `kb.py prior <words>` is run before searching again.
 
 Cases and pitfalls (lessons from attempts) need only the log ids they came from (`--source`).

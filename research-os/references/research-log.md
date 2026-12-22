@@ -48,7 +48,7 @@ Optional flags on `attempt`:
 | `--artifact` (repeatable) | Every file the attempt produced or relied on: scripts, outputs, and **figures produced while exploring** (plots, small-case drawings, exported GeoGebra or Desmos screenshots). Each path is hashed. |
 | `--revive-if` | The condition under which this route is worth trying again. |
 | `--expected` | The result you predicted before running it (one of the five results above); `rlog.py calibration` scores these predictions. |
-| `--tag` (repeatable) | Search words; use `--tag move:<name>` for the thinking move (specialize, generalize, analogy, ...), see `thinking.md`. |
+| `--tag` (repeatable) | Search words; use `--tag move:<name>` for the approach (specialize, generalize, analogy, ...), see `exploration.md`. |
 
 The paper's motivation remarks ("why we considered this", "how this was found") are drawn from `--origin`
 and from the figures recorded with `--artifact`; see `../modules/paper/references/writing/exposition.md`.

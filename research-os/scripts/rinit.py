@@ -4,6 +4,10 @@
     rinit.py new  <folder> --title "3x3 matrix multiplication rank" [--git]
     rinit.py adopt <existing-folder> [--git]   # adds missing folders and files only
     rinit.py migrate <project>                 # older layout: knowledge/ -> methodology/, literature/ -> methodology/prior/
+    rinit.py upgrade <project> [--dry-run] [--new-defaults]
+                                               # bring a project made with an earlier version up to date: new tools,
+                                               # rule files you never edited, missing hooks and policy keys;
+                                               # your edits and settings are kept (details: scripts/upgrade.py)
 
 `adopt` never moves, renames, overwrites or deletes anything. It writes
 IMPORT-INVENTORY.md listing every existing file (path, size, sha256 for files
@@ -20,7 +24,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TEMPLATE = HERE.parent / "templates" / "project"
-TOOLS = ["_store.py", "rlog.py", "ledger.py", "kb.py", "lean_audit.py", "bets.py", "goal.py", "generalize.py", "paper_claims.py", "guard_writes.py", "stop_gate.py", "keep.py", "state.py", "seeds/heuristics.jsonl"]
+TOOLS = ["_store.py", "rlog.py", "ledger.py", "kb.py", "lean_audit.py", "bets.py", "goal.py", "generalize.py", "paper_claims.py", "guard_writes.py", "stop_gate.py", "keep.py", "state.py", "env_check.py", "usage.py", "seeds/heuristics.jsonl"]
 sys.path.insert(0, str(HERE))
 import _store as st  # noqa: E402
 
@@ -95,14 +99,20 @@ def migrate(root: Path):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=["new", "adopt", "migrate"])
+    ap.add_argument("mode", choices=["new", "adopt", "migrate", "upgrade"])
     ap.add_argument("folder")
     ap.add_argument("--title", default="")
     ap.add_argument("--git", action="store_true", help="git init (if not already a repository)")
+    ap.add_argument("--dry-run", action="store_true", help="upgrade: print what would change, change nothing")
+    ap.add_argument("--new-defaults", action="store_true",
+                    help="upgrade: also move policy values that equal an earlier default to the new default")
     a = ap.parse_args(argv)
     root = Path(a.folder).resolve()
     if a.mode == "migrate":
         return migrate(root)
+    if a.mode == "upgrade":
+        import upgrade
+        return upgrade.upgrade(root, TOOLS, write_skill_path, new_defaults=a.new_defaults, dry=a.dry_run)
     if a.mode == "new":
         if root.exists() and any(root.iterdir()):
             sys.exit(f"{root} is not empty: use `adopt` to add the structure to an existing folder")

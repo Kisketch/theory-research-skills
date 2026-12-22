@@ -57,7 +57,8 @@ with tempfile.TemporaryDirectory() as tmp:
         "--budget", "2", "--kill-if", "no progress after two rounds", "--milestone", "m")
     run(p, R, "round", "open", "S01", "--bet", "B01", "--goal", "g")
     rc, out = run(p, ST, "start")
-    expect("start: one line per check, then the card", rc == 0 and "checks: 6/6 clean" in out and "# STATE" in out, out)
+    expect("start: one line per check, then the card", rc == 0 and "checks: 8/8 clean" in out and "environment" in out
+           and "# STATE" in out, out)
     expect("the card gives the goal criterion, the open round and the next step from the last round",
            "claim:C001" in out and "S01.R02" in out and "quotient by the symmetric group" in out, out)
     expect("full check output goes to a file, not the conversation", (p / "log/start-report.txt").exists()

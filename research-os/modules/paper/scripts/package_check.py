@@ -3,6 +3,7 @@
 
     package_check.py paper-package.tar.gz [--build] [--codenames REGEX] [--allow-version v2.3]
     package_check.py paper/ [--build]
+    package_check.py specimens/ --no-ai-statement "style specimens, not a submission"   (skips K9, says why)
 
 The package (a .tar.gz, .tgz, .zip or a folder) is copied into an empty temporary folder, so that nothing
 from the author's working tree can hide a missing file. Then:
@@ -21,6 +22,10 @@ from the author's working tree can hide a missing file. Then:
   K7  unfinished Lean: sorry, admit, or `axiom` declarations in a .lean file
   K8  checksums: if the package or its folder carries a SHA256SUMS / *.sha256 file, every listed file
       must match it
+  K9  AI use: a paper (a .tex file with \\documentclass) carries a statement on the use of AI tools, and its
+      template placeholder has been replaced. Most venues require one; it also keeps the record honest.
+  K10 copied literature: files from the project's methodology/prior/ (statements quoted from other people's
+      papers) do not belong in a submission or a public package
 
 Exit code 1 when anything is found, 0 when the package is clean.
 """
@@ -37,6 +42,10 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+AI_STATEMENT = re.compile(r"(use of (generative |artificial intelligence |AI )?(AI|artificial intelligence|language model)"
+                          r"|AI[- ](tools?|assistance|use|statement|disclosure)|generative AI|large language model"
+                          r"|language models?|\bLLMs?\b|no AI tools)", re.I)
+AI_PLACEHOLDER = re.compile(r"<Describe which AI tools")
 TEXT_EXT = {".tex", ".bib", ".md", ".txt", ".lean", ".py", ".toml", ".cls", ".sty", ".bbl"}
 READER_EXT = {".tex", ".bib", ".md", ".txt", ".bbl"}
 CODENAMES = re.compile(r"\b(Wave[ _-]?\d+|Strike[ _-]?\w*|Team[ _-]?\d+|RT\d+[-_]P\d+(-\d+)?|P[0-2][ -]level|"
@@ -190,6 +199,23 @@ def check(pkg: Path, a):
             h = hashlib.sha256(target.read_bytes()).hexdigest()
             if h != m.group(1):
                 add("K8", sums.name, f"{m.group(2)}: SHA-256 is {h[:16]}..., the file says {m.group(1)[:16]}...")
+    # K10 quoted prior work
+    prior = sorted({rel(q) for q in pkg.rglob("*") if q.is_file() and "prior" in q.parts
+                    and ("methodology" in q.parts or "notes" in q.parts)})
+    if prior:
+        add("K10", prior[0], f"{len(prior)} file(s) from methodology/prior/ (quotations from other people's work): "
+                             "leave them out of the package; cite the sources in the paper instead")
+    # K9 statement on AI use
+    texs = {p: read(p)[0] for p in pkg.rglob("*.tex")}
+    mains = [p for p, t in texs.items() if re.search(r"\\documentclass", t)]
+    if mains and not a.no_ai_statement:
+        body = "\n".join(re.sub(r"(?<!\\)%[^\n]*", "", t) for t in texs.values())
+        if AI_PLACEHOLDER.search(body):
+            add("K9", rel(mains[0]), "the statement on AI use still holds the template text in angle brackets: "
+                                     "write what was used, for what, and how it was checked")
+        elif not AI_STATEMENT.search(body):
+            add("K9", rel(mains[0]), "no statement on the use of AI tools. Add one (the paper templates have a "
+                                     "section for it) that follows the venue's rules in RESEARCH.md")
     # K1 build
     if a.build:
         mains = [p for p in pkg.rglob("*.tex") if re.search(r"\\documentclass", read(p)[0])]
@@ -220,6 +246,8 @@ def main(argv=None):
     ap.add_argument("--build", action="store_true", help="compile LaTeX and run lake build in the clean copy")
     ap.add_argument("--codenames", help="extra regex of internal names to forbid (project, team or file code names)")
     ap.add_argument("--allow-version", action="append", help="a version string that may appear (repeatable)")
+    ap.add_argument("--no-ai-statement", metavar="REASON",
+                    help="skip K9 for a folder that is not a submission (the reason is printed)")
     a = ap.parse_args(argv)
     if not a.package.exists():
         sys.exit(f"package_check: {a.package} not found")
@@ -228,6 +256,8 @@ def main(argv=None):
         findings = check(pkg, a)
     for code, where, msg in findings:
         print(f"{code} {where}: {msg}")
+    if a.no_ai_statement:
+        print(f"K9 skipped: {a.no_ai_statement}")
     print(f"package_check: {len(findings)} finding(s) in {a.package.name}" + ("" if a.build else
           " (build not run; add --build to compile in a clean folder)"))
     return 1 if findings else 0

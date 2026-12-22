@@ -1,11 +1,11 @@
-# Thinking on your own: exploration, figures, conjectures, analogies, being stuck
+# Exploring on your own: figures, conjectures, analogies, being stuck
 
 The rules and the gate govern what counts as established. This file governs what to do next. The aim is
 an agent that finds its own direction the way a researcher does, while every claim still goes through the
 ledger and the gate.
 
 Be clear about one limit first: **a skill does not change the model's ability.** It cannot make the model
-cleverer or teach it mathematics it does not know. It can do three things: lay out the steps of thinking,
+cleverer or teach it mathematics it does not know. It can do three things: lay out the steps of exploring,
 keep what has been learned from being lost, and make self-assessment checkable. Every item below ends in a
 file or a command, so the next session can pick it up and a human can check it.
 
@@ -115,7 +115,7 @@ Run it when a step has made no real progress for two consecutive rounds. It:
    times usually means the formulation of the problem has to change);
 2. lists the open claims with credence closest to 0.5, and suggests testing them cheaply first, because
    their answers would change the plan most;
-3. lists the thinking moves not yet used in this step (counted from `--tag move:<name>`): specialize,
+3. lists the approaches not yet used in this step (counted from `--tag move:<name>`): specialize,
    compute, draw, generalize, represent, analogy, weaken, strengthen-hyp, decompose, backward, falsify;
 4. lists related methods from the handbook and knowledge base not yet tried in this step;
 5. when the round budget is exceeded, first suggests narrowing the scope or abandoning.

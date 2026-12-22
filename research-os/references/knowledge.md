@@ -74,11 +74,11 @@ entry, MUST put synonyms and alternative phrasings into `--tag`; retrieval depen
 
 Related commands: `kb.py search <words> [--global]` (plain search; `--global` includes the library),
 `kb.py analogies <words>` (entries elsewhere that look alike), `kb.py stuck S03` (a step that is not moving:
-its failures side by side and ranked next moves; see `thinking.md`).
+its failures side by side and ranked next moves; see `exploration.md`).
 
 ## 4. Curating into a handbook
 
-The log is a diary; the handbook is a book. `policy.toml` sets how often to curate:
+The log is the full record of attempts and results; the handbook is the curated reference built from it. `policy.toml` sets how often to curate:
 
 ```toml
 [knowledge]

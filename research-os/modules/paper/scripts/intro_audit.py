@@ -41,7 +41,7 @@ Whole paper
   I13 no-lead-in       a theorem, proposition, lemma or corollary whose preceding prose gives no reason
                        for it (why it is wanted, what it is for, what suggested it)
   I14 stacked          three or more statements in a row with fewer than 40 words of prose between them:
-                       results piled up with the reasoning between them left out
+                       results piled up with the argument between them left out
   I15 no-why           a theorem or proposition followed neither by a sentence on why it holds nor by a
                        proof that starts with its strategy
   I16 dead-end         the paper never mentions an approach that does not work (note): when a failed

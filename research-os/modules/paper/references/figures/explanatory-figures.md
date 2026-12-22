@@ -6,7 +6,7 @@ proof. Their first drafts are full of pictures, each with a long explanation, be
 they understood the result. A machine-written paper usually has none of this: the result appears, then
 the formulas.
 
-The first explanatory figure belongs in the introduction: Figure 1 shows the reasoning on a small case (the
+The first explanatory figure belongs in the introduction: Figure 1 shows the argument on a small case (the
 obvious attempt failing, the clue, the key step, the extremal object), so that the text of the introduction
 and the picture explain each other. Which kind to draw: `../writing/line-of-thought.md` §4;
 a worked sample: `extras/paper/examples/line-of-thought/make_figure.py`.
@@ -53,7 +53,7 @@ Exploration is a loop, not a single plot. g16 shows three turns of it:
    not needed for the result.
 
 Each turn is one attempt in the research log, with the figure as `--artifact` and the previous figure as
-`--origin` (`../../../../references/thinking.md` §2 and §4).
+`--origin` (`../../../../references/exploration.md` §2 and §4).
 
 ### 2.2 What to draw first
 

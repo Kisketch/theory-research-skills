@@ -29,6 +29,9 @@ Two kinds of fault make a paper hard to read and easy to distrust.
   Referees notice these words, and they read as text nobody thought about. The word list in
   `proselint.py` (rule L1) is our own selection of such words and phrases; neither paper publishes a list
   that we copied.
+  L1 is a writing-quality rule: padded words say little, whoever wrote them. It is not a way to hide that AI
+  helped. Use of AI tools is declared in the paper as the venue requires (`package_check.py` K9), whatever
+  the prose looks like.
 
 The numeric limits (40 words, 15 %, 3 per 1000 words) are this skill's editorial choices, set so that the
 good papers we compared pass and padded drafts fail. They are not journal requirements.

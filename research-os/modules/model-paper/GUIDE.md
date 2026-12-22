@@ -23,6 +23,10 @@ goal contract applies (`../../references/persistence.md`).
 
 ## Procedure
 
+0. **Read the contest's or course's rules on AI help first.** Many modelling contests allow AI tools only
+   with a report on their use, and some courses do not allow them at all. If the rules forbid the help this
+   module gives, tell the user before any work. The finished paper carries the statement the rules ask
+   for (`pdf_audit.py` A17 fails without one).
 1. **State the decision and who makes it** in one sentence, and what would change it. Write down the
    alternatives and why these and not others: a comparison of one current model with two older ones
    answers a question nobody asked. Include the obvious rivals of the same date and price class, or say

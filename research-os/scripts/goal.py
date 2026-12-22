@@ -11,9 +11,11 @@ before then. A finished sub-step is never a reason to stop.
             [--done-when "cmd:python code/check.py"] [--done-when "judge:what a person would accept"] \
             [--by human:<name>]            (a second goal, or a change, needs --by human:<name>)
     goal.py meet K3 --evidence "path or claim id, and why it shows K3 holds"   (judge criteria only)
-    goal.py pause --reason needs-human|blocked|budget|external-wait|session-limit --detail "..." \
+    goal.py pause --reason needs-human|blocked|budget|external-wait|session-limit|safety-stop --detail "..." \
             [--question "the one question for the human, with your recommended answer"] \
-            [--tried "what you tried"] [--unblock "what would unblock it"]
+            [--tried "what you tried"] [--unblock "what would unblock it"] [--request-id ID]
+            (safety-stop: a platform safety check or a denied permission stopped a step. Always valid; the
+             step is not retried, reworded, moved to another model or taken over: the human decides.)
     goal.py done --summary "what was delivered"   (refused while any criterion fails)
     goal.py status           # the goal, each criterion PASS/FAIL, the last pause
     goal.py next             # what to do now: the first unmet criterion and the log's last "next"
@@ -42,8 +44,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _store as st  # noqa: E402
 
-REASONS = ("needs-human", "blocked", "budget", "external-wait", "session-limit")
-DEFAULTS = {"cmd_timeout": 600, "min_failed_attempts_for_blocked": 2, "max_idle_blocks": 3}
+REASONS = ("needs-human", "blocked", "budget", "external-wait", "session-limit", "safety-stop")
+DEFAULTS = {"cmd_timeout": 600, "min_failed_attempts_for_blocked": 2, "max_idle_blocks": 3,
+            "max_blocks_per_session": 20}
 # Words that describe a step on the way, not an end state. A criterion made only of these is a warning sign.
 INTERMEDIATE = re.compile(r"\b(formali[sz](e|ed|ation)|restate|outline|plan|framework|set ?up|sketch|"
                           r"understand|survey|literature|notation|define|definitions?|approach|strategy|"
@@ -103,6 +106,8 @@ def load(root):
             goal["pauses"].append(e)
         elif kind == "goal_stall":
             goal["stalls"].append(e)
+        elif kind == "goal_session_cap":
+            goal.setdefault("caps", []).append(e)
         elif kind == "goal_done":
             goal["done"] = e
     return goal, recs, (recs[-1]["seq"] if recs else 0)
@@ -236,7 +241,10 @@ def cmd_pause(a, root):
     pol = policy(root)
     if goal["done"]:
         die("the goal is already done")
-    if len(a.detail.split()) < 6:
+    if a.reason == "safety-stop":
+        if len(a.detail.split()) < 3:
+            die("safety-stop: --detail names the step that was stopped (for example: librarian batch 2, items S01.R02.A1-A4)")
+    elif len(a.detail.split()) < 6:
         die("--detail must say concretely why the work cannot go on (at least six words)")
     if a.reason == "needs-human" and not a.question:
         die("needs-human: give --question, the one decision only the human can make, with your recommended answer")
@@ -252,8 +260,13 @@ def cmd_pause(a, root):
         die("session-limit: give --unblock with the exact command the next session starts with")
     st.append(log_path(root), {"kind": "goal_pause", "goal": goal["set"]["id"], "reason": a.reason,
                                "detail": a.detail, "question": a.question or "", "tried": a.tried or "",
-                               "unblock": a.unblock or ""})
-    print(f"pause recorded ({a.reason}). It lets you stop only until the next piece of work is logged.")
+                               "unblock": a.unblock or "", **({"request_id": a.request_id} if a.request_id else {})})
+    if a.reason == "safety-stop":
+        print("pause recorded (safety-stop). Stop now and tell the human which step was stopped"
+              + (f" (request id {a.request_id})" if a.request_id else "") + ". Do not retry the step, reword it, "
+              "run it on another model, or do it yourself in this session; the human decides what happens next.")
+    else:
+        print(f"pause recorded ({a.reason}). It lets you stop only until the next piece of work is logged.")
 
 
 def cmd_done(a, root):
@@ -295,7 +308,11 @@ def stop_decision(root, run_cmds=True):
               "the problem, a plan, one lemma, one section) is not a reason to stop. Report progress in the "
               "log and keep working in the same turn.",
               "Stop only for a reason that goal.py pause accepts: needs-human (a decision only the human can "
-              "make), blocked (after logged failed attempts), budget, external-wait or session-limit."]
+              "make), blocked (after logged failed attempts), budget, external-wait, session-limit, or "
+              "safety-stop.",
+              "If a platform safety check or a denied permission stopped a step (yours or a subagent's), that is "
+              "always a valid reason: record `goal.py pause --reason safety-stop --detail \"<the step>\"` and stop. "
+              "Do not retry it, reword it, run it on another model or take it over yourself."]
     return False, "\n".join(lines)
 
 
@@ -321,6 +338,9 @@ def cmd_status(a, root):
     if goal["stalls"]:
         print(f"  WARNING the agent stopped {len(goal['stalls'])} time(s) without finishing and without a "
               "valid reason (see goal_stall in the log)")
+    if goal.get("caps"):
+        print(f"  note: {len(goal['caps'])} session(s) ended at the limit of automatic continuations "
+              "(max_blocks_per_session); the goal was not finished in them")
 
 
 def cmd_next(a, root):
@@ -383,6 +403,7 @@ def main(argv=None):
     s.add_argument("--question")
     s.add_argument("--tried")
     s.add_argument("--unblock")
+    s.add_argument("--request-id", help="safety-stop: the request id the platform showed, if any")
     s = sub.add_parser("done")
     s.add_argument("--summary", required=True)
     for name in ("status", "next", "check-stop"):

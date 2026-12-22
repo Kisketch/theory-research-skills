@@ -44,9 +44,9 @@ read on entering it, the rules that hold everywhere, quota and cache rules. The 
 
 | Read fresh at session start | Before | After |
 |---|---|---|
-| research-os `SKILL.md` | 22,020 bytes, ~5,500 tokens | 8,138 bytes, ~2,000 tokens |
-| start routine | 8,495 bytes, ~2,100 tokens | 1,498 bytes, ~400 tokens |
-| together | ~7,600 tokens | ~2,400 tokens (68% less) |
+| research-os `SKILL.md` | 22,020 bytes, ~5,500 tokens | 8,780 bytes, ~2,200 tokens |
+| start routine | 8,495 bytes, ~2,100 tokens | 1,617 bytes, ~400 tokens |
+| together | ~7,600 tokens | ~2,600 tokens (66% less) |
 | skill names and descriptions sent with every request | 33 skills (10 own, 23 upstream defaults), 16,206 bytes, ~4,000 tokens | 1 skill, 1,005 bytes, ~250 tokens |
 
 `CLAUDE.md` (the project's rules, read automatically) grew from 13,664 to 15,640 bytes; it is the stable

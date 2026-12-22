@@ -23,5 +23,10 @@ What this project will not attempt.
 Compute and time; the number of rounds per step after which the plan MUST be reviewed (keep it equal to
 `rounds_per_step` under `[budget]` in policy.toml).
 
+## Where the work will go, and its rules on AI use
+The venue, course or contest the result is meant for (or "none yet"), and what its rules say about AI help:
+allowed or not, for which tasks, and how it must be declared. Ask the human in P0; if the rules forbid the
+help this project gives, stop and say so. The paper carries a statement on AI use (package_check.py K9).
+
 ## Human decisions
 - YYYY-MM-DD: ...
