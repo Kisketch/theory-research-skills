@@ -20,7 +20,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TEMPLATE = HERE.parent / "templates" / "project"
-TOOLS = ["_store.py", "rlog.py", "ledger.py", "kb.py", "lean_audit.py", "bets.py", "goal.py", "generalize.py", "paper_claims.py", "guard_writes.py", "stop_gate.py", "keep.py", "seeds/heuristics.jsonl"]
+TOOLS = ["_store.py", "rlog.py", "ledger.py", "kb.py", "lean_audit.py", "bets.py", "goal.py", "generalize.py", "paper_claims.py", "guard_writes.py", "stop_gate.py", "keep.py", "state.py", "seeds/heuristics.jsonl"]
 sys.path.insert(0, str(HERE))
 import _store as st  # noqa: E402
 
@@ -42,7 +42,14 @@ def copy_template(dst: Path, overwrite: bool) -> list[str]:
         (tdir / t).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(HERE / t, tdir / t)
         made.append(f"tools/research-os/{t}")
+    write_skill_path(tdir)
+    made.append("tools/research-os/SKILL_PATH")
     return made
+
+
+def write_skill_path(tdir: Path):
+    """Where the research-os skill (its modules and references) lives, for agents and subagents."""
+    (tdir / "SKILL_PATH").write_text(str(HERE.parent) + "\n", encoding="utf-8")
 
 
 def inventory(root: Path, existing: list[Path]):
@@ -80,6 +87,7 @@ def migrate(root: Path):
     tdir = root / "tools" / "research-os"
     for t in TOOLS:
         shutil.copy2(HERE / t, tdir / t)
+    write_skill_path(tdir)
     print("migrate: done. Run `kb.py render` (methodology pages), `keep.py snapshot` (kept files), and update "
           "paths in your own notes that point to knowledge/ or literature/.")
     return 0

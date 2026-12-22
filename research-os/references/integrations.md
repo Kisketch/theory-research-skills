@@ -8,6 +8,29 @@ from its original repository, at the commit pinned in `upstream.lock.json`, into
 writes an `UPSTREAM.txt` in each folder (source, commit, licence). Upstream content is other people's code
 that an agent will execute as instructions: read it before using it.
 
+**You do not need to install any of them.** Since 2026-12-22 research-os works as one skill. What the 23
+default upstream skills were installed for is written, in this suite's own words, into its modules:
+
+| Upstream skills (default set) | Now covered by |
+|---|---|
+| brainstorming, grilling | `../modules/methods/GUIDE.md` §1 (clarify, one round of questions with recommended answers) |
+| writing-plans, executing-plans | `../modules/methods/GUIDE.md` §2-3 |
+| systematic-debugging | `../modules/methods/GUIDE.md` §4 |
+| verification-before-completion | `../modules/methods/GUIDE.md` §5 |
+| dispatching-parallel-agents, subagent-driven-development | `../modules/methods/GUIDE.md` §6, `budget.md` §3 |
+| karpathy-guidelines, ponytail | `../modules/methods/GUIDE.md` §7 |
+| math-skill (verification methods A-K) | `../modules/math-check/GUIDE.md` §1 |
+| sympy, symbolic-computation | `../modules/math-check/GUIDE.md` §2, `computation.md` |
+| counterexample-search, numerical-verification | `../modules/math-check/GUIDE.md` §3-4, `computation.md` §5-6 |
+| conjecture-formulation, hypothesis-generation | `../modules/math-check/GUIDE.md` §5-6, `thinking.md` §3 |
+| scientific-critical-thinking | `../modules/math-check/GUIDE.md` §7, the blue-team module |
+| literature-review | `knowledge.md` §1 (search once, record each search, read the original) |
+| lean-proof, lean-mwe, lean4 | `../modules/lean/references/proving.md`, `../modules/lean/GUIDE.md` |
+| lean4-setup | not included: it is for building the Lean compiler itself, not for proving with Mathlib |
+
+Installing upstream skills is now optional, for anyone who wants the originals. Each installed skill adds its
+name and description to every request the agent makes, so install only the ones you use.
+
 ## 1. The repositories you listed
 
 | Repository | Status | Stars | Licence | Use in research-os | How installed |
@@ -66,11 +89,11 @@ All of them provide clues, never evidence. A detailed comparison is in `knowledg
 ## 2. Installation
 
 ```bash
-python research-os/scripts/install_upstream.py --list          # the manifest and what each entry is for
-python research-os/scripts/install_upstream.py --dry-run
-python research-os/scripts/install_upstream.py                 # the 23 defaults -> ~/.claude/skills
-python research-os/scripts/install_upstream.py --all           # all 39
-python research-os/scripts/install_upstream.py --only lean4 lean-proof sympy --target ./.claude/skills
+python <this skill>/scripts/install_upstream.py --list          # the manifest and what each entry is for
+python <this skill>/scripts/install_upstream.py --dry-run
+python <this skill>/scripts/install_upstream.py                 # the 23 defaults -> ~/.claude/skills (optional)
+python <this skill>/scripts/install_upstream.py --all           # all 39
+python <this skill>/scripts/install_upstream.py --only lean4 lean-proof sympy --target ./.claude/skills
 ```
 
 Other flags: `--force` replaces existing folders of the same name; `--cache` sets the download cache

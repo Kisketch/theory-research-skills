@@ -53,7 +53,7 @@ cases, MUST NOT run `promote` even if the evidence is complete; fix the cause fi
 - `lean_audit.py verify` did not end with `lean_audit verify: PASS` in a run you can show: the Lean files
   were not compiled, contain `sorry`, `admit`, a user-added `axiom`, native evaluation or another banned
   construct, use a library outside Lean core, Mathlib and what Mathlib pins, or a frozen statement is
-  vacuous (lean-formal).
+  vacuous (the lean module).
 - The statement was changed after formalization, or nobody other than the prover has compared the formal
   statement with the informal one.
 - A numerical result lies too close to the decision boundary (for example the criterion is > 0 and the

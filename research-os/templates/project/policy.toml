@@ -15,7 +15,7 @@
 #   certificate                 V4  machine-checkable certificate passed by a small independent checker
 #   formal                      V4  Lean: `lean_audit.py verify` PASS report (compiled, no sorry or banned
 #                                   construct, standard axioms only, trusted libraries only, statement
-#                                   reviewed, frozen and non-vacuous); see lean-formal
+#                                   reviewed, frozen and non-vacuous); see modules/lean/GUIDE.md in the research-os skill
 #   source-read                 L   a published source was read at the statement itself, conditions matched
 #   external                    V5  peer-reviewed publication or independent human reproduction
 #
@@ -83,7 +83,7 @@ rounds_per_step = 5
 [knowledge]
 # Every this many closed rounds, rlog.py reminds you to distil the log into the
 # knowledge base (kb.py pending -> cases, methods, theorems, pitfalls -> kb.py render).
-consolidate_every = 3
+consolidate_every = 6     # with [generalize] review_every: one milestone pass, only when there is something new
 # The write chain for own findings in methodology/own/: an own theorem or method needs a verified claim
 # (blue team, independent evidence) and a red-team significance review with verdict keep. Loosening this is
 # a human decision (CLAUDE.md H2).
@@ -97,8 +97,9 @@ write_chain = true
 # A bet is a committed line of work (bets.py). The explorer opens it with a budget and kill criteria;
 # the red team reviews it; rlog.py refuses a round on a bet that this policy does not allow.
 # Rounds without --bet are probes and are never gated.
-free_rounds = 1           # rounds a new bet may use before its first red-team review
-min_objections = 3        # objections the red team MUST raise in every review, strongest first
+free_rounds = 2           # rounds a new bet may use before its first red-team review
+min_objections = 3        # objections the red team MUST raise in a first review, strongest first
+min_objections_rereview = 1  # a re-review reads only what changed since the last review and objects to that
 kills_before_park = 2     # this many KILL verdicts in a row park the bet (close it with a revive-if)
 max_rounds_per_bet = 12   # hard cap; past it only the human can extend (bets.py extend --by human:<name>)
 exploration_window = 4    # warn when this many rounds in a row went to the same bet
@@ -112,7 +113,20 @@ max_idle_blocks = 3                  # refusals in a row with no new work before
 
 [generalize]
 # Synthesis (generalize.py): the synthesizer subagent lifts families of small results into general claims.
-review_every = 4        # rounds closed between synthesis reviews (rlog.py reminds you)
+review_every = 6        # rounds closed between synthesis reviews, and only if generalize.py finds a family or a repeat
 min_family = 3          # this many claims of the same shape form a family worth generalizing
 similarity = 0.5        # how alike two statements must be (shared words, parameters ignored)
 repeat_method = 3       # the same method used this many times (in more than one round) should become a lemma or tool
+
+[review]
+# When fresh-context reviews run (references/review.md). The gate above is unchanged: every kind it requires
+# is still required. These settings decide how many review sessions it takes to supply them.
+# A blue-team report may cover several claims (ledger.py evidence C010,C011,C012 ...): review a theorem
+# together with the lemmas it uses, once, at a milestone, not after each lemma.
+# For these claim types one fresh-context session that read every line and attacked the claim may record both
+# blue-team and independent-review (--also independent-review). Theorems and nonexistence claims still need
+# two separate sessions.
+merge_types = ["lemma", "computation"]
+# Blue-team re-reviews of one claim before the fix loop stops: the open issues are written down, the claim stays
+# unpromoted, and work moves on (state.py lists it under Blockers).
+max_fix_rounds = 2

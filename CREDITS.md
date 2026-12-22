@@ -44,14 +44,16 @@ below keep their own licences. With thanks to:
 - Okabe–Ito palette; Paul Tol palettes; Scientific colour maps (Crameri); ColorBrewer
 
 ## Open-source software used by the sub-skills (the scripts only call their interfaces; this repository contains none of their code)
-- Blender / bpy (GPL-2.0-or-later) — the `paper-blender` scripts model and render through the bpy API; rendered images belong to their author and are not subject to the GPL
-- SciPy, pandas, NumPy, requests, NetworkX (BSD / Apache 2.0 licences) — `paper-data` and the example figures
-- siunitx, booktabs, cleveref, newtx, microtype, PGF/TikZ, pgfplots, tikz-cd, chemfig, mhchem, tcolorbox from TeX Live (LPPL or GPL, as stated by each package) — templates and examples of `paper-latex`
-- Data-source APIs (arXiv, Crossref, OpenAlex, PubChem, UniProt, RCSB PDB, NCBI E-utilities, OEIS) — terms of use are those on each provider's official website; `paper-data/references/data-sources.md` lists the links
+- Blender / bpy (GPL-2.0-or-later) — the `blender` module scripts model and render through the bpy API; rendered images belong to their author and are not subject to the GPL
+- SciPy, pandas, NumPy, requests, NetworkX (BSD / Apache 2.0 licences) — `data` module and the example figures
+- siunitx, booktabs, cleveref, newtx, microtype, PGF/TikZ, pgfplots, tikz-cd, chemfig, mhchem, tcolorbox from TeX Live (LPPL or GPL, as stated by each package) — templates and examples of `latex` module
+- Data-source APIs (arXiv, Crossref, OpenAlex, PubChem, UniProt, RCSB PDB, NCBI E-utilities, OEIS) — terms of use are those on each provider's official website; `research-os/modules/data/references/data-sources.md` lists the links
 - Shannon RD (1976) Revised effective ionic radii. Acta Cryst A32:751–767. doi:10.1107/S0567739476001551 — ionic radii in `crystal_lattice.py`
 - Laderman JD (1976) A noncommutative algorithm for multiplying 3×3 matrices using 23 multiplications. Bull AMS 82:126–128; Bläser M (2003) On the complexity of the multiplication of matrices of small formats. J Complexity 19:43–60 — the upper and lower rank bounds in `g08_math_tensor.py`
 
 ## Upstream projects integrated and distilled by research-os (this repository contains none of their files; `install_upstream.py` installs them from the original repositories at pinned commits)
+
+Their methods are restated in our own words, with no text copied, in `research-os/references/methodology.md` and in the methods, math-check and lean modules (`modules/methods/GUIDE.md`, `modules/math-check/GUIDE.md`, `modules/lean/references/proving.md`).
 Checked on 2026-12-16. The full table (commit, purpose, installation method) is in `research-os/references/integrations.md`.
 - obra/superpowers (MIT) — verification before completion, root-cause debugging, brainstorming, writing plans, subagents
 - mattpocock/skills (MIT) — grilling: a one-question-at-a-time decision tree
@@ -64,6 +66,7 @@ Checked on 2026-12-16. The full table (commit, purpose, installation method) is 
 - cameronfreer/lean4-skills (MIT) — lean4 workflow
 - VeryMath/AI4Math-Lean-Agents (MIT)
 - oOo0oOo/lean-lsp-mcp (MIT)
+- kim-em/mathlib-minimizer and kim-em/lean-minimizer — named in `modules/lean/references/proving.md` as tools to run; nothing from them is included
 - project-numina/numina-lean-agent (no licence file: not redistributed) — the ideas "check that the proof matches the formal statement" and "try to falsify first"
 - Axiomatic-AI/ax-prover-base (AGPL-3.0: used only as a separate program, no code copied) — the division of roles into proposer / compiler / reviewer / notebook
 - qed-lean/qed (MIT)
@@ -85,7 +88,7 @@ Laderman JD (1976) A noncommutative algorithm for multiplying 3×3 matrices usin
 Bläser M (2003) On the complexity of the multiplication of matrices of small formats. J Complexity. doi:10.1016/S0885-064X(02)00007-9;
 Stromquist W (1989) Inscribed squares and square-like quadrilaterals in closed curves. Mathematika. doi:10.1112/S0025579300013061.
 
-## Optimistic explorer and pessimistic red team (research-os/bets.py, research-redteam)
+## Optimistic explorer and pessimistic red team (research-os/bets.py, redteam module)
 
 Our own design. Two ideas from the literature shaped it (bibliographic data checked against Crossref):
 Kahneman D, Lovallo D (1993) Timid choices and bold forecasts: a cognitive perspective on risk taking. Management Science 39(1):17–31. doi:10.1287/mnsc.39.1.17 (bold forecasts and timid choices as a pair of errors; the outside view);
@@ -97,7 +100,7 @@ Our own design, written after a user's trial runs in which models stopped after 
 instructions. The Stop hook uses Claude Code's documented hook interface (a Stop hook may return a decision
 to block, with a reason shown to the agent).
 
-## Top-venue house styles (paper-venue-style)
+## Top-venue house styles (venue module)
 
 The structure of these papers was recorded from their arXiv versions and described in our own words; no
 text or figure is reproduced. Huang H (2019) Induced subgraphs of hypercubes and a proof of the Sensitivity

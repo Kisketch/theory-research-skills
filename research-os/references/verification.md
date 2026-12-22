@@ -14,7 +14,7 @@
 | V3 | Survived attack | `counterexample-search` | Bounded search over a declared space, pruning justified, nothing found |
 | | | `blue-team` | Blue-team report with 0 open critical and 0 open major issues |
 | V4 | Machine-checkable | `certificate` | A certificate that a small independent checker verifies |
-| | | `formal` | `lean_audit.py verify` passed: the project compiled with `lake build`, no `sorry` or banned construct, only standard axioms, only Mathlib-level libraries, the statement is not vacuous (non-vacuity witness) and was compared with the informal one and frozen by someone other than the prover (`lean-formal`) |
+| | | `formal` | `lean_audit.py verify` passed: the project compiled with `lake build`, no `sorry` or banned construct, only standard axioms, only Mathlib-level libraries, the statement is not vacuous (non-vacuity witness) and was compared with the informal one and frozen by someone other than the prover (the `lean` module) |
 | V5 | External confirmation | `external` | Peer-reviewed publication, or independent reproduction by another person |
 | L | Literature | `source-read` | The statement and all its conditions were read in the original source, and the conditions were confirmed to apply |
 

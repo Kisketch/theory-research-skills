@@ -2,6 +2,6 @@
 
 The red team writes its reviews of bets, plans and paper framing here, one file per review:
 `RT###-B##.md` for a bet, `RT###-plan.md` for the plan, `RT###-paper.md` for a draft.
-Use the template in the research-redteam skill (`templates/redteam-review.md`).
+Use the template in the research-os skill: `modules/redteam/templates/redteam-review.md`.
 The verdict of a bet review is recorded with `bets.py review`; this file holds the reasoning.
 Only the red team writes here. Never edit an old review: write a new one.

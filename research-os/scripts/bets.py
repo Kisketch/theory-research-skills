@@ -42,8 +42,8 @@ import _store as st  # noqa: E402
 VERDICTS = ("go", "revise", "kill")
 ACTIONS = ("probe", "revise", "drop", "accept")
 OUTCOMES = ("paid", "killed", "parked", "dropped")
-DEFAULTS = {"free_rounds": 1, "min_objections": 3, "max_rounds_per_bet": 12, "kills_before_park": 2,
-            "exploration_window": 4}
+DEFAULTS = {"free_rounds": 2, "min_objections": 3, "min_objections_rereview": 1, "max_rounds_per_bet": 12,
+            "kills_before_park": 2, "exploration_window": 4}
 VAGUE = re.compile(r"^\s*(it'?s |this is |too )?(hard|difficult|risky|unlikely|ambitious|complicated|"
                    r"might not work|may not work|not promising)\.?\s*$", re.I)
 
@@ -194,8 +194,13 @@ def cmd_review(a, root):
     if not (0 < a.p_fail < 1):
         die("--p-fail is the red team's probability that the bet does not deliver, strictly between 0 and 1")
     objs = a.objection or []
-    if len(objs) < pol["min_objections"]:
-        die(f"give at least {pol['min_objections']} --objection, strongest first (policy.toml [bets] min_objections)")
+    # A first review argues the whole bet; a re-review reads only what changed since the last review (the
+    # revision, the probe's result or the milestone) and objects to that, so it needs fewer objections.
+    rereview = any(e["kind"] == "bet_review" for e in b["events"])
+    need_objs = pol["min_objections_rereview"] if rereview else pol["min_objections"]
+    if len(objs) < need_objs:
+        key = "min_objections_rereview" if rereview else "min_objections"
+        die(f"give at least {need_objs} --objection, strongest first (policy.toml [bets] {key})")
     bad = nonvague(objs)
     if bad:
         die("these objections name no mechanism: " + "; ".join(repr(o) for o in bad)

@@ -172,11 +172,28 @@ def cmd_review(a, root):
     return 0
 
 
+def found(root):
+    """(uncovered families, repeated methods): what a synthesis review would have to work on."""
+    pol = policy(root)
+    C, events = load(root)
+    cov = covered(C)
+    pool = [(c["id"], shape(c["statement"])) for c in C.values()
+            if c["type"] not in ("literature", "numerical") and c["status"] not in ("refuted", "retracted")
+            and not c.get("generalizes")]
+    fams = [f for f in families(pool, pol["similarity"], pol["min_family"]) if not all(x in cov for x in f)]
+    return fams, method_repeats(events, pol["repeat_method"])
+
+
 def due(root):
+    """A synthesis review is due when enough rounds have closed AND there is something to generalize.
+    With no uncovered family and no repeated method the review would only re-read the same results."""
     pol = policy(root)
     _, events = load(root)
     n = rounds_since_review(events)
-    return n >= pol["review_every"], n
+    if n < pol["review_every"]:
+        return False, n
+    fams, reps = found(root)
+    return bool(fams or reps), n
 
 
 def cmd_due(a, root):
@@ -185,7 +202,8 @@ def cmd_due(a, root):
         print(f"synthesis: {n} rounds closed since the last synthesis review. Hand `generalize.py candidates` "
               "and results/ to the synthesizer subagent (.claude/agents/synthesizer.md).")
         return 0
-    print(f"synthesis: not due ({n} rounds since the last review)")
+    print(f"synthesis: not due ({n} rounds since the last review"
+          + (", nothing new to generalize)" if n >= policy(root)["review_every"] else ")"))
     return 1
 
 

@@ -15,8 +15,8 @@ let a script, not either role, decide how much time a path gets.
 | Role | Who | Temperament | Writes |
 |---|---|---|---|
 | Explorer | The main agent | Optimistic: proposes, tries, builds, writes | Plans, rules, bets, attempts, the paper |
-| Red team | A fresh-context subagent (`.claude/agents/red-team.md`), rules in the `research-redteam` skill | Pessimistic: objects, vetoes, sends work back | Reviews in `redteam/`, verdicts via `bets.py review` |
-| Blue team | A fresh-context subagent, rules in `research-blueteam` | Neither: checks whether a finished claim is true | Reports in `blueteam/` |
+| Red team | A fresh-context subagent (`.claude/agents/red-team.md`), rules in the `redteam` module | Pessimistic: objects, vetoes, sends work back | Reviews in `redteam/`, verdicts via `bets.py review` |
+| Blue team | A fresh-context subagent, rules in the `blueteam` module | Neither: checks whether a finished claim is true | Reports in `blueteam/` |
 
 The red team and the blue team are both adversarial, but they ask different questions at different
 times. The red team asks **"is this worth the time, and will it pay off?"** about plans, bets, budget
@@ -66,7 +66,7 @@ red-team rules, even if its habit is enthusiasm.
 6. **Keep exploring.** `bets.py status` warns when the last `exploration_window` rounds (default 4) all
    went to one bet. When it warns, the next round MUST be a probe of an approach not yet tried.
 
-## 2. What the red team does (summary; the rules are in `research-redteam`)
+## 2. What the red team does (summary; the rules are in the `redteam` module)
 
 The red team reviews at four points:
 
@@ -77,7 +77,8 @@ The red team reviews at four points:
 | A bet's granted rounds are spent | Whether the milestone is met; an extension | `bets.py review` with `--extend N`, or KILL |
 | P8, before a draft is shared | The paper's framing: claims of significance, novelty, generality | `redteam/RT###-paper.md` |
 
-Every review gives at least `min_objections` objections (default 3), strongest first, each naming a
+A first review gives at least `min_objections` objections (default 3; a re-review, which reads only what changed,
+needs `min_objections_rereview`, default 1), strongest first, each naming a
 mechanism and a cheap test; its own probability that the bet fails (`--p-fail`); and, for a GO, the
 evidence it relied on.
 
@@ -117,8 +118,8 @@ too optimistic, it says so; set tighter kill criteria and smaller budgets on the
 ```bash
 python $R/bets.py open B03 --title "Flag algebra bound" ... --p 0.25 --budget 4 --kill-if "..." --milestone "..."
 python $R/rlog.py round open S04 --bet B03 --goal "SDP at n = 5" --hypothesis "probe: does the solver scale"
-# ... attempts, round close ...
-python $R/rlog.py round open S04 --bet B03 --goal "..."       # refused: the free round is spent
+# ... attempts, round close; a second free round, round close ...
+python $R/rlog.py round open S04 --bet B03 --goal "..."       # refused: the free rounds are spent
 # the red-team subagent reviews in a fresh context:
 python $R/bets.py review B03 --by red-team-s12 --verdict kill --p-fail 0.8 \
        --objection "the n = 5 bound is 0.31 and flag bounds usually improve by less than 0.01 per step of n" \
@@ -145,9 +146,9 @@ instances. Rules: `generalization.md` and `.claude/agents/synthesizer.md`.
 
 ## 5. Session start and end
 
-- At session start, add `python $R/bets.py check` to the three `check` commands and read
-  `bets.py status`. A bet that is blocked needs its next action (a review, a response or a close) before
-  any other work on it.
+- At session start, `state.py start` runs `bets.py check` and lists a blocked bet under Blockers in
+  `STATE.md` (details: `bets.py status`). A bet that is blocked needs its next action (a review, a response
+  or a close) before any other work on it.
 - At the end of a step, close every bet on it (`paid`, `killed`, `parked` or `dropped`), each with a why
   and a lesson. Killed and parked bets appear in `log/dead-ends.md` through their rounds' attempts; give
   them a revive-if.

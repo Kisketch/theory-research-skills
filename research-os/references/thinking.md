@@ -55,7 +55,7 @@ main source of ideas and leaves nothing for the reader to see. So in exploration
 
 The same figures, redrawn carefully, become the explanatory figures of the paper (P8). How to turn an
 exploratory figure into a multi-step derivation figure is in
-`../../paper-craft/references/figures/explanatory-figures.md`.
+`../modules/paper/references/figures/explanatory-figures.md`.
 
 ## 3. Where conjectures come from
 
@@ -94,7 +94,7 @@ honestly if the origin was recorded at the time.
 - If you do not know where an idea came from, omit `--origin`. Never fill it in afterwards with a
   plausible story; `log/provenance.md` marks the gap as "(not recorded)" and the paper must not invent one.
 - `rlog.py render` writes `log/provenance.md`: one row per attempt with its result, method, origin and
-  figures. P8 uses it directly (`../../paper-craft/references/writing/exposition.md`).
+  figures. P8 uses it directly (`../modules/paper/references/writing/exposition.md`).
 
 ## 5. Write the uncertainty down
 

@@ -1,0 +1,41 @@
+% pgfplots figure styled to match the matplotlib 'nature' style of the paper module:
+% 89 mm wide, sans-serif 7 pt, no box, direct labels, grey context + one accent.
+\documentclass[border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[scaled]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[italic]{mathastext}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\input{pc-style}
+\pgfplotsset{
+  pc/.style={
+    width=89mm, height=58mm, scale only axis=false,
+    font=\fontsize{7}{8}\selectfont,
+    axis lines*=left, axis line style={pcink, line width=0.5pt},
+    tick style={pcink, line width=0.5pt}, major tick length=2.5pt,
+    tick align=outside, every axis label/.style={font=\fontsize{7}{8}\selectfont},
+    xlabel style={yshift=2pt}, ylabel style={yshift=-2pt},
+    enlarge x limits=false, clip=false,
+  },
+  ctx/.style={pcgrey, line width=0.8pt, smooth, no markers},
+  hero/.style={pcred, line width=1.4pt, smooth, no markers},
+}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[pc, xmin=0, xmax=10, ymin=0, ymax=1.08,
+  xlabel={Time (h)}, ylabel={Normalized signal},
+  ytick={0,0.5,1}, yticklabels={0,0.5,1.0}, xtick={0,2,...,10}]
+  \addplot[ctx, domain=0:10, samples=80] {1-exp(-x/1.2)};
+  \addplot[ctx, domain=0:10, samples=80] {0.9*(1-exp(-x/2.5))};
+  \addplot[ctx, domain=0:10, samples=80] {0.75*(1-exp(-x/4))};
+  \addplot[hero, domain=0:10, samples=80] {1/(1+exp(-(x-5)*1.4))};
+  \node[anchor=west, pcgreydark] at (axis cs:10.1,0.99) {control};
+  \node[anchor=west, pcgreydark] at (axis cs:10.1,0.88) {mutant 1};
+  \node[anchor=west, pcgreydark] at (axis cs:10.1,0.70) {mutant 2};
+  \node[anchor=east, pcred, font=\fontsize{7}{8}\bfseries\selectfont] at (axis cs:4.6,0.62) {switch};
+  \draw[pcred, line width=0.4pt, dashed] (axis cs:5,0) -- (axis cs:5,0.5);
+  \node[pcred, anchor=west, font=\fontsize{6}{7}\selectfont] at (axis cs:5.1,0.1) {$t_{1/2}=5$ h};
+\end{axis}
+\end{tikzpicture}
+\end{document}

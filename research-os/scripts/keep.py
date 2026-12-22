@@ -49,7 +49,8 @@ KEPT = ("formal/", "runs/", "code/", "evidence/", "data/raw/", "archive/", "pape
 FROZEN = ("runs/", "evidence/", "data/raw/", "archive/", "redteam/", "blueteam/")
 CACHE_DIRS = ("formal/.lake/build/", "formal/build/", "__pycache__/", ".pytest_cache/")
 DEEP_CACHE_DIRS = ("formal/.lake/",)
-CACHE_FILES = ("*.pyc", "methodology/.index.sqlite", "knowledge/.index.sqlite", "log/.stopgate.json")
+CACHE_FILES = ("*.pyc", "methodology/.index.sqlite", "knowledge/.index.sqlite", "log/.stopgate.json",
+               "log/.session.json", "log/start-report.txt", "log/out/*")
 TEX_JUNK = ("*.aux", "*.log", "*.fls", "*.fdb_latexmk", "*.synctex.gz", "*.out", "*.toc", "*.bbl", "*.blg")
 LOCK = "KEEP.lock"
 

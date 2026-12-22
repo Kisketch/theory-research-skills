@@ -1,0 +1,113 @@
+% AFTER: the same mathematics as extras/paper/examples/before-after/before/before.tex, written and laid out with the paper module rules:
+% research-os/modules/paper/references/writing/language.md (checked by proselint.py), research-os/modules/paper/references/writing/layout.md (texlint.py --layout)
+% and research-os/modules/paper/references/design/paper-design.md with the brief design.toml (design_audit.py).
+\documentclass{amsart}
+\usepackage{amssymb,graphicx}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Mantel's theorem by counting degrees along edges}
+\author{A.~Sample}
+\begin{document}
+\begin{abstract}
+A graph on $n$ vertices with no triangle has at most $n^2/4$ edges. We give the classical proof by double
+counting in three short steps, show each step on one graph with eight vertices, and compare the bound with
+the number of edges that a random greedy process reaches.
+\end{abstract}
+\maketitle
+
+\section{The result}
+
+How many edges can a graph on $n$ vertices have if no three of its vertices are pairwise adjacent? Splitting
+the vertices into two halves and joining every vertex of one half to every vertex of the other gives a graph
+with no triangle, because every edge crosses between the halves, and it has $\lfloor n/2\rfloor\lceil
+n/2\rceil=\lfloor n^2/4\rfloor$ edges. Mantel showed in 1907 that no triangle-free graph does better.
+
+\begin{theorem}[Mantel~\cite{Mantel1907}]\label{thm:mantel}
+Let $G$ be a graph on $n$ vertices with $e(G)$ edges. If $G$ contains no triangle, then
+\[
+  e(G)\le \frac{n^2}{4}.
+\]
+The complete bipartite graph $K_{\lfloor n/2\rfloor,\lceil n/2\rceil}$ is triangle-free and has
+$\lfloor n^2/4\rfloor$ edges, so the bound is attained for every even $n$ and is best possible for every $n$.
+\end{theorem}
+
+The extremal graph is unique. Tur\'an proved that $K_{\lfloor n/2\rfloor,\lceil n/2\rceil}$ is the only
+graph without a triangle that has $\lfloor n^2/4\rfloor$ edges; this is the case $r=2$ of his theorem on
+graphs without a complete subgraph~$K_{r+1}$~\cite{Turan1941}. Figure~\ref{fig:explore} shows how far typical
+triangle-free graphs are from it. Build a triangle-free graph by adding random edges one at a time, skipping
+any edge that would close a triangle. The process stops with about half as many edges as the bound allows: at
+$n=40$ the twelve runs ended with $201$ to $221$ edges, against the bound of~$400$.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics{fig-explore.pdf}
+  \caption{Triangle-free graphs built at random stay far below Mantel's bound. Each grey point is one run
+  of the random greedy process (add uniformly random edges, skipping any that would close a triangle,
+  until none can be added), twelve runs for each even $n$. The amber curve is the bound $n^2/4$ of
+  Theorem~\ref{thm:mantel}; the red points are the balanced complete bipartite graphs, which lie on it.}
+  \label{fig:explore}
+\end{figure}
+
+\section{Proof}
+
+The proof counts one quantity in two ways. For each edge we add the degrees of its two ends; summed over all
+edges, this gives the sum of the squared degrees. Triangle-freeness bounds each term from above, and the
+Cauchy--Schwarz inequality bounds the whole sum from below. Figure~\ref{fig:proof} follows the three steps on a
+graph with $n=8$ and $e(G)=12$. Write $N(v)$ for the set of neighbours of a vertex~$v$ and $d(v)=|N(v)|$ for
+its degree.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics{fig-proof.pdf}
+  \caption{The proof of Theorem~\ref{thm:mantel} on a triangle-free graph with eight vertices and twelve
+  edges. The graph is not bipartite, so it is not a special case of the construction in Section~1.
+  (a) Pick any edge $xy$ (red). (b) A common neighbour of $x$ and $y$ would close a triangle, so the
+  neighbours of $x$ (filled) and the neighbours of $y$ (open) are different vertices, and $d(x)+d(y)\le 8$.
+  (c) Equality in every step forces all these sums to equal~$n$; the complete bipartite graph $K_{4,4}$
+  achieves this and has $16=8^2/4$ edges.}
+  \label{fig:proof}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:mantel}]
+We bound the sum of the squared degrees from above and from below and compare the two bounds.
+
+\emph{Step 1: each edge sees at most $n$ vertices.} Let $xy$ be an edge. A vertex adjacent to both $x$
+and $y$ would form a triangle with them, so the sets $N(x)$ and $N(y)$ are disjoint subsets of the $n$
+vertices. Hence
+\begin{equation}\label{eq:edge}
+  d(x)+d(y)\le n \qquad\text{for every edge } xy.
+\end{equation}
+
+\emph{Step 2: summing over the edges.} A vertex $v$ is an end of exactly $d(v)$ edges, so it contributes
+$d(v)$ to the left-hand side of~\eqref{eq:edge} exactly $d(v)$ times. Adding~\eqref{eq:edge} over all
+$e(G)$ edges therefore gives
+\begin{equation}\label{eq:upper}
+  \sum_{v} d(v)^2 \;=\; \sum_{xy} \bigl(d(x)+d(y)\bigr) \;\le\; n\,e(G).
+\end{equation}
+
+\emph{Step 3: the lower bound.} By the Cauchy--Schwarz inequality and the handshake identity
+$\sum_v d(v)=2e(G)$, the sum of the squared degrees is at least the square of their sum divided by~$n$:
+\[
+  \sum_{v} d(v)^2 \;\ge\; \frac{1}{n}\Bigl(\sum_v d(v)\Bigr)^2 \;=\; \frac{4e(G)^2}{n}.
+\]
+Combining this with~\eqref{eq:upper} gives $4e(G)^2/n\le n\,e(G)$. If $G$ has no edges there is nothing to
+prove; otherwise we divide by $4e(G)/n$ and obtain $e(G)\le n^2/4$.
+\end{proof}
+
+\begin{remark}
+The proof shows when the bound can be attained. Equality needs equality in Step~3, so all degrees are equal
+to $n/2$, and equality in~\eqref{eq:edge} for every edge, so $N(x)$ and $N(y)$ together cover all vertices.
+For even $n$ the graph $K_{n/2,n/2}$ meets both conditions, as panel~(c) of Figure~\ref{fig:proof} shows
+for $n=8$.
+\end{remark}
+
+\begin{thebibliography}{9}
+\bibitem{Mantel1907} W.~Mantel, \emph{Problem 28}, Wiskundige Opgaven \textbf{10} (1907), 60--61.
+\bibitem{Turan1941} P.~Tur\'an, \emph{On an extremal problem in graph theory} (in Hungarian),
+  Mat.\ Fiz.\ Lapok \textbf{48} (1941), 436--452.
+\end{thebibliography}
+
+\end{document}

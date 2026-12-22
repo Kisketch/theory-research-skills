@@ -1,6 +1,6 @@
 # Theory-research skill suite: from a question to a paper
 
-A set of [Agent Skills](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview) (for
+One [Agent Skill](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview) (for
 Claude Code, Claude.ai and other tools that read the Agent Skills format) that takes an independent
 theoretical research project (mathematics, theoretical physics, theoretical computer science) from the
 question to submission:
@@ -8,7 +8,9 @@ question to submission:
 **framing → literature → plan → exploration and computation → conjecture → proof and Lean formalisation →
 independent verification and blue team → promotion of results → paper**
 
-The entry point is `research-os`. It provides research rules and tools:
+Install one folder, `research-os`: it is the whole suite, as one skill. The other parts (Lean, the red and
+blue teams, checking methods, ways of working, the paper, LaTeX, data, 3D figures, venue styles, model papers)
+are modules inside it, read only when their phase comes up. It provides research rules and tools:
 
 - a detailed research log: what each step, round and attempt did, which routes worked and which did not,
   why, the lesson, the method, and **where each idea came from**;
@@ -29,28 +31,35 @@ The entry point is `research-os`. It provides research rules and tools:
   be assumed, and formulas are spot-checked against the source), claim sizes rated by the red team and
   enforced in the paper's wording, counts taken from one source of truth, scripts that assert what they
   claim, and submission archives checked unpacked in a clean folder;
+- reviews at milestones, not after every step: one blue-team session reviews a theorem with the lemmas it
+  uses, a re-review reads only what changed, a fix loop stops after two re-reviews and reports what is open,
+  and the synthesizer and librarian run only when there is something new (`research-os/references/review.md`);
 - long-term memory: successful and failed cases, methods and theorems (with their hypotheses, where they
   were used and what they unlocked) are curated into a research handbook, searched automatically before
   each attempt, and reusable across projects.
 
-The paper-writing part is the five paper-* skills and model-paper. They are built to avoid what makes AI-written papers
+The paper-writing part is the paper, venue, latex, data, blender and model-paper modules. They are built to avoid what makes AI-written papers
 hard to read: no figures that explain anything, no sign of how the ideas were found, walls of formulas and
 paragraphs that never end.
 
-## The ten skills
+## One skill, eleven modules
 
-| Skill | What it does |
+| Part | What it does |
 |---|---|
-| [`research-os`](research-os/SKILL.md) | **Entry point**: the nine-phase research workflow, goal contract `goal.py` with a Stop hook (keeps working until the user's goal is met), research log `rlog.py` (with idea provenance `--origin` → `log/provenance.md`), claims ledger and promotion gate `ledger.py`, the methodology `kb.py` (prior work collected once with every search recorded; own findings written only after a blue-team and a red-team review, and only if significant), nothing deleted `keep.py` (Lean files, figures, simulation runs kept; caches tidied; runs recorded with command, seed and hashes), write-guard hook, project setup `rinit.py`, upstream skill installer `install_upstream.py`, rules, a demo project |
-| [`research-redteam`](research-redteam/SKILL.md) | Red team: a deliberately pessimistic reviewer of plans, bets and a paper's framing; premortem and outside view, at least three testable objections, GO / REVISE / KILL verdicts that send work back to the optimistic explorer, budget extensions only when a milestone is met, and a calibration score for the red team itself |
-| [`research-blueteam`](research-blueteam/SKILL.md) | Blue team: independence protocol, attack checklists by claim type (including the written paper), severities, report template, author response and re-review |
-| [`lean-formal`](lean-formal/SKILL.md) | What makes a Lean 4 formalisation count: it is really compiled (`lean_audit.py verify`); nothing is faked (sorry, custom axioms, native_decide, statements that are `True` or have impossible hypotheses, tactic-redefining macros, local instances); the statement is reviewed, frozen and has a non-vacuity witness; only Lean core, Mathlib and the packages Mathlib pins are used |
-| [`paper-craft`](paper-craft/SKILL.md) | Paper modelling, journal conventions, writing (every rule with a Before → After example), exposition (motivation, "why it holds", idea provenance), the line of thought (results motivated before they are stated, the failed attempt and the clue, the method handed over with when it applies and where it fails; `intro_audit.py` and a read-through), top-journal page layout, data figures and explanatory figures (derivation storyboards, exploratory sweeps, GeoGebra/Desmos command lists; results read off a figure before they are proved, symbol maps and roadmaps with `symbol_map.py`), aesthetic rules, pre-submission checks |
-| [`paper-venue-style`](paper-venue-style/SKILL.md) | House styles of top venues (Annals and JAMS, STOC and FOCS, NeurIPS) learned from 13 widely cited papers: abstract, where the main theorem goes, what the introduction holds, overview and roadmap, section titles, numbering, figures; `style_match.py` checks a LaTeX draft against a family; first-page wireframes and one theorem written three ways |
-| [`model-paper`](model-paper/SKILL.md) | Applied modelling and evaluation papers (modelling contests, multi-criteria rankings such as AHP / entropy / CRITIC / TOPSIS / GRA, forecasts and optimisation on public data): a cell-by-cell data sheet that separates measurements from the authors' rubric scores (`datasheet.py`), a decision audit that asks whether the method changes the answer and how robust it really is (`decision_audit.py`: dominance, baselines, share of all weightings, flip distance, redundant criteria, rubric weight, recommendation vs own scores), the pitfalls referees check, and writing rules with Before → After examples |
-| [`paper-latex`](paper-latex/SKILL.md) | LaTeX typesetting: preamble template, siunitx / booktabs / cleveref, theorem styles, long derivations, TikZ / pgfplots / tikz-cd, chemfig / mhchem, journal classes, common errors; `texlint.py` checks typography and, with `--layout`, page layout |
-| [`paper-data`](paper-data/SKILL.md) | Fetching data and statistics in Python: arXiv, Crossref, OpenAlex, PubChem, UniProt, RCSB PDB, NCBI, OEIS (caching, retries, provenance); bootstrap confidence intervals, fits and confidence bands |
-| [`paper-blender`](paper-blender/SKILL.md) | 3D scientific illustrations rendered with Blender (bpy): molecules, lattices, knots, tensors, with consistent lights, cameras, materials and colors |
+| [`research-os`](research-os/SKILL.md) | **The skill itself** (`SKILL.md` is a short router): the nine-phase research workflow, goal contract `goal.py` with a Stop hook (keeps working until the user's goal is met), research log `rlog.py` (with idea provenance `--origin` → `log/provenance.md`), claims ledger and promotion gate `ledger.py`, the methodology `kb.py` (prior work collected once with every search recorded; own findings written only after a blue-team and a red-team review, and only if significant), nothing deleted `keep.py` (Lean files, figures, simulation runs kept; caches tidied; runs recorded with command, seed and hashes), a one-command session start `state.py start` (checks quietly, then a short state card `STATE.md`; run by a SessionStart hook) with rules that save quota and keep the prompt cache warm, write-guard hook, project setup `rinit.py`, optional upstream skill installer `install_upstream.py`, batched reviews (`references/review.md`), rules, a demo project |
+| [module `redteam`](research-os/modules/redteam/GUIDE.md) | Red team: a deliberately pessimistic reviewer of plans, bets and a paper's framing; premortem and outside view, at least three testable objections, GO / REVISE / KILL verdicts that send work back to the optimistic explorer, budget extensions only when a milestone is met, and a calibration score for the red team itself |
+| [module `blueteam`](research-os/modules/blueteam/GUIDE.md) | Blue team: independence protocol, attack checklists by claim type (including the written paper), severities, report template, author response and re-review |
+| [module `lean`](research-os/modules/lean/GUIDE.md) | What makes a Lean 4 formalisation count: it is really compiled (`lean_audit.py verify`); nothing is faked (sorry, custom axioms, native_decide, statements that are `True` or have impossible hypotheses, tactic-redefining macros, local instances); the statement is reviewed, frozen and has a non-vacuity witness; only Lean core, Mathlib and the packages Mathlib pins are used |
+| [module `math-check`](research-os/modules/math-check/GUIDE.md) | Two different checks for every result (substitute back, domain, boundary, reverse derivation, sampling, units, limits, an independent method, counterexample hunt, logic, recomputation), exact and symbolic computation with sympy and networkx, counterexample hunts and numerical grades, turning a pattern into a falsifiable conjecture, rival explanations, reading a claimed result critically |
+| [module `methods`](research-os/modules/methods/GUIDE.md) | Ways of working: clarifying with the human in rounds of questions with recommended answers, plans with the riskiest step first, root-cause debugging, "done" only with fresh evidence, splitting work across subagents, the smallest complete code change |
+| [module `paper`](research-os/modules/paper/GUIDE.md) | Paper modelling, journal conventions, writing (every rule with a Before → After example), exposition (motivation, "why it holds", idea provenance), the line of thought (results motivated before they are stated, the failed attempt and the clue, the method handed over with when it applies and where it fails; `intro_audit.py` and a read-through), top-journal page layout, data figures and explanatory figures (derivation storyboards, exploratory sweeps, GeoGebra/Desmos command lists; results read off a figure before they are proved, symbol maps and roadmaps with `symbol_map.py`), aesthetic rules, pre-submission checks |
+| [module `venue`](research-os/modules/venue/GUIDE.md) | House styles of top venues (Annals and JAMS, STOC and FOCS, NeurIPS) learned from 13 widely cited papers: abstract, where the main theorem goes, what the introduction holds, overview and roadmap, section titles, numbering, figures; `style_match.py` checks a LaTeX draft against a family; first-page wireframes and one theorem written three ways |
+| [module `model-paper`](research-os/modules/model-paper/GUIDE.md) | Applied modelling and evaluation papers (modelling contests, multi-criteria rankings such as AHP / entropy / CRITIC / TOPSIS / GRA, forecasts and optimisation on public data): a cell-by-cell data sheet that separates measurements from the authors' rubric scores (`datasheet.py`), a decision audit that asks whether the method changes the answer and how robust it really is (`decision_audit.py`: dominance, baselines, share of all weightings, flip distance, redundant criteria, rubric weight, recommendation vs own scores), the pitfalls referees check, and writing rules with Before → After examples |
+| [module `latex`](research-os/modules/latex/GUIDE.md) | LaTeX typesetting: preamble template, siunitx / booktabs / cleveref, theorem styles, long derivations, TikZ / pgfplots / tikz-cd, chemfig / mhchem, journal classes, common errors; `texlint.py` checks typography and, with `--layout`, page layout |
+| [module `data`](research-os/modules/data/GUIDE.md) | Fetching data and statistics in Python: arXiv, Crossref, OpenAlex, PubChem, UniProt, RCSB PDB, NCBI, OEIS (caching, retries, provenance); bootstrap confidence intervals, fits and confidence bands |
+| [module `blender`](research-os/modules/blender/GUIDE.md) | 3D scientific illustrations rendered with Blender (bpy): molecules, lattices, knots, tensors, with consistent lights, cameras, materials and colors |
+
+Each module was a separate skill before 2026-12-22; its text moved unchanged (`tests/install/test_rules_kept.py` checks every rule line). One install now replaces ten own skills and the 23 upstream skills that used to be installed by default: what those were installed for is written, in our own words, into `methods`, `math-check` and the Lean module.
 
 ## research-os at a glance
 
@@ -68,6 +77,8 @@ python $R/rlog.py method --from S03.R01.A2 --name "..." --when "..." --steps "..
 python $R/rlog.py render                # LOG.md, dead-ends.md, methods.md, lessons.md, provenance.md
 python $R/ledger.py add C007 --type lemma --statement "..." --author agent-A
 python $R/ledger.py evidence C007 --kind independent-review --by agent-B --artifact evidence/C007/review.md
+python $R/ledger.py evidence C010,C007,C008 --kind blue-team --by bt-1 --artifact blueteam/BT003-C010.md \
+       --open-critical 0 --open-major 0 --also independent-review   # one session for a bundle (lemmas count twice)
 python $R/ledger.py promote C007      # refused, with the reason recorded, if the gate is not passed
 python $R/goal.py set --goal "<the user's words>" --source "..." --done-when "claim:C007 OR claim:C007=refuted" --done-when "file:paper/main.pdf"
 python $R/goal.py check-stop          # exit 2 while the goal is unmet: the Stop hook runs this at every attempt to stop
@@ -76,7 +87,7 @@ python $R/ledger.py add C009 --type literature --source "Bläser 2003, Thm 1" --
 python $R/generalize.py candidates    # families of similar results and repeated methods, for the synthesizer
 python $R/paper_claims.py paper/main.tex   # claim sentences backed by verified claims, at the size the red team rated
 
-# Long-term memory: a brief is printed when a round opens; curation is prompted every 3 rounds
+# Long-term memory: a brief is printed when a round opens; curation is prompted every 6 rounds, if anything is pending
 python $R/kb.py brief "method to try"   # related pitfalls, dead ends, methods, theorems, cases
 python $R/kb.py pending                 # attempts, lessons and verified claims not yet curated
 python $R/kb.py add theorem --claim C007 --review RT004 --name "..." --statement "..." --hyp "hypothesis 1" \
@@ -86,6 +97,11 @@ python $R/kb.py link KM003 worked-in S03.R01.A2
 python $R/kb.py prior "words"           # before a literature search: what was already found or searched
 python $R/kb.py add search --query "..." --where "arXiv" --found "..."   # record the search
 python $R/kb.py render                  # methodology/HANDBOOK.md, prior/ and own/ pages, METHODOLOGY.md (the map)
+
+# Every session: one command (a SessionStart hook runs it in Claude Code)
+python $R/state.py start               # six checks, failures and counts only, then STATE.md: goal, next step, blockers
+python $R/state.py stable              # the files every request starts with stay byte-stable (prompt cache)
+python $R/state.py quiet -- python $R/ledger.py status   # long output to log/out/, failing lines only
 
 # Keep what the project makes
 python $R/keep.py run --name sweep --seed 3 -- python code/sim.py   # a kept run: command, seed, versions, outputs
@@ -130,7 +146,7 @@ python $R/ledger.py calibration         # Brier score of the credences
   drafts are kept (`keep.py`). The hook blocks `rm`, `git clean`, `git reset --hard` and `find -delete` on
   them; `keep.py check` and the Stop hook catch anything that went missing anyway; caches go through
   `keep.py tidy` and files in the way through `keep.py archive`. Example:
-  `python research-os/examples/methodology-demo/run_demo.py /tmp/methodology-demo`.
+  `python extras/research-os/examples/methodology-demo/run_demo.py /tmp/methodology-demo`.
 - Methodology entries must cite real log or ledger ids; a theorem's credibility is read live from the
   ledger, with a warning if it is refuted; a new project starts with 29 seed entries (proof heuristics,
   common failure modes, frequently used theorems). Search uses Python's built-in SQLite full-text index
@@ -140,7 +156,7 @@ python $R/ledger.py calibration         # Brier score of the credences
   attempt, a reference); `rlog.py render` collects them with the figures into `log/provenance.md`, which the
   paper's motivation and "how we found this" remarks are written from. Nothing is invented: a missing
   origin is shown as "(not recorded)".
-- Full example: `python research-os/examples/strassen-demo/run_demo.py /tmp/strassen-demo` (2×2 matrix
+- Full example: `python extras/research-os/examples/strassen-demo/run_demo.py /tmp/strassen-demo` (2×2 matrix
   multiplication: successes, failures, three refused promotions, curation into a handbook).
 - Two temperaments (`research-os/references/roles.md`): the main agent is optimistic by role (at least
   three candidate approaches including a long shot, never dropping an idea for being "risky", free probes
@@ -152,155 +168,129 @@ python $R/ledger.py calibration         # Brier score of the credences
   from, how to choose when stuck, when to widen or narrow scope): `research-os/references/thinking.md`.
   These tools do not make the model cleverer. They lay out the steps of thinking, keep what was learned,
   and make self-assessment checkable.
-- Self-test: `python research-os/tests/test_tools.py` (104 checks), `python research-os/tests/test_keep.py`
-  (33 checks: kept files, tidy, archive, runs, the hook, migration) and `python research-os/tests/test_bets.py`
+- Reviews (`research-os/references/review.md`): inside a round only light checks; at a milestone one
+  blue-team session per bundle (a theorem and the lemmas it uses), theorems with their separate independent
+  review; a re-review reads only the changes; after two re-reviews with an issue open the loop stops and the
+  state card says so. On a sample project of 24 rounds this takes the review sessions from 58 to 28
+  (`extras/research-os/examples/review-load/`), with every check the old flow made still made
+  (`tests/research-os/test_review.py`).
+- Self-test: `python tests/research-os/test_tools.py` (104 checks), `python tests/research-os/test_keep.py`
+  (33 checks: kept files, tidy, archive, runs, the hook, migration) and `python tests/research-os/test_bets.py`
   (50 checks: budgets, verdicts, rebuttal probes, parking, the hard cap, the exploration warning).
 
-### Integrated upstream skills
+### Upstream skills (optional)
 
 The 23 repositories the owner listed were each checked (existence, licence, version); see
 [`research-os/references/integrations.md`](research-os/references/integrations.md). This repository does
-**not** contain their files: `research-os/scripts/install_upstream.py` installs them from the original
-repositories at the commits pinned in `upstream.lock.json` (23 by default, 39 with `--all`). Their methods
-are summarised in our own words in [`methodology.md`](research-os/references/methodology.md).
+**not** contain their files, and research-os no longer needs them: what the 23 default ones were installed
+for is written, in our own words, into the `methods`, `math-check` and `lean` modules (the table is in
+`integrations.md`). `research-os/scripts/install_upstream.py` still installs the originals at pinned commits
+for anyone who wants them; each installed skill adds its description to every request.
 
 ## Example figures (all generated by scripts in this repository)
 
 Every figure and layout rule comes with an example figure and its code, as a template for an AI to imitate.
-Full index: [`paper-craft/references/figures/gallery.md`](paper-craft/references/figures/gallery.md);
-aesthetic rules: [`aesthetic-principles.md`](paper-craft/references/figures/aesthetic-principles.md);
-explanatory figures: [`explanatory-figures.md`](paper-craft/references/figures/explanatory-figures.md).
+Full index: [`research-os/modules/paper/references/figures/gallery.md`](research-os/modules/paper/references/figures/gallery.md);
+aesthetic rules: [`aesthetic-principles.md`](research-os/modules/paper/references/figures/aesthetic-principles.md);
+explanatory figures: [`explanatory-figures.md`](research-os/modules/paper/references/figures/explanatory-figures.md).
 
 | | | |
 |---|---|---|
-| ![](paper-craft/gallery/images/g15_derivation_storyboard.png) Derivation storyboard: why H_n − ln n converges | ![](paper-craft/gallery/images/g16_exploration_sweep.png) Exploration: finding the 1/(2n) and −1/(12n²) terms | ![](paper-craft/gallery/images/g01_before_after_lines.png) Before / after |
-| ![](paper-craft/gallery/images/g02_hero_multipanel.png) Nature main figure | ![](paper-craft/gallery/images/g03_show_the_data.png) Show the distribution | ![](paper-craft/gallery/images/g08_math_tensor.png) Mathematics: the 3×3 matrix multiplication tensor |
-| ![](paper-latex/gallery/ex06_math_layout.png) LaTeX theorem layout | ![](paper-data/gallery/ex02_fit_bootstrap.png) Fit + bootstrap | ![](paper-blender/gallery/tensor_cube.png) Blender tensor cube |
+| ![](extras/paper/gallery/images/g15_derivation_storyboard.png) Derivation storyboard: why H_n − ln n converges | ![](extras/paper/gallery/images/g16_exploration_sweep.png) Exploration: finding the 1/(2n) and −1/(12n²) terms | ![](extras/paper/gallery/images/g01_before_after_lines.png) Before / after |
+| ![](extras/paper/gallery/images/g02_hero_multipanel.png) Nature main figure | ![](extras/paper/gallery/images/g03_show_the_data.png) Show the distribution | ![](extras/paper/gallery/images/g08_math_tensor.png) Mathematics: the 3×3 matrix multiplication tensor |
+| ![](extras/latex/gallery/ex06_math_layout.png) LaTeX theorem layout | ![](extras/data/gallery/ex02_fit_bootstrap.png) Fit + bootstrap | ![](extras/blender/gallery/tensor_cube.png) Blender tensor cube |
 
-**One theorem in three layouts** ([`paper-venue-style/examples/ekr/`](paper-venue-style/examples/ekr/)): a
+**One theorem in three layouts** ([`extras/venue/examples/ekr/`](extras/venue/examples/ekr/)): a
 weak first draft (9 structure checks flagged), the pure-mathematics journal house style and the STOC/FOCS
 house style, each checked by `style_match.py` against patterns recorded from 13 top-venue papers.
 
-![three layouts](paper-venue-style/gallery/specimen-first-pages.png)
-![first-page blueprints](paper-venue-style/gallery/page-one-blueprints.png)
+![three layouts](extras/venue/gallery/specimen-first-pages.png)
+![first-page blueprints](extras/venue/gallery/page-one-blueprints.png)
 
-**A whole paper, before and after** ([`paper-craft/examples/before-after/`](paper-craft/examples/before-after/)):
+**A whole paper, before and after** ([`extras/paper/examples/before-after/`](extras/paper/examples/before-after/)):
 the same two-page paper on Mantel's theorem as an unguided first draft (63 language hits, 12 design
 findings) and after the language, layout and design rules (none).
 
-![before](paper-craft/gallery/images/before-after-before.png)
-![after](paper-craft/gallery/images/before-after-after.png)
+![before](extras/paper/gallery/images/before-after-before.png)
+![after](extras/paper/gallery/images/before-after-after.png)
 
-**A line of thought a reader can follow** ([`paper-craft/examples/line-of-thought/`](paper-craft/examples/line-of-thought/)):
+**A line of thought a reader can follow** ([`extras/paper/examples/line-of-thought/`](extras/paper/examples/line-of-thought/)):
 the same theorem as an unguided model writes it (lemmas stacked with no motivation, no failed attempt, no
 idea in words, nothing reusable; 17 findings of `intro_audit.py`) and as a line of thought (why per-vertex
 bounds fail on the star, why the bound lives on edges, the proof step by step, and the method handed over:
 a bound for graphs with few triangles per edge, a triangle finder, and where it stops working; none).
 
-![jumpy](paper-craft/gallery/images/line-of-thought-jumpy.png)
-![flowing](paper-craft/gallery/images/line-of-thought-flowing.png)
+![jumpy](extras/paper/gallery/images/line-of-thought-jumpy.png)
+![flowing](extras/paper/gallery/images/line-of-thought-flowing.png)
 
-**See first, derive second** ([`paper-craft/examples/symbol-map/`](paper-craft/examples/symbol-map/)): the
+**See first, derive second** ([`extras/paper/examples/symbol-map/`](extras/paper/examples/symbol-map/)): the
 SIR epidemic peak and vaccination threshold, first as formulas with eleven symbols scattered and no figure
 (23 findings of `intro_audit.py`, 8 of `symbol_map.py check`), then read off a simulation plotted against
 the susceptible share, with a roadmap whose arrows carry the symbols, a symbol map (what each quantity is,
 where it comes from, what it feeds) that the derivation builds box by box, and one figure style (none).
 
-![before](paper-craft/gallery/images/symbol-map-before.png)
-![after](paper-craft/gallery/images/symbol-map-after.png)
+![before](extras/paper/gallery/images/symbol-map-before.png)
+![after](extras/paper/gallery/images/symbol-map-after.png)
 
 ## Contents
 
 ```
-research-os/
-├── SKILL.md                       # entry: nine phases, the round loop, write rules, verification levels, when to ask
-├── references/                    # project-layout / research-log / roles / write-rules / verification / computation / thinking / knowledge / methodology / integrations
-├── scripts/                       # rinit.py, rlog.py, bets.py, goal.py, stop_gate.py, generalize.py, paper_claims.py, ledger.py, kb.py, keep.py, guard_writes.py, lean_audit.py, install_upstream.py, _store.py, seeds/
-├── templates/project/             # every file of a new project: CLAUDE.md, AGENTS.md, GEMINI.md, policy.toml, RESEARCH.md, hooks, red-team, blue-team and librarian subagents, …
-├── upstream.lock.json             # upstream skill list (pinned commits, licences, purpose)
-├── examples/strassen-demo/        # runnable example project
-├── examples/methodology-demo/     # the folder rules: a deletion caught, a run kept, a search reused, a routine result refused
-└── tests/test_tools.py, test_bets.py, test_goal.py, test_integrity.py, test_keep.py, lean_e2e.py
-research-redteam/                  # SKILL.md, templates/redteam-review.md
-research-blueteam/                 # SKILL.md, templates/ (blue-team report, claim card, round entry)
-lean-formal/                       # SKILL.md
+research-os/                       # the one skill: install this folder
+├── SKILL.md                       # a short router: start, phases and what to read at each, modules, rules, reviews, quota
+├── references/                    # workflow (full text) / review (when reviews run) / budget (quota and cache) / project-layout /
+│                                  # research-log / roles / write-rules / verification / computation / thinking / knowledge /
+│                                  # generalization / persistence / integrity / methodology / integrations
+├── scripts/                       # rinit.py, state.py, rlog.py, bets.py, goal.py, stop_gate.py, generalize.py, paper_claims.py,
+│                                  # ledger.py, kb.py, keep.py, guard_writes.py, lean_audit.py, install_upstream.py, _store.py, seeds/
+├── templates/project/             # every file of a new project: CLAUDE.md, AGENTS.md, GEMINI.md, policy.toml, RESEARCH.md,
+│                                  # hooks, red-team, blue-team, synthesizer, librarian and reader subagents, …
+├── upstream.lock.json             # optional upstream skills (pinned commits, licences, purpose)
+└── modules/                       # each module: GUIDE.md (read on entering its phase) + its references, scripts, templates
+    ├── methods/                   # clarify, plan, run, debug, finish, subagents, smallest change
+    ├── math-check/                # checking methods A-K, exact and symbolic computation, counterexamples, conjectures
+    ├── lean/                      # GUIDE.md (rules, freeze, audit), references/proving.md (technique)
+    ├── blueteam/  redteam/        # review rules and report templates
+    ├── paper/                     # references/ (journals, writing, design, figures), templates/, styles/, scripts/
+    │                              # (figstyle, design_audit, ref_audit, package_check, storyboard, check_figure, cvd_check,
+    │                              # intro_audit, symbol_map, pdf_audit, make_mplstyles)
+    ├── venue/                     # house styles, corpus, data/corpus.json, scripts/style_match.py
+    ├── model-paper/               # references/, scripts/datasheet.py + decision_audit.py, examples/suppliers/
+    ├── latex/                     # references/, templates/preamble.tex, examples/ex01–ex07, scripts/texlint.py + proselint.py
+    ├── data/                      # references/, scripts/fetch.py + analysis.py, examples/ex01–ex03
+    └── blender/                   # references/aesthetics-3d.md, scripts/scistudio.py, examples/
 
-paper-craft/
-├── SKILL.md                       # entry: workflow and file index
-├── references/
-│   ├── aesthetics.md              # top journals' aesthetics compared
-│   ├── journals/                  # each journal's structure, figure rules, aesthetics and highlights (with official sources)
-│   │   └── quick-specs.md         # one-page summary: figure widths, font sizes, panel labels, length, AI policy
-│   ├── writing/                   # paper modelling, exposition, layout, language (checkable rules L1–L15), section by
-│   │                              # section, style, mathematical writing, field conventions, checklist, examples.md
-│   ├── design/paper-design.md     # one design for the whole paper: typeface, widths, colour roles, rhythm (rules D1–D10)
-│   └── figures/                   # design principles, explanatory figures, symbol maps and roadmaps, aesthetic rules, gallery, color, tools,
-│                                  # image integrity and statistics, graphical abstracts
-├── templates/                     # outline, cover letter, response to reviewers, design.toml (design brief); LaTeX: amsart / REVTeX / generic / TikZ
-├── styles/                        # matplotlib .mplstyle per journal
-├── scripts/
-│   ├── figstyle.py                # journal styles + exact column widths + automatic panel labels + vector export + critique()
-│   ├── design_audit.py            # checks figures, source and PDF against the design brief (fonts, widths, palette, rhythm)
-│   ├── ref_audit.py               # references exist (matched against a lookup), are cited, and are cited as proved only if proved
-│   ├── package_check.py           # a submission archive checked unpacked in a clean folder: build, sorry, code names, links, versions
-│   ├── storyboard.py              # step-by-step derivation figures: panels, labelled arrows, callouts, caption skeleton
-│   ├── check_figure.py            # checks an exported PDF/PNG: size, font embedding, resolution
-│   ├── cvd_check.py               # color-blindness simulation (Machado 2009) + grayscale preview + palette distinctness
-│   ├── make_mplstyles.py          # regenerates the .mplstyle files from the figstyle table
-│   ├── intro_audit.py             # line of thought: lead-ins, stacked results, bridges, Figure 1, idea, method handed over,
-│   │                              # results seen before stated, symbol map, roadmap, unread figures (I1-I21)
-│   ├── symbol_map.py              # symbol map and roadmap figures, the matching notation table, map vs paper check (M1-M4)
-│   └── pdf_audit.py               # audits the finished PDF: references vs lookups, build traces, overclaims, intro, method, A1-A16
-├── gallery/                       # 16 example figures (images/) and their scripts (scripts/)
-├── examples/example_multipanel.py # three-panel example figure
-├── examples/before-after/         # one short paper (Mantel's theorem) as a first draft and after the rules, with checker counts
-├── examples/line-of-thought/      # the same theorem written as stacked results and as a line of thought
-└── examples/symbol-map/           # one model told in formulas, then seen first with a roadmap and a symbol map
+extras/                            # not installed: pictures, sample papers and demos
+├── paper/gallery/                 # 16 example figures (images/) and their scripts (scripts/)
+├── paper/examples/                # before-after, line-of-thought, symbol-map (sources, PDFs, build scripts)
+├── venue/                         # gallery/, examples/ekr/ (one theorem three ways), make_gallery.py
+├── latex/gallery/  data/gallery/  blender/gallery/
+└── research-os/                   # figures/, examples/: strassen-demo, methodology-demo, session-start, review-load
 
-paper-venue-style/
-├── SKILL.md                       # procedure, the rules in one screen, limits
-├── references/house-styles.md     # rules per family with the evidence for each, and the pictures
-├── references/corpus.md           # the 13 papers one by one, and the venue rules read
-├── data/corpus.json               # the recorded structure of each paper
-├── scripts/style_match.py         # checks a LaTeX draft against a family (V1–V13)
-├── scripts/make_gallery.py        # draws gallery/*.png from the data
-├── examples/ekr/                  # one theorem as a weak draft, in journal style and in conference style
-└── tests/test_style_match.py
-
-model-paper/
-├── SKILL.md                       # procedure for modelling and evaluation papers, finish rule
-├── references/                    # mcdm-pitfalls.md, writing.md (Before -> After), data.md
-├── scripts/datasheet.py           # data sheet checks S1-S6, wide matrix, LaTeX table with rubric cells marked
-├── scripts/decision_audit.py      # D1-D7: dominance, baselines, weight-space share, flip distance, redundancy, rubric, claims
-├── examples/suppliers/            # a draft data sheet, the corrected one, and the audits
-└── tests/test_model_tools.py
-
-paper-latex/                       # SKILL.md, references/, templates/preamble.tex, examples/ex01–ex07, gallery/, scripts/texlint.py + proselint.py
-paper-data/                        # SKILL.md, references/, scripts/fetch.py + analysis.py, examples/ex01–ex03, gallery/
-paper-blender/                     # SKILL.md, references/aesthetics-3d.md, scripts/scistudio.py, examples/, gallery/
+tests/                             # not installed: research-os/, paper/, venue/, model-paper/, install/ (clean install, rules kept)
 ```
 
 ## Installation
 
-- **Claude Code**: copy the ten folders (`research-os/`, `research-redteam/`, `research-blueteam/`, `lean-formal/`,
-  `paper-craft/`, `paper-venue-style/`, `model-paper/`, `paper-latex/`, `paper-data/`, `paper-blender/`) to `~/.claude/skills/` (personal) or to a
-  project's `.claude/skills/`. Keep them side by side, or the relative paths between them break.
-- Upstream skills (optional): `python research-os/scripts/install_upstream.py --list` shows the list; then install.
+- **Claude Code**: copy the one folder `research-os/` to `~/.claude/skills/` (personal) or to a project's
+  `.claude/skills/`. Nothing else is needed; `extras/` and `tests/` stay in the repository.
+  `python tests/install/test_install.py` copies it alone into an empty skills folder and checks that every
+  module, script and reference works from there.
+- Upstream skills (optional, not needed): `python research-os/scripts/install_upstream.py --list`.
 - Lean (optional): elan + Mathlib (`lake new formal math`); `claude mcp add lean-lsp uvx lean-lsp-mcp`;
   on Linux also bubblewrap, for the sandboxed kernel replay (`apt-get install bubblewrap`).
   Without Lean installed, formal evidence cannot be recorded: `lean_audit.py verify` reports NOT COMPILED.
-  `python research-os/tests/lean_e2e.py` checks the Lean audit against your installed Lean.
-- **Claude.ai**: zip each folder separately and upload it under Settings → Capabilities → Skills.
+  `python tests/research-os/lean_e2e.py` checks the Lean audit against your installed Lean.
+- **Claude.ai**: zip the `research-os` folder and upload it under Settings → Capabilities → Skills.
 - Python dependencies: `pip install -r requirements.txt`
-- LaTeX (paper-latex): TeX Live, with newtx, microtype, siunitx, booktabs, cleveref, pgfplots, tikz-cd,
+- LaTeX (latex module): TeX Live, with newtx, microtype, siunitx, booktabs, cleveref, pgfplots, tikz-cd,
   chemfig, mhchem, tcolorbox.
-- Blender (paper-blender): `pip install bpy` (the Python version is tied to the Blender version), or run
+- Blender (blender module): `pip install bpy` (the Python version is tied to the Blender version), or run
   `blender -b -P script.py` inside Blender.
 
 ## Quick start with the figure tools
 
 ```python
-import sys; sys.path.insert(0, "paper-craft/scripts")
+import sys; sys.path.insert(0, "research-os/modules/paper/scripts")
 from figstyle import use_journal, new_figure, label_panels, save
 
 use_journal("nature")                       # nature | science | cell | aps | acs | pnas | springer | math
@@ -311,15 +301,15 @@ save(fig, "fig1")                           # fig1.pdf + fig1.png (600 dpi)
 ```
 
 ```bash
-python paper-craft/scripts/check_figure.py fig1.pdf --journal nature
-python paper-craft/scripts/cvd_check.py fig1.png
-python paper-craft/scripts/cvd_check.py --palette "#0072B2,#D55E00,#009E73"
-python paper-latex/scripts/texlint.py --layout paper.tex     # typography + page layout
-python paper-latex/scripts/proselint.py paper.tex            # language rules (stock phrases, hidden steps, ...)
-python paper-craft/scripts/design_audit.py --brief design.toml --paper paper.pdf --tex paper.tex --figures figs/*.pdf
+python research-os/modules/paper/scripts/check_figure.py fig1.pdf --journal nature
+python research-os/modules/paper/scripts/cvd_check.py fig1.png
+python research-os/modules/paper/scripts/cvd_check.py --palette "#0072B2,#D55E00,#009E73"
+python research-os/modules/latex/scripts/texlint.py --layout paper.tex     # typography + page layout
+python research-os/modules/latex/scripts/proselint.py paper.tex            # language rules (stock phrases, hidden steps, ...)
+python research-os/modules/paper/scripts/design_audit.py --brief design.toml --paper paper.pdf --tex paper.tex --figures figs/*.pdf
 ```
 
-Or use the style alone: `plt.style.use("paper-craft/styles/nature.mplstyle")`.
+Or use the style alone: `plt.style.use("research-os/modules/paper/styles/nature.mplstyle")`.
 
 ## How reliable the numbers are
 
@@ -335,11 +325,11 @@ and only demonstrate layout; the benzene molecule uses ideal geometry; the writi
 
 The skill suite is open source under the [Apache License 2.0](LICENSE) (see also `NOTICE`). You may use,
 change and redistribute it, also commercially, provided you keep the licence and notices and say what you
-changed; the licence also grants a patent licence from each contributor. Each skill folder carries its own
-copy of `LICENSE`, so a folder copied on its own stays correctly licensed.
+changed; the licence also grants a patent licence from each contributor. The `research-os` folder carries
+its own copy of `LICENSE`, so the installed skill stays correctly licensed.
 
 Journal conventions are summaries of each journal's public author guidelines, with links to the originals;
-the top-venue study (`paper-venue-style`) describes the structure of published papers in our own words and
+the top-venue study (the venue module) describes the structure of published papers in our own words and
 reproduces none of their text or figures. No code from the upstream repositories is included: they are
 installed from their original locations, under their own licences, by `install_upstream.py`. References
 and credits are in `CREDITS.md`.
@@ -348,11 +338,12 @@ and credits are in `CREDITS.md`.
 
 Issues and pull requests are welcome. Before you open a pull request:
 
-1. Run the tests of the skills you changed: `python research-os/tests/test_tools.py`,
-   `test_bets.py`, `test_goal.py`, `test_integrity.py`, `test_keep.py`; `python paper-craft/tests/test_design_tools.py`,
-   `test_integrity_tools.py`, `test_pdf_audit.py`, `test_intro_audit.py`, `test_symbol_map.py`; `python paper-venue-style/tests/test_style_match.py`;
-   `python model-paper/tests/test_model_tools.py`; and, if you touched the
-   Lean audit and have Lean installed, `python research-os/tests/lean_e2e.py`.
+1. Run the tests of the parts you changed: `python tests/install/test_install.py` and
+   `tests/install/test_rules_kept.py`; `python tests/research-os/test_tools.py`,
+   `test_bets.py`, `test_goal.py`, `test_integrity.py`, `test_keep.py`, `test_state.py`, `test_review.py`; `python tests/paper/test_design_tools.py`,
+   `test_integrity_tools.py`, `test_pdf_audit.py`, `test_intro_audit.py`, `test_symbol_map.py`; `python tests/venue/test_style_match.py`;
+   `python tests/model-paper/test_model_tools.py`; and, if you touched the
+   Lean audit and have Lean installed, `python tests/research-os/lean_e2e.py`.
 2. Write instructions in plain English, one rule per sentence, with an example where a rule is easy to
    misread. Every rule that can be checked by a script should be.
 3. Do not add text, figures or code copied from papers, books or other repositories. Summarise in your own

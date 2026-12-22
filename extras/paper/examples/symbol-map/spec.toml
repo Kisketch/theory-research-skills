@@ -1,0 +1,87 @@
+# The quantities of the worked example (an SIR epidemic and a vaccination target), for symbol_map.py:
+#   python research-os/modules/paper/scripts/symbol_map.py draw spec.toml -o fig-symbols
+# kind: data (measured), parameter (fitted or chosen), assumption (modelling choice), derived, output (a result).
+# 'from' lists the quantities a derived one is built from; 'eq' is the label of the equation that builds it.
+
+[[symbol]]
+id = "c"
+tex = 'c'
+meaning = "contacts per person per day"
+kind = "data"
+source = "contact survey"
+
+[[symbol]]
+id = "q"
+tex = 'q'
+meaning = "chance a contact transmits"
+kind = "parameter"
+source = "fitted to early growth"
+
+[[symbol]]
+id = "D"
+tex = 'D'
+meaning = "days a case stays infectious"
+kind = "data"
+source = "clinical follow-up"
+
+[[symbol]]
+id = "beta"
+tex = '\beta'
+meaning = "infections caused per case per day"
+kind = "derived"
+eq = "eq:beta"
+from = ["c", "q"]
+
+[[symbol]]
+id = "gamma"
+tex = '\gamma'
+meaning = "recoveries per case per day"
+kind = "derived"
+eq = "eq:gamma"
+from = ["D"]
+
+[[symbol]]
+id = "R0"
+tex = 'R_0'
+meaning = "cases from one case when all are susceptible"
+kind = "derived"
+eq = "eq:R0"
+from = ["beta", "gamma"]
+
+[[symbol]]
+id = "N"
+tex = 'N'
+meaning = "population size"
+kind = "data"
+source = "census"
+
+[[symbol]]
+id = "mix"
+tex = 'SI/N'
+meaning = "contacts that can transmit"
+kind = "assumption"
+source = "homogeneous mixing (A1)"
+
+[[symbol]]
+id = "Reff"
+tex = 'R_e(t)'
+meaning = "cases per case at time $t$"
+kind = "derived"
+eq = "eq:Reff"
+from = ["R0", "mix", "N"]
+
+[[symbol]]
+id = "pc"
+tex = 'p_c'
+meaning = "share to vaccinate to stop growth"
+kind = "output"
+eq = "eq:pc"
+from = ["R0"]
+
+[[symbol]]
+id = "peak"
+tex = 'S^*/N'
+meaning = "susceptible share at the peak"
+kind = "output"
+eq = "eq:peak"
+from = ["Reff"]

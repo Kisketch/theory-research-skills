@@ -43,8 +43,9 @@ and lifts them.
 
 ## Cadence and enforcement
 
-- `rlog.py` reminds you when `review_every` rounds (policy.toml `[generalize]`, default 4) have closed
-  since the last synthesis review. Hand the work to the `synthesizer` subagent.
+- `rlog.py` reminds you when `review_every` rounds (policy.toml `[generalize]`, default 6) have closed
+  since the last synthesis review and `generalize.py` finds an uncovered family or a repeated method; with
+  nothing to generalize no review is due. Hand the work to the `synthesizer` subagent.
 - `generalize.py review` refuses a review that proposes nothing unless it says, in a sentence, why the
   families found have no useful common form.
 - The red team asks at each review whether a bet is re-proving something a general lemma would give; the

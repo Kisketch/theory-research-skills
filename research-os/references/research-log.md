@@ -51,7 +51,7 @@ Optional flags on `attempt`:
 | `--tag` (repeatable) | Search words; use `--tag move:<name>` for the thinking move (specialize, generalize, analogy, ...), see `thinking.md`. |
 
 The paper's motivation remarks ("why we considered this", "how this was found") are drawn from `--origin`
-and from the figures recorded with `--artifact`; see `../../paper-craft/references/writing/exposition.md`.
+and from the figures recorded with `--artifact`; see `../modules/paper/references/writing/exposition.md`.
 An attempt without `--origin` leaves the paper nothing to say about where its idea came from, so record
 `--origin` whenever the source is known.
 
@@ -132,4 +132,4 @@ S02.R01  goal: find a rank-6 decomposition of 2×2 matrix multiplication   hypot
   summary: rank 7 is exact; stop searching for rank 6     next: S03 write the exact verification of Strassen's construction
 ```
 
-The full runnable version is in `examples/strassen-demo/`.
+The full runnable version is in `extras/research-os/examples/strassen-demo/`.

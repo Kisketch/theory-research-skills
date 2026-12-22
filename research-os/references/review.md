@@ -1,0 +1,72 @@
+# When reviews run: few, batched, never twice on the same thing
+
+A fresh-context review (blue team, red team, independent review, synthesizer, librarian) is the most
+expensive thing a project does: a new agent reads the claim, the proof and the code from the start. This file
+says when each one runs. The gate itself is unchanged: `ledger.py promote` still needs every evidence kind in
+`policy.toml`, and an own finding still enters the methodology only through the write chain (blue team, then a
+red-team significance review with verdict `keep`). What changed is how many sessions it takes to supply them.
+
+## 1. Every trigger, and what happens to it
+
+| Trigger | Before | Now | Why it is safe |
+|---|---|---|---|
+| Blue team on a claim | one session per claim, at every promotion | one session per **bundle**: a theorem and the lemmas it uses, at a milestone (`ledger.py evidence C010,C011,C012 ...`) | each claim still gets its own record tied to its own statement hash; a later change to one voids that one only |
+| Independent review of a lemma or computation | a second fresh session that reads every line | the blue-team session that read every line records it too (`--also independent-review`), only if its report has 0 open critical and 0 open major | the blue team reads every line anyway; theorems and nonexistence claims still need two separate sessions |
+| Blue-team re-review after a fix | a full new review of everything; no limit on rounds | reads only the issues and the files changed since the last report; after `max_fix_rounds` (2) re-reviews with an open critical or major issue the loop stops | the claim stays unpromoted; `state.py` lists it under Blockers with what is open |
+| Red team on a bet | after 1 free round; every re-review needs 3 new objections | after 2 free rounds; a re-review reads only what changed and needs 1 objection | the first review still needs 3; KILL, park and the hard cap are unchanged |
+| Synthesizer | every 4 closed rounds, whatever happened | every 6 closed rounds, and only when `generalize.py` finds an uncovered family or a repeated method | with nothing to generalize the review would only reread the same results |
+| Librarian (curation) | every 3 closed rounds when items are pending | every 6 closed rounds when items are pending, run together with the synthesizer | the items wait in `kb.py pending`; nothing is lost by distilling them in one pass |
+| Red team on the plan (P2), on the paper (P8), significance review before a methodology write | at those points | unchanged | these are milestones already, and the write chain is the user's rule |
+
+## 2. During a step: light checks only
+
+Inside a round the explorer checks its own work cheaply and keeps going:
+
+- the two different checks of `../modules/math-check/GUIDE.md` section 1 (substitute back, a small case, a
+  limit, an exact recomputation), recorded in the attempt;
+- the project's fast scripts (exact-check scripts with asserts, a bounded counterexample search);
+- `ledger.py evidence ... --kind self-check` and the exact checks.
+
+No subagent review runs inside a round. A new lemma stays `open` in the ledger until its bundle is reviewed.
+
+## 3. At a milestone: the full chain, once
+
+A milestone is the end of a step (its check passes), a bet's milestone, a claim the paper or another
+project needs now, or the end of a session with verified work to keep. Then, in this order:
+
+1. Bundle the claims ready together: the main claim and every open lemma it depends on.
+2. One blue-team session reviews the bundle (and, for lemmas and computations, records the independent
+   review with `--also` when it read every line).
+3. Theorems and nonexistence claims get their separate independent review, in parallel with step 2.
+4. Fix what was found; the re-review reads only the changed files and the open issues (section 4).
+5. Promote. Then, for an own finding worth keeping, the red-team significance review (the write chain).
+6. If the synthesizer or the librarian is due (`STATE.md` says so), run them now, together.
+
+## 4. Re-reviews read only what changed
+
+Give the re-reviewer the previous report, the author's responses and the list of files changed since that
+report (`git diff --stat` between the two). It marks each earlier issue resolved or open and reviews the
+changed lines and anything that depends on them. It does not redo the attacks that found nothing on
+unchanged material. If the statement changed (`ledger.py restate`), the claim's evidence is void and it is a
+new review, as before.
+
+The ledger never needs a review to be repeated on unchanged content: evidence stays valid while the
+statement hash and the artifact hashes are the same. Do not ask for a review of a claim whose evidence is
+still live.
+
+## 5. When the fix loop stops
+
+After `max_fix_rounds` re-reviews (policy `[review]`, default 2) the latest report still has an open critical
+or major issue: stop fixing. Write the open issues in the round summary (`--summary`), leave the claim
+unpromoted, and work on something else or ask the human. Three rounds of fixes that did not converge mean the
+proof or the statement needs rethinking, not another patch (`../modules/methods/GUIDE.md` section 4).
+
+## 6. What still gets caught
+
+Every check the old flow made still happens before anything is promoted or written into the methodology:
+each claim's statement is attacked by a fresh-context blue team, theorems are read line by line by a second
+independent session, a statement changed after review loses its evidence, a report with open issues blocks
+promotion, a bet past its free rounds is reviewed before more rounds go to it. What no longer happens is a
+review after every small step, a second session reading a lemma that the blue team has already read line by
+line, a full re-review of unchanged material, and a synthesis pass with nothing to synthesize.
+`tests/research-os/test_review.py` (in the repository) checks each of these in both directions.

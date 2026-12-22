@@ -17,18 +17,21 @@ If a user request conflicts with a rule here, MUST NOT silently pick one: state 
    session-limit). In Claude Code a Stop hook enforces this.
 4. MUST NOT replace or narrow the goal yourself; only the human can (`--by human:<name>`).
 
-## A. Session start (do all six, in order, before any other work)
+## A. Session start (before any other work)
 
-1. Run `python $R/rlog.py check && python $R/ledger.py check && python $R/kb.py check && python $R/bets.py check && python $R/goal.py check && python $R/keep.py check`.
-   If any line says ERROR, fix it or report it to the human before doing anything else.
-2. Read, in this order: `RESEARCH.md`; `plan/plan.md`; the "Quick reference" section of
-   `methodology/HANDBOOK.md`; `METHODOLOGY.md` (the map of the whole folder); the last 30 lines of
-   `log/LOG.md`; `results/INDEX.md`.
-3. Run `python $R/kb.py brief "<goal of the current step>"` and read every pitfall and dead end it lists.
-4. Run `python $R/bets.py status`. A blocked bet needs its next action (a red-team review, your response,
-   or a close) before any other work on it.
-5. Run `python $R/goal.py next`. Work on the first unmet criterion it names.
-6. Say in one or two sentences which step and round you are continuing and what you will try first, then
+Paths such as `modules/lean/GUIDE.md` or `references/review.md` "in the research-os skill" are inside the folder
+named in `tools/research-os/SKILL_PATH`.
+
+1. Run `python $R/state.py start`. In Claude Code the SessionStart hook has already run it and its output is
+   in your context; do not run it twice. It runs every check, prints only failures and counts (the full
+   output is in `log/start-report.txt`), and ends with `STATE.md`: the goal, where the work is, the next
+   step, the blockers and the last round summaries. Fix every FAIL line, or report it to the human, first.
+2. Work on **Next** in `STATE.md`. Read other files only when the step needs them: `RESEARCH.md` for the
+   definitions, `log/dead-ends.md` before retrying a route, `kb.py brief "<goal>"` when a round opens (it
+   prints automatically), `methodology/prior/` through `kb.py prior` before any literature search.
+3. A bet listed under **Blockers** needs its next action (a red-team review, your response, or a close)
+   before any other work on it; curation or a synthesis review listed there goes to its subagent.
+4. Say in one or two sentences which step and round you are continuing and what you will try first, then
    start it in the same turn.
 
 ## B. Record everything, including failures
@@ -75,7 +78,7 @@ If a user request conflicts with a rule here, MUST NOT silently pick one: state 
 
 ## D2. Two roles: you are the optimistic explorer, the red team is the pessimist
 
-Full rules: `references/roles.md` in the research-os skill, and the research-redteam skill.
+Full rules: `references/roles.md` and `modules/redteam/GUIDE.md` in the research-os skill.
 
 1. Before choosing a direction, write at least three candidate approaches, one of them a long shot
    (p below 0.2, large payoff if it works). MUST NOT drop an approach only because it seems risky or hard.
@@ -119,7 +122,7 @@ Full rules: `references/roles.md` in the research-os skill, and the research-red
 
 ## E. Curate the methodology (methodology/README.md)
 
-1. Every 3 closed rounds (`consolidate_every` under `[knowledge]` in `policy.toml`) `rlog.py` prints a
+1. Every 6 closed rounds with items pending (`consolidate_every` under `[knowledge]` in `policy.toml`) `rlog.py` prints a
    reminder. Hand the work to the `librarian` subagent, or do it yourself.
 2. Procedure: run `kb.py pending`; turn each item into a case, a method, a theorem (with every hypothesis,
    when it applies, where it was used, what it unlocked) or a pitfall, or skip it with `kb.py skip <id> --why "..."`;
@@ -167,9 +170,30 @@ Full rules: `references/roles.md` in the research-os skill, and the research-red
    from the claim's author.
 2. Before promotion, a blue team in a fresh context reviews the claim (`.claude/agents/blue-team.md`).
    Only the latest report counts, and it must show 0 open critical and 0 open major issues.
-3. "The search found nothing" does not mean "it does not exist". A floating-point result is not a proof.
+3. Review at milestones, in bundles (`references/review.md` in the research-os skill): inside a round use
+   light checks only (two different checks, the fast scripts, self-check); when a step's check passes, one
+   blue-team session reviews the main claim with the open lemmas it uses (`ledger.py evidence C1,C2,...`).
+   A re-review reads only what changed. After two re-reviews with an issue still open, stop fixing, write
+   what is open in the round summary and move on. Never ask for a review of a claim whose evidence is valid.
+4. "The search found nothing" does not mean "it does not exist". A floating-point result is not a proof.
    A theorem without a Lean formalization is stamped NOT FORMALISED.
-4. Credences, analogies, conjectures and knowledge-base entries are leads, never evidence.
+5. Credences, analogies, conjectures and knowledge-base entries are leads, never evidence.
+
+## G2. Quota and cache (`references/budget.md` in the research-os skill)
+
+1. Read only what the current step needs; `STATE.md` replaces reading the log, the ledger and the handbook
+   at session start.
+2. Do not edit this file, `AGENTS.md`, `GEMINI.md`, `policy.toml`, `.claude/settings.json` or
+   `.claude/agents/` during a session: they are the start of every request, and a change makes the rest of
+   the session miss the cache. Record a decision in `plan/decisions.md`; rule changes wait for the next
+   session. Never write a date, a time or a running count into them.
+3. Keep the model, effort, tools and skills the same for the whole session.
+4. Run a Lean build, a long simulation or a long search in the background and keep working; check it when
+   it ends.
+5. Commands that print a lot write to a file; read the file's failing lines, not all of it.
+6. Hand reading and format checks to the `reader` subagent; proofs, the blue team and the red team stay on
+   the strongest model. Brief a subagent with the same fixed opening every time, and the claim or paper last.
+7. `python $R/state.py stable` must be clean at the end of a round.
 
 ## H. Stop and ask the human first
 
@@ -185,8 +209,8 @@ Ask before any of these, and give your recommended answer with the question:
    `--expected` predictions, and whether the plan is still right.
 2. When a step ends, close every bet on it with `bets.py close` (paid, killed, parked or dropped), each
    with why and lesson.
-3. Run `rlog.py render`; curate if the reminder appeared (section E); commit, with the message starting
-   with the round id (for example `S03.R02: ...`).
+3. Run `rlog.py render`; curate if the reminder appeared (section E); `state.py render`; commit, with the
+   message starting with the round id (for example `S03.R02: ...`).
 4. A session ends only when `goal.py check-stop` exits 0: the goal is met, or a pause it accepts is the last
    thing in the log. If the context is running out, close the round with `--next`, then
    `goal.py pause --reason session-limit --detail ... --unblock "<the next session's first command>"`.

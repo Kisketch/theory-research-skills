@@ -82,7 +82,7 @@ The log is a diary; the handbook is a book. `policy.toml` sets how often to cura
 
 ```toml
 [knowledge]
-consolidate_every = 3      # remind after every 3 closed rounds
+consolidate_every = 6      # remind after every 6 closed rounds, if items are pending
 # library = "~/research-library"
 ```
 

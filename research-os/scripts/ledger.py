@@ -114,6 +114,9 @@ def formal_report_ok(path: Path, cid: str) -> bool:
             and cid in [c.strip() for c in claims_line[len("claims:"):].split(",")])
 
 
+REVIEW_DEFAULTS = {"merge_types": ["lemma", "computation"], "max_fix_rounds": 2}
+
+
 def policy(root):
     p = root / "policy.toml"
     if not p.exists():
@@ -338,6 +341,8 @@ def main(argv=None):
     e.add_argument("--by", required=True); e.add_argument("--note", default="")
     e.add_argument("--artifact", action="append"); e.add_argument("--open-critical", type=int)
     e.add_argument("--open-major", type=int)
+    e.add_argument("--also", choices=["independent-review"],
+                   help="the blue-team report also read every line; counts as independent-review for the claim types in [review] merge_types")
     p = sub.add_parser("promote"); p.add_argument("id"); p.add_argument("--note", default="")
     d = sub.add_parser("demote"); d.add_argument("id"); d.add_argument("--reason", required=True)
     f = sub.add_parser("refute"); f.add_argument("id"); f.add_argument("--by-claim", required=True)
@@ -411,40 +416,66 @@ def main(argv=None):
             cascade(root, C, o.id, "statement changed")
         print(f"{o.id} restated; earlier evidence no longer counts")
     elif o.cmd == "evidence":
-        c = C.get(o.id) or die(f"no claim {o.id}")
-        if o.kind not in KIND_LEVEL:
-            die(f"unknown kind {o.kind}; known: {', '.join(KIND_LEVEL)}")
-        if o.kind == "blue-team" and (o.open_critical is None or o.open_major is None):
-            die("blue-team evidence needs --open-critical N --open-major N from the report")
-        indep = set(pol.get("independence", {}).get("kinds", []))
-        if o.kind in indep and o.by == c["author"]:
-            die(f"{o.kind} evidence must come from someone other than the author '{c['author']}' "
+        # One report may cover several claims (a bundle: a theorem and the lemmas it uses, reviewed in one
+        # fresh-context session). Each claim gets its own record, tied to its own statement hash, so a later
+        # change to any one of them voids that claim's evidence only.
+        ids = [x.strip() for x in o.id.split(",") if x.strip()]
+        rcfg = {**REVIEW_DEFAULTS, **pol.get("review", {})}
+        if o.also:
+            if o.kind != "blue-team" or o.also != "independent-review":
+                die("--also is only for a blue-team report that also read every line: --kind blue-team --also independent-review")
+            bad = [x for x in ids if x in C and C[x]["type"] not in rcfg["merge_types"]]
+            if bad:
+                die(f"{', '.join(bad)}: claims of type {', '.join(sorted({C[x]['type'] for x in bad}))} need the "
+                    "independent review and the blue team in two separate sessions (policy.toml [review] merge_types)")
+        missing = [x for x in ids if x not in C]
+        if missing:
+            die(f"no claim {', '.join(missing)}")
+        own = [x for x in ids if o.by == C[x]["author"]]
+        if own and o.kind in set(pol.get("independence", {}).get("kinds", [])):
+            die(f"{o.kind} evidence must come from someone other than the author of {', '.join(own)} "
                 "(a fresh-context agent, another person or another tool)")
-        if not o.artifact and o.kind not in ("self-check",):
-            die(f"{o.kind} evidence needs --artifact (the script, certificate, review or report)")
-        arts = []
-        for pth in o.artifact or []:
-            fp = (root / pth).resolve()
-            if not fp.exists():
-                die(f"artifact not found: {pth}")
-            arts.append({"path": str(fp.relative_to(root)), "sha256": st.sha256_file(fp) if fp.is_file() else None})
-        scripts = [root / pth for pth in o.artifact or [] if Path(pth).suffix in (".py", ".sage", ".jl", ".m", ".gp", ".mpl")]
-        if o.kind in ("exact-check", "independent-implementation", "independent-method", "certificate") and scripts \
-                and not any(re.search(r"^\s*(assert\b|raise\b|sys\.exit\(|error\(|@assert\b)|\bassert\s*\(",
-                                      q.read_text(encoding="utf-8", errors="replace"), re.M) for q in scripts if q.is_file()):
-            die(f"{o.kind} evidence from a script needs the script to check the property it claims, so that it fails "
-                "when the property fails: for example `assert sympy.gcd(p1, p2) == 1` for a coprime pair, or "
-                "`assert rank(T) == 7`. A script that only prints values is not a check")
-        if o.kind == "formal" and not any(formal_report_ok(root / pth, o.id) for pth in o.artifact or []):
-            die("formal evidence needs, among its --artifact files, the report written by "
-                "`lean_audit.py verify --report FILE` that lists this claim and ends with "
-                "'lean_audit verify: PASS'. A Lean file that was not compiled and audited is not evidence")
-        rec = {"kind": "evidence", "id": o.id, "ev_kind": o.kind, "by": o.by, "note": o.note,
-               "shash": c["shash"], "artifacts": arts}
-        if o.kind == "blue-team":
-            rec.update(open_critical=o.open_critical, open_major=o.open_major)
-        st.append(lpath(root), rec)
-        print(f"evidence recorded for {o.id}: {o.kind} ({KIND_LEVEL[o.kind]}) by {o.by}")
+        for cid in ids:
+            c = C[cid]
+            if o.kind not in KIND_LEVEL:
+                die(f"unknown kind {o.kind}; known: {', '.join(KIND_LEVEL)}")
+            if o.kind == "blue-team" and (o.open_critical is None or o.open_major is None):
+                die("blue-team evidence needs --open-critical N --open-major N from the report")
+            indep = set(pol.get("independence", {}).get("kinds", []))
+            if o.kind in indep and o.by == c["author"]:
+                die(f"{o.kind} evidence must come from someone other than the author '{c['author']}' "
+                    "(a fresh-context agent, another person or another tool)")
+            if not o.artifact and o.kind not in ("self-check",):
+                die(f"{o.kind} evidence needs --artifact (the script, certificate, review or report)")
+            arts = []
+            for pth in o.artifact or []:
+                fp = (root / pth).resolve()
+                if not fp.exists():
+                    die(f"artifact not found: {pth}")
+                arts.append({"path": str(fp.relative_to(root)), "sha256": st.sha256_file(fp) if fp.is_file() else None})
+            scripts = [root / pth for pth in o.artifact or [] if Path(pth).suffix in (".py", ".sage", ".jl", ".m", ".gp", ".mpl")]
+            if o.kind in ("exact-check", "independent-implementation", "independent-method", "certificate") and scripts \
+                    and not any(re.search(r"^\s*(assert\b|raise\b|sys\.exit\(|error\(|@assert\b)|\bassert\s*\(",
+                                          q.read_text(encoding="utf-8", errors="replace"), re.M) for q in scripts if q.is_file()):
+                die(f"{o.kind} evidence from a script needs the script to check the property it claims, so that it fails "
+                    "when the property fails: for example `assert sympy.gcd(p1, p2) == 1` for a coprime pair, or "
+                    "`assert rank(T) == 7`. A script that only prints values is not a check")
+            if o.kind == "formal" and not any(formal_report_ok(root / pth, cid) for pth in o.artifact or []):
+                die("formal evidence needs, among its --artifact files, the report written by "
+                    "`lean_audit.py verify --report FILE` that lists this claim and ends with "
+                    "'lean_audit verify: PASS'. A Lean file that was not compiled and audited is not evidence")
+            rec = {"kind": "evidence", "id": cid, "ev_kind": o.kind, "by": o.by, "note": o.note,
+                   "shash": c["shash"], "artifacts": arts}
+            if o.kind == "blue-team":
+                rec.update(open_critical=o.open_critical, open_major=o.open_major)
+            st.append(lpath(root), rec)
+            print(f"evidence recorded for {cid}: {o.kind} ({KIND_LEVEL[o.kind]}) by {o.by}")
+            if o.also and o.open_critical == 0 and o.open_major == 0:
+                st.append(lpath(root), {**rec, "ev_kind": o.also, "note": (o.note + " " if o.note else "")
+                                        + "same fresh-context session as the blue-team report, which read every line"})
+                print(f"evidence recorded for {cid}: {o.also} ({KIND_LEVEL[o.also]}) by {o.by}, same session")
+            elif o.also:
+                print(f"{cid}: the report has open critical or major issues, so it does not count as independent-review")
     elif o.cmd == "promote":
         if o.id not in C:
             die(f"no claim {o.id}")

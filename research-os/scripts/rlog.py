@@ -155,6 +155,7 @@ def cmd_round(a, root):
             die("--summary and --next are both required")
         st.append(log_path(root), {"kind": "round_close", "id": rid, "summary": a.summary, "next": a.next})
         _keep_snapshot(root)
+        _state_card(root)
         print(rid)
         _kb_nudge(root)
 
@@ -188,6 +189,18 @@ def _synthesis_nudge(root):
                   "small results into general lemmas that the next rounds can reuse.")
     except Exception as e:  # noqa: BLE001
         print(f"(synthesis check skipped: {e})")
+
+
+def _state_card(root):
+    """Refresh STATE.md for the next session, and say if the cache prefix changed during this one."""
+    try:
+        import state
+        (root / "STATE.md").write_text(state.card(root), encoding="utf-8")
+        f = state.stable_findings(root)
+        if f:
+            print("cache: " + "; ".join(f"[{c}] {m.split(':')[0]}" for c, m in f[:3]) + " (state.py stable)")
+    except Exception as e:  # noqa: BLE001
+        print(f"(state card skipped: {e})")
 
 
 def _keep_snapshot(root):
@@ -363,7 +376,7 @@ def render(root):
     P = ["# Idea provenance", "",
          "Where each attempted idea came from (`--origin`) and the figures logged with it.",
          "The paper's motivation sentences and \"how we found this\" remarks MUST be taken from here",
-         "(paper-craft/references/writing/exposition.md). Generated; do not edit.", "",
+         "(<this skill>/modules/paper/references/writing/exposition.md). Generated; do not edit.", "",
          "| Attempt | Result | Method | Origin | Figures |", "|---|---|---|---|---|"]
     missing = 0
     for aid, at in attempts.items():

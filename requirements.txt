@@ -1,16 +1,16 @@
-# paper-craft (figures)
+# paper module (figures)
 matplotlib>=3.7
 numpy
 pillow
 pypdf
 pymupdf         # design_audit.py (fonts, colours and text positions in PDFs)
-# paper-data (fetching and statistics) and some gallery scripts
+# data module (fetching and statistics) and some gallery scripts
 scipy
 pandas
 requests
 networkx
 mpmath          # high-precision arithmetic in gallery g16 (also installed with sympy)
 # optional: cmcrameri (Scientific colour maps), SciencePlots
-# optional, for paper-blender: bpy (must match your Python version), or run scripts inside Blender
+# optional, for blender module: bpy (must match your Python version), or run scripts inside Blender
 # research-os: scripts use only the standard library (Python 3.11+ for tomllib); the demo needs sympy
 sympy

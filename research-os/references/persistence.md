@@ -101,4 +101,4 @@ Ask yourself, in this order:
   is visible to the next session and to the human.
 
 The hook was tested by feeding it the JSON that Claude Code sends; the tests are in
-`tests/test_goal.py`.
+`tests/research-os/test_goal.py`.

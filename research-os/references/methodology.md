@@ -2,8 +2,9 @@
 
 The practices below were distilled from the projects you listed, paraphrased and adapted to research; no
 upstream text is copied. Each section names its source. The full upstream versions can be read after
-installing them with `scripts/install_upstream.py`; licences are listed in `integrations.md`. The table at
-the end shows where each practice is enforced in research-os.
+installing them with `scripts/install_upstream.py` (optional); licences are listed in `integrations.md`. The
+table at the end shows where each practice is enforced in research-os. The working versions an agent follows
+are in `../modules/methods/GUIDE.md`, `../modules/math-check/GUIDE.md` and `../modules/lean/references/proving.md`.
 
 ## 1. Think before acting (Karpathy-style coding guidelines, multica-ai/andrej-karpathy-skills)
 
@@ -51,7 +52,7 @@ large change into a series of small ones, each leaving the work in a working sta
 - Errors like "motive is not type correct" often require generalizing the goal before the induction.
 - Search Mathlib before starting a proof.
 - Compile after every step. A Lean file you have not compiled is a draft; never report it as a proof
-  (`lean_audit.py verify`, lean-formal R1).
+  (`lean_audit.py verify`, the lean module R1).
 - **Never change the statement**: when a proof will not go through, MUST NOT quietly weaken the theorem.
 - Cycle: plan → work → checkpoint → review → replan. When trying to disprove something, first try to
   construct a counterexample.
