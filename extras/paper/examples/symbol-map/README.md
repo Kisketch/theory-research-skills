@@ -41,7 +41,12 @@ All figures use one palette with one meaning (navy derived, red result), one fon
 | overview figure for six sections (I20) | no | Figure 1, arrows labelled |
 | `symbol_map.py check` flags (M1-M3) | 8 | 0 |
 | `pdf_audit.py` A13-A16 on the PDFs | 4 | 0 |
+| `figure_text_check.py` (T1-T3, `fig-*.labels.json`) | 6 | 0 |
 
 Both versions list the three classical references as not verified (A1): they have no DOI to look up.
 `symbol_map.py check` notes on both that $S$, $I$ and $R$ are not in the map (M4); they are the state of
 the model, named in the text where the equations are written.
+
+`figure_text_check.py` reports five values on Figure 2 of the before-version (the two $R_0$ values and the
+three final sizes) that its text never states, and one near-spelling ('infections' on Figure 3 beside
+'infectious' in the text; both are words, so this one is a false alarm to read and keep).

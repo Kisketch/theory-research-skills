@@ -51,6 +51,21 @@ before polishing anything else.
 | Process / mechanism | Schematic (left → right or top → bottom) | Arrows with inconsistent meanings |
 | How a formula or limit is derived | Derivation storyboard (`explanatory-figures.md` §4) | A single panel with the final formula pasted on |
 | How a pattern was discovered | Exploratory sweep, redrawn (`explanatory-figures.md` §2) | Omitting it and stating the pattern as if it were obvious |
+| Two quantities in different units against the same x | Two aligned panels sharing the x-axis | Two y-axes on one panel (critique F11) |
+| A ratio, speed-up or relative error | The two raw values, with the ratio written next to them | The ratio alone |
+| Exact values for a few items | A table in LaTeX | A bar chart of the same numbers, or an image of a table |
+
+## When not to draw a figure
+
+A figure costs the reader a look away from the text; it has to give something the text and the tables
+do not. Do not draw one when:
+
+- the same numbers are already in a nearby table (keep the form that serves the claim, never both);
+- it would only restate a sentence ("the error decreases") that the text says completely;
+- it would be a picture of a table or of an equation: tables stay LaTeX tables, equations stay LaTeX.
+
+This does not relax the explanatory-figure rule: every derivation or proof with a hard step still gets
+its figure (`explanatory-figures.md`); what it rules out is a second figure for the same message.
 
 ## Common figure types by field (frequent in each journal)
 

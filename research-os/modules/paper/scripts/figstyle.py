@@ -17,6 +17,7 @@ journal's current website before submission.
 """
 from __future__ import annotations
 
+import json
 import os
 from dataclasses import dataclass, field
 
@@ -234,11 +235,14 @@ def label_panels(fig, axes, labels=None, pad_pt: float = 3):
     return labels
 
 
-def save(fig, stem: str, formats=("pdf", "png"), dpi: int = 600, outdir: str = ".", check: bool = True):
+def save(fig, stem: str, formats=("pdf", "png"), dpi: int = 600, outdir: str = ".", check: bool = True,
+         labels: bool = True):
     """Save vector + raster versions at the exact figure size; returns paths.
 
     With check=True (the default) it first prints the findings of critique(fig), so design problems are
-    seen when the figure is made, not at submission."""
+    seen when the figure is made, not at submission. With labels=True it also writes <stem>.labels.json,
+    the figure's words for figure_text_check.py (does every symbol and value on the figure match the
+    paper?)."""
     os.makedirs(outdir, exist_ok=True)
     if check:
         for w in critique(fig):
@@ -248,7 +252,38 @@ def save(fig, stem: str, formats=("pdf", "png"), dpi: int = 600, outdir: str = "
         p = os.path.join(outdir, f"{stem}.{ext}")
         fig.savefig(p, dpi=dpi if ext in ("png", "tif", "tiff", "jpg") else None)
         paths.append(p)
+    if labels:
+        p = os.path.join(outdir, f"{stem}.labels.json")
+        with open(p, "w", encoding="utf-8") as fh:
+            json.dump(figure_words(fig), fh, ensure_ascii=False, indent=1)
+        paths.append(p)
     return paths
+
+
+def figure_words(fig) -> dict:
+    """Every piece of text a reader sees, except tick labels, split by role, for figure_text_check.py:
+    callouts (ax.text, annotations, figure text), axis labels, legend entries and panel titles."""
+    callouts, axis, legend, titles = [], [], [], []
+    for t in fig.texts:
+        if t.get_visible() and t.get_text().strip():
+            callouts.append(t.get_text())
+    for ax in fig.axes:
+        if not ax.get_visible():
+            continue
+        for t in list(ax.texts) + [c for c in ax.get_children() if isinstance(c, mpl.text.Annotation)]:
+            if t.get_visible() and t.get_text().strip():
+                callouts.append(t.get_text())
+        for t in (ax.xaxis.label, ax.yaxis.label):
+            if ax.axison and t.get_text().strip():
+                axis.append(t.get_text())
+        leg = ax.get_legend()
+        if leg is not None and leg.get_visible():
+            legend += [t.get_text() for t in leg.get_texts() if t.get_text().strip()]
+        for loc in ("center", "left", "right"):
+            if ax.get_title(loc).strip():
+                titles.append(ax.get_title(loc))
+    uniq = lambda xs: list(dict.fromkeys(xs))
+    return {"callouts": uniq(callouts), "axis_labels": uniq(axis), "legend": uniq(legend), "titles": uniq(titles)}
 
 
 def report(fig) -> list[str]:
@@ -371,8 +406,17 @@ def emphasise(ax, x0, x1, color=GREY_LIGHT, alpha=0.6, label=None):
                 va="bottom", color=GREY_DARK, fontsize=mpl.rcParams["font.size"] * 0.9)
 
 
+def halo(texts, color: str = "white", width_pt: float = 2.0):
+    """Give text that sits on top of a line or a filled area a thin outline in the background colour, so
+    the line stops just short of the letters (critique rule F12). Accepts one Text or a list."""
+    from matplotlib import patheffects
+    for t in ([texts] if isinstance(texts, mpl.text.Text) else texts):
+        t.set_path_effects([patheffects.withStroke(linewidth=width_pt, foreground=color)])
+    return texts
+
+
 # ---------------------------------------------------------------------------
-# Design critique (rules F1-F10 in references/figures/aesthetic-principles.md, section 13)
+# Design critique (rules F1-F12 in references/figures/aesthetic-principles.md, section 13)
 # ---------------------------------------------------------------------------
 
 RAINBOW_MAPS = {"jet", "hsv", "rainbow", "gist_rainbow", "nipy_spectral", "gist_ncar", "spectral", "prism",
@@ -424,6 +468,7 @@ def critique(fig, palette=None, max_colors: int = 4, max_font_sizes: int = 3, ma
     F1 overlapping text      F2 too many font sizes      F3 too many line widths
     F4 legend box            F5 rainbow colormap         F6 too many accent colours / off-palette colour
     F7 full box frame        F8 too many ticks           F9 axis without a label   F10 title inside a panel
+    F11 two y-axes on one panel (twinx)                  F12 a callout drawn across a data line, no halo
     Also runs report() (journal size and minimum sizes). palette: allowed non-grey colours (hex strings);
     default: the active cycle + EDITORIAL + OKABE_ITO. The checks are heuristics; read every finding.
     """
@@ -514,4 +559,37 @@ def critique(fig, palette=None, max_colors: int = 4, max_font_sizes: int = 3, ma
             if t and (not labelled or len(t.split()) > 7):
                 out.append(f"F10 panel title {t[:30]!r}: put the message in the caption; a panel carries at "
                            "most its letter and a short step name")
+    # F11: a second y (or x) axis drawn on the same panel (twinx / twiny)
+    drawn = [ax for ax in fig.axes if ax.get_visible() and ax.axison and ax.name == "rectilinear"
+             and (ax.lines or ax.collections or ax.patches)]
+    for i in range(len(drawn)):
+        for j in range(i + 1, len(drawn)):
+            b1, b2 = drawn[i].get_position(), drawn[j].get_position()
+            if max(abs(b1.x0 - b2.x0), abs(b1.y0 - b2.y0), abs(b1.x1 - b2.x1), abs(b1.y1 - b2.y1)) < 1e-3:
+                out.append("F11 two y-axes on one panel: the reader cannot tell which curve uses which scale "
+                           "and the crossing point is arbitrary; draw two aligned panels sharing x")
+    # F12: a callout that crosses a data line, with no halo or background box
+    from matplotlib.path import Path as _MPath
+    for ax in fig.axes:
+        if not ax.get_visible():
+            continue
+        lines = []
+        for ln in ax.lines:
+            if ln.get_visible() and ln.get_linestyle() not in ("None", "", " ") and len(ln.get_xdata()) > 2:
+                xy = ln.get_transform().transform(np.column_stack([ln.get_xdata(), ln.get_ydata()]).astype(float))
+                xy = xy[np.all(np.isfinite(xy), axis=1)]
+                if len(xy) > 1:
+                    lines.append(_MPath(xy))
+        if not lines:
+            continue
+        for t in list(ax.texts) + [c for c in ax.get_children() if isinstance(c, mpl.text.Annotation)]:
+            if not t.get_visible() or not t.get_text().strip() or t.get_path_effects() or t.get_bbox_patch():
+                continue
+            try:
+                bb = t.get_window_extent(renderer).shrunk(0.9, 0.7)
+            except Exception:
+                continue
+            if any(path.intersects_bbox(bb, filled=False) for path in lines):
+                out.append(f"F12 text {t.get_text()[:25]!r} is drawn across a data line: move it into empty "
+                           "space or give it a halo (fs.halo(text))")
     return list(dict.fromkeys(out))   # same finding from two artists counts once

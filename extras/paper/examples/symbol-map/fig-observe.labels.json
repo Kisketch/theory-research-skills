@@ -1,0 +1,20 @@
+{
+ "callouts": [
+  "$R_0 = 1.5$",
+  "$R_0 = 2.5$",
+  "$R_0 = 4$",
+  "0.67",
+  "0.40",
+  "0.25"
+ ],
+ "axis_labels": [
+  "day",
+  "infected share $I/N$",
+  "susceptible share $S/N$"
+ ],
+ "legend": [],
+ "titles": [
+  "(a)  over time (simulated)",
+  "(b)  against $S/N$ (simulated)"
+ ]
+}

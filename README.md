@@ -258,7 +258,7 @@ research-os/                       # the one skill: install this folder
     ├── blueteam/  redteam/        # review rules and report templates
     ├── paper/                     # references/ (journals, writing, design, figures), templates/, styles/, scripts/
     │                              # (figstyle, design_audit, ref_audit, package_check, storyboard, check_figure, cvd_check,
-    │                              # intro_audit, symbol_map, pdf_audit, make_mplstyles)
+    │                              # intro_audit, symbol_map, pdf_audit, figure_text_check, make_mplstyles)
     ├── venue/                     # house styles, corpus, data/corpus.json, scripts/style_match.py
     ├── model-paper/               # references/, scripts/datasheet.py + decision_audit.py, examples/suppliers/
     ├── latex/                     # references/, templates/preamble.tex, examples/ex01–ex07, scripts/texlint.py + proselint.py
@@ -376,7 +376,7 @@ Issues and pull requests are welcome. Before you open a pull request:
    `tests/install/test_rules_kept.py`; `python tests/research-os/test_tools.py`,
    `test_bets.py`, `test_goal.py`, `test_integrity.py`, `test_keep.py`, `test_state.py`, `test_review.py`,
    `test_upgrade.py`, `test_usage.py`; `python tests/benchmark/test_benchmark.py`; `python tests/paper/test_design_tools.py`,
-   `test_integrity_tools.py`, `test_pdf_audit.py`, `test_intro_audit.py`, `test_symbol_map.py`; `python tests/venue/test_style_match.py`;
+   `test_integrity_tools.py`, `test_pdf_audit.py`, `test_intro_audit.py`, `test_symbol_map.py`, `test_figure_text.py`; `python tests/venue/test_style_match.py`;
    `python tests/model-paper/test_model_tools.py`; and, if you touched the
    Lean audit and have Lean installed, `python tests/research-os/lean_e2e.py`.
 2. Write instructions in plain English, one rule per sentence, with an example where a rule is easy to

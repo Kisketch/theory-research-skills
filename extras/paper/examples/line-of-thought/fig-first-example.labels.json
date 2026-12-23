@@ -1,0 +1,16 @@
+{
+ "callouts": [
+  "$d(v) = 5 > 6/2$",
+  "$x$",
+  "$y$",
+  "$d(x)+d(y) = 3+2 \\leq 6$",
+  "$K_{3,3}$: $d(x)+d(y)=6$, $e=9$"
+ ],
+ "axis_labels": [],
+ "legend": [],
+ "titles": [
+  "(a)  per vertex: fails",
+  "(b)  per edge: holds",
+  "(c)  equality"
+ ]
+}

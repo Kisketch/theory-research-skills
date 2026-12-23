@@ -1,0 +1,30 @@
+{
+ "callouts": [
+  "1. What the curves",
+  "show",
+  "peak when $S/N$ falls",
+  "to a fixed level",
+  "the level moves with",
+  "$\\beta/\\gamma$",
+  "2. The threshold",
+  "$R_0$",
+  "$I$ grows iff",
+  "$\\beta S/N > \\gamma$",
+  "$R_0 = \\beta/\\gamma$",
+  "3. Where the peak",
+  "sits",
+  "$\\dot I = 0$ when",
+  "$R_e(t) = 1$",
+  "$S^*/N = 1/R_0$",
+  "4. Vaccination",
+  "target",
+  "start below the peak",
+  "level",
+  "$p_c = 1 - 1/R_0$",
+  "$S^*/N$",
+  "$R_e(t)<1$"
+ ],
+ "axis_labels": [],
+ "legend": [],
+ "titles": []
+}

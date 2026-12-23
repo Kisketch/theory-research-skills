@@ -64,3 +64,17 @@ This skill does not copy content from the projects above. It only borrowed the i
 | Blender mathematical surface | (picture in the repository, not installed: `extras/blender/gallery/trefoil_knot.png`) | `<this skill>/modules/blender/examples/trefoil_knot.py` |
 
 All three tools share one color set (`fs.EDITORIAL` = LaTeX's `pcblue/pcred/pcochre/pcsky` = Blender's `scistudio.EDITORIAL`), so figures from different tools in the same paper look consistent.
+
+## AI image generators
+
+An image model (text-to-image or image editing) draws what looks right, not what is right: it invents
+digits, bends axes, misspells labels and changes the geometry between versions. In a paper:
+
+- **Never** for data, plots, formulas, diagrams that carry mathematics, or anything a reader measures.
+- At most for a **layout sketch** (how to arrange the panels of a schematic) that is then redrawn from
+  scratch in TikZ, matplotlib or Blender with verified geometry; the sketch is not in the paper.
+- No text inside a raster image. Labels, symbols and arrows are drawn as vector text on top, outside the
+  object, with thin leader lines (as for Blender renders, `../../../blender/references/aesthetics-3d.md`
+  section 6).
+- If a generated picture is used at all (a cover image, a graphical abstract), it is labelled as such
+  where the journal requires it, and the journal's policy on generated images is checked first.

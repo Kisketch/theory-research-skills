@@ -26,7 +26,7 @@ for ax, T in zip(axes.flat, temps):
             color=fs.EDITORIAL[1] if hot else fs.INK, fontweight="bold")
     ax.set_xticks([0, 24, 48]); ax.set_yticks([0, 0.5, 1]); fs.despine(ax)
     ax.set_ylim(-0.05, 1.1)
-axes[0, 0].text(47, 0.9, "grey: 34 °C reference", color=fs.GREY_DARK, fontsize=5.5, ha="right", va="top")
+fs.halo(axes[0, 1].text(47, 0.05, "grey: 34 °C reference", color=fs.GREY_DARK, fontsize=5.5, ha="right", va="bottom"))   # crosses the grey tail: halo (rule F12)
 fig.supxlabel("Time (h)", fontsize=7); fig.supylabel("Normalised density", fontsize=7)
 fs.save(fig, "g05_small_multiples", formats=("png",), dpi=300, outdir=OUT)
 print("\n".join(fs.report(fig)) or "report clean")

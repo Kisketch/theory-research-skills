@@ -41,6 +41,7 @@ below keep their own licences. With thanks to:
 - SciencePlots, John Garrett (MIT) — the idea of per-journal matplotlib style presets
 - K-Dense-AI/claude-scientific-writer (MIT) and claude-scientific-skills — how scientific writing / visualization skills are organized
 - ChenLiu-1996/figures4papers — a unified style for paper figures
+- google-gemini/demolab, skill research-visuals (Apache-2.0) — the subtraction pass, looking at every rendered figure against the text and fixing once before simplifying or dropping it, halos on text that crosses lines, no twin axes, raw values next to ratios, generated images only as layout sketches; rewritten for papers in `aesthetic-principles.md` sections 14–15, `figure-design.md`, `schematics-and-tools.md` and checked by `figure_text_check.py` and critique rules F11–F12
 - Okabe–Ito palette; Paul Tol palettes; Scientific colour maps (Crameri); ColorBrewer
 
 ## Open-source software used by the sub-skills (the scripts only call their interfaces; this repository contains none of their code)

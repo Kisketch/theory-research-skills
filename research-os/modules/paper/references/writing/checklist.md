@@ -40,6 +40,8 @@ Tick an item only after checking it in the current manuscript file. In the lists
 ## Figures
 - [ ] Drawn once at the journal's column width; font sizes and line widths meet the limits at final size (`scripts/check_figure.py`).
 - [ ] `figstyle.critique(fig)` (printed by `save`) reports nothing for every matplotlib figure, or each finding is justified next to the plotting code.
+- [ ] `python scripts/figure_text_check.py paper.tex --labels figures/*.labels.json` reports nothing: every symbol, word and value on a figure is the one the text uses.
+- [ ] Every figure went through the subtraction pass and was looked at as a PNG at print size against the text (`../figures/aesthetic-principles.md` sections 14 and 15); no figure repeats a table.
 - [ ] Panel labels follow the journal (Nature lowercase bold a; Science/Cell/PNAS uppercase A; APS (a)).
 - [ ] The same variable has the same color throughout the paper; colors remain distinguishable under color-vision-deficiency simulation and in grayscale (`scripts/cvd_check.py`).
 - [ ] No rainbow/jet; continuous data use a perceptually uniform colormap with a color bar.

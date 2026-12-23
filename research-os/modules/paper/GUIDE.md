@@ -117,6 +117,14 @@ alignment and white space, direct labels, honest axes, consistency across the pa
 5. Data integrity and statistics: `references/figures/integrity-and-statistics.md`. Required reading for
    biological images (western blots, micrographs).
 6. Graphical abstract / TOC figure: `references/figures/graphical-abstract.md`.
+7. **Subtract, then look** (`references/figures/aesthetic-principles.md` sections 14 and 15). Remove every
+   element whose removal does not hurt, and enlarge the subject. Then open the final PNG at print size and
+   check words, symbols, values, arrows, leader lines, colours, axes and clipping against the text.
+   `critique` also reports F11 (two y-axes: use aligned panels) and F12 (text across a data line:
+   `fs.halo`). `save()` writes `<stem>.labels.json`; `python scripts/figure_text_check.py paper.tex
+   --labels figures/*.labels.json` flags symbols, spellings and values on a figure that the paper does
+   not use (T1-T3). Fix once; if an item is still wrong, simplify the figure or drop it, do not keep
+   redrawing. No figure for numbers a table already shows, and no picture of a table or an equation.
 
 ### 3b. Explanatory figures: show how the result is derived
 
@@ -267,6 +275,7 @@ mathematics as an unguided first draft (63 language hits, 12 design findings) an
          --figures figures/*.pdf                                     # design rules D1-D10
   python scripts/intro_audit.py paper.tex                            # line of thought and figures I1-I21
   python scripts/symbol_map.py check symbols.toml paper.tex          # symbol map agrees with the paper (M1-M4)
+  python scripts/figure_text_check.py paper.tex --labels figures/*.labels.json   # figure words match (T1-T3)
   ```
 - References: every reference must exist and be cited for what it proves. Look each one up (Crossref,
   arXiv, OpenAlex, the publisher, a reference-lookup tool) and record what you found, then check:

@@ -37,5 +37,6 @@ the page images, then runs the checks.
 | figure in the introduction (I2) | no | Figure 1 |
 | a result that starts from something seen (I19) | none | Theorem 1.1, after Figure 1 |
 | `pdf_audit.py` A13-A16 on the PDFs | 4 | 0 |
+| `figure_text_check.py`: a symbol on Figure 1 the text never uses (T1) | 1 ($K_{3,3}$) | 0 |
 
 Both versions still list the two classical references as not verified (A1): they have no DOI to look up.

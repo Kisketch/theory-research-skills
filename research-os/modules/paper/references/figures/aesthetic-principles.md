@@ -293,9 +293,58 @@ against the paper's palette. The rules, each tied to a section above:
 | F8 | more than seven labelled ticks on an axis | 7 |
 | F9 | an axis with a scale but no label | 7 |
 | F10 | a panel title that is not a panel letter with a short step name | 6, 8 |
+| F11 | two y-axes on one panel (`twinx`): draw two aligned panels that share the x-axis | 7, 8 |
+| F12 | a callout drawn across a data line with no halo: move it, or `fs.halo(text)` | 5, 6 |
 
 These are heuristics. A finding that is a deliberate choice (a legend because the lines cross ten times)
 is kept, with the reason in a comment next to the plotting code.
+
+## 14. Subtraction pass: remove until removing hurts
+
+A figure is finished when nothing more can be taken out, not when nothing more can be added. After the
+figure is drawn and `critique` is clean, go through its elements one at a time (gridlines, a frame, a box
+around a label, a second tick label, an arrowhead, a legend entry, a panel, a colour, a word in a label)
+and ask: if this were gone, would the reader misread the figure or need the text to understand it? If
+not, delete it. Then use the space that frees up to make the subject bigger: larger markers on the points
+the caption talks about, a taller panel, labels closer to what they name.
+
+- Start from the subject alone, drawn large, and add framing only when the figure fails without it.
+- Show each number once. A value written on the figure is not repeated in a legend or an inset table.
+- A figure that shows the same numbers as a nearby table is cut, or the table is: never both.
+- No figure number, source line or title inside the picture: the caption and the LaTeX
+  `\caption` carry them.
+- Keep the text that has to cross a line or a filled area readable with a thin outline in the background
+  colour (`fs.halo`), not with a white box around it.
+- A ratio or speed-up is written with the two values it compares: "3.2× (12 s → 3.8 s)", not "3.2×" alone.
+- Two quantities with different units against the same x go in two aligned panels with a shared x-axis,
+  not on one panel with two y-axes: with two axes the crossing point of the curves means nothing.
+
+## 15. Look at the finished figure before it goes into the paper
+
+The checkers read the plotting objects; they cannot see what the reader sees. Open the final PNG at the
+size it will be printed (and the PDF page it sits on) and check, item by item, against the text, the
+caption and the notation table:
+
+1. **Words**: every label is spelled as in the text; no word is cut off at the edge of a panel.
+2. **Symbols**: every symbol is the one the text uses, with the same subscripts and font
+   (`scripts/figure_text_check.py` does the mechanical part).
+3. **Values**: every number written on the figure is the number the text states and the script
+   computed; units are given once and are the same as in the text.
+4. **Arrows and leader lines**: each arrow points in the direction of the step the text describes; each
+   leader line ends on the thing its label names, not next to it.
+5. **Colours and legend**: each colour means what the caption and the palette say; legend swatches match
+   the lines they name.
+6. **Axes**: ticks evenly spaced unless the axis is labelled log or shown broken; the ranges of panels
+   that are compared are the same.
+7. **Clipping and crowding**: no marker, label or arrowhead is cut by the panel edge or hidden under
+   another element.
+8. **Panels**: the panel letters follow the reading order, and the caption describes the panels in that
+   order.
+
+Fix what you find **once**, redraw, and look again. If the same item is still wrong after that, do not
+keep redrawing: use a simpler form (one panel instead of three, a table instead of a dense chart, TikZ
+instead of a hand-tuned layout) or drop the figure and say in the text what it would have shown. Record
+the decision in a comment next to the figure script.
 
 ## Sources
 
@@ -304,4 +353,5 @@ is kept, with the reason in a comment next to the plotting code.
 - Weissgerber et al. (2015), *Beyond bar and line graphs*, PLoS Biol 13(4): e1002128.
 - Okabe & Ito, *Color Universal Design*; the color-vision-deficiency simulation of Machado, Oliveira & Fernandes (2009).
 - Nature figure guidelines (font sizes, line widths, widths); journal-specific numbers are in `references/journals/`.
+- Sections 14 and 15 (the subtraction pass, look at the rendered figure and fix once) take ideas from the research-visuals skill of Google's demolab (Apache-2.0), rewritten for papers.
 - The specific values on this page (three font sizes, three line widths, ≤ 4 colors) are the editors' recommendations, synthesized from the sources above and from figures published in top journals; they are not hard journal requirements.

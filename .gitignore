@@ -10,3 +10,6 @@ output/
 *.fdb_latexmk
 *.synctex.gz
 *.out
+
+# figure word lists written by figstyle.save (inputs to figure_text_check.py), not kept for the gallery
+extras/paper/gallery/images/*.labels.json
