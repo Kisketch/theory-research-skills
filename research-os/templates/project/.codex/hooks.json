@@ -1,0 +1,39 @@
+{
+  "description": "research-os hooks for Codex (the same scripts as .claude/settings.json). Codex runs them only after you trust them with /hooks; review them again after `rinit.py upgrade` changes this file.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|apply_patch|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(d=$PWD; while [ ! -f \"$d/RESEARCH.md\" ] && [ \"$d\" != / ]; do d=$(dirname \"$d\"); done; printf %s \"$d\")/tools/research-os/guard_writes.py\"",
+            "statusMessage": "research-os: checking the write"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(d=$PWD; while [ ! -f \"$d/RESEARCH.md\" ] && [ \"$d\" != / ]; do d=$(dirname \"$d\"); done; printf %s \"$d\")/tools/research-os/stop_gate.py\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(d=$PWD; while [ ! -f \"$d/RESEARCH.md\" ] && [ \"$d\" != / ]; do d=$(dirname \"$d\"); done; printf %s \"$d\")/tools/research-os/state.py\" start --hook",
+            "timeout": 120
+          }
+        ]
+      }
+    ]
+  }
+}

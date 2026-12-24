@@ -138,3 +138,20 @@ merge_types = ["lemma", "computation"]
 # Blue-team re-reviews of one claim before the fix loop stops: the open issues are written down, the claim stays
 # unpromoted, and work moves on (state.py lists it under Blockers).
 max_fix_rounds = 2
+
+[cross_review]
+# Second opinion from another model family (cross_review.py, references/codex.md). It sends the files it reviews
+# to that model's provider, so it is off until the human turns it on; `--yes` runs one review the human asked for.
+enabled = false
+with = "codex"          # "codex" (when Claude does the work) or "claude" (when Codex does the work)
+max_bytes = 200000      # refuse to send more than this in one review: review one lemma or one section at a time
+
+[watch]
+# New-paper watch (watch.py). Queries go to the public arXiv and OpenAlex APIs; nothing from the project is sent
+# except these words. Empty queries = the watch does nothing.
+queries = []            # e.g. ["matrix multiplication tensor rank", "border rank 3x3"]
+arxiv_categories = []   # e.g. ["math.AG", "cs.CC"]; empty = all categories
+authors = []            # e.g. ["Landsberg"]
+sources = ["arxiv", "openalex"]
+max_per_query = 25
+days = 7                # how far back the first run looks; later runs start where the last one stopped

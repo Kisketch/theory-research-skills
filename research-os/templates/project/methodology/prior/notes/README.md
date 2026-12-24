@@ -7,3 +7,12 @@ arXiv id). These notes are kept: never delete one; correct it by adding a dated 
 Do not copy proofs, whole sections or long passages: summarize them in your own words with the page
 number. These notes quote other people's work, so look through this folder before the project is
 published or shared, and keep it out of a submission package.
+
+Start each note with the comparison fields, one line each, so `kb.py table` can put the sources side by side:
+
+    Problem: what the paper asks, in one line
+    Method: the key idea or technique
+    Result: the main statement it proves (short; the exact statement goes below)
+    Assumptions: the hypotheses that matter for this project
+    Limits: where the method stops working, as the paper says or as you see it (say which)
+    Open: questions the paper leaves open or names as open

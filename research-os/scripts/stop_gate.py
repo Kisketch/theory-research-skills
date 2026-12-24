@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Claude Code Stop hook: do not end the turn before the user's goal is met.
+"""Stop hook (Claude Code and Codex): do not end the turn before the user's goal is met.
 
 Claude Code runs this when the agent tries to finish its turn. If `goal.py` says the goal is not met and
 no valid pause is recorded, the hook prints {"decision": "block", "reason": ...}; Claude Code then keeps
@@ -19,8 +19,10 @@ Runaway guards (policy.toml [goal]):
 A pause with --reason safety-stop (a platform safety check or a denied permission stopped a step) always lets
 the agent stop. The hook never asks the agent to retry, reword or route around such a stop.
 
-Other agents (Codex, Gemini CLI, ...) do not run this hook; for them the same rule is in CLAUDE.md /
-AGENTS.md: run `goal.py check-stop` before ending a turn and do what it prints.
+Codex runs it too, from the project's .codex/hooks.json, once the human has trusted the hooks with
+`/hooks`; Codex takes {"decision": "block", "reason": ...} the same way and continues with the reason as
+its next prompt. Agents without hooks (Gemini CLI, Cursor, Codex before the hooks are trusted) follow the
+same rule in CLAUDE.md / AGENTS.md: run `goal.py check-stop` before ending a turn and do what it prints.
 """
 import json
 import os
@@ -37,6 +39,8 @@ def main():
     except Exception:
         data = {}
     root = Path(os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or ".").resolve()
+    if not os.environ.get("CLAUDE_PROJECT_DIR"):          # Codex: the session cwd may be a subfolder
+        root = next((d for d in (root, *root.parents) if (d / "RESEARCH.md").exists()), root)
     if not (root / "RESEARCH.md").exists() or not (root / "log" / "events.jsonl").exists():
         return 0
     import _store as st

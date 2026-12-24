@@ -129,3 +129,19 @@ Some intersection theorems for systems of finite sets. Quart J Math 18:369–384
 Katona GOH (1972) A simple proof of the Erdős–Chao Ko–Rado theorem. J Combin Theory Ser B 13:183–184.
 doi:10.1016/0095-8956(72)90054-8.
 
+
+## Codex support, questions back to the human, comparison table, talks, paper watch (2026-12-23)
+
+Ideas taken from open-source skill collections, described in our own words; no text or code was copied.
+
+- Cross-model review (one model family does the work, another reviews it) and Beamer talks generated from a
+  paper: ARIS, Auto-claude-code-research-in-sleep by wanshuiyin (MIT),
+  https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep. Its Codex bridge also showed which
+  `codex exec` options a non-interactive review needs.
+- Questioning the author before fixing the research question: the Socratic mode of Academic Research Skills
+  for Codex by Imbad0202 (CC BY-NC 4.0, so only the idea is used; nothing from it is in this repository),
+  https://github.com/Imbad0202/academic-research-skills-codex.
+- A daily or weekly digest of new papers from arXiv, Crossref and OpenAlex by keyword: daily-literature-digest-skill
+  and research-radar-paper-vault by xuezheng627 (MIT), https://github.com/xuezheng627/daily-literature-digest-skill.
+- Codex file locations, hook events, hook input and output, subagent files and `codex exec` behaviour: OpenAI's
+  Codex documentation (skills, hooks, subagents, non-interactive mode), read 2026-12-23.

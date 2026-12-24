@@ -1,0 +1,7 @@
+# Codex metadata for the research-os skill (optional; Claude Code ignores this folder).
+interface:
+  display_name: "Research OS"
+  short_description: "Theoretical research over many sessions: log, ledger, Lean, reviews, paper, talk"
+  default_prompt: "Use $research-os to continue this research project from STATE.md."
+policy:
+  allow_implicit_invocation: true

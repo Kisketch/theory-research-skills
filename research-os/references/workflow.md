@@ -69,7 +69,7 @@ Read `persistence.md` once. In short:
 | Phase | What it MUST produce before moving on |
 |---|---|
 | P0 framing | Quantifiers, definitions, success criterion and scope agreed with the human and written in `RESEARCH.md`, the target venue's rules on AI use asked and recorded, and the goal recorded with `goal.py set` |
-| P1 literature | For every result you will use: its exact hypotheses, read in the original (level L) |
+| P1 literature | For every result you will use: its exact hypotheses, read in the original (level L); the closest sources side by side in `methodology/prior/TABLE.md` (`kb.py table`), then the questions back to the human answered in `plan/questions.md` (`modules/methods/GUIDE.md` §1b) unless they chose to skip them |
 | P2 plan | `plan/plan.md`, with the step most likely to overturn the plan scheduled first, a bet (budget, p, kill criteria, milestone) for every approach longer than one round, and a red-team plan review answered in `plan/decisions.md` |
 | P3 exploration and computation | Data, exploratory figures (below) and candidate patterns, each attempt logged with `--origin` |
 | P4 conjecture | Precise, falsifiable statements in the ledger with credences, after a cheap counterexample search |

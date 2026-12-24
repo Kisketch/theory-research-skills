@@ -3,10 +3,12 @@
 What it does, file by file:
 
 - tools/research-os/: replaced by this version's scripts (the old copies are archived first).
-- Rule files the agent reads (CLAUDE.md, AGENTS.md, GEMINI.md, .claude/agents/*.md, the folder READMEs):
+- Rule files the agent reads (CLAUDE.md, AGENTS.md, GEMINI.md, .claude/agents/*.md, .codex/agents/*.toml,
+  the folder READMEs):
   replaced only if their bytes match a released template, so the user never edited them. A file the user
   edited is left as it is and the new version is written next to it as <file>.new, to merge by hand.
-- .claude/settings.json: hooks of the new template that are missing are added; nothing is removed or changed.
+- .claude/settings.json and .codex/hooks.json: hooks of the new template that are missing are added; nothing is
+  removed or changed. Codex asks the human to trust changed hooks again (`/hooks`).
 - .gitignore: missing lines are added.
 - policy.toml: sections and keys that are missing are added; no existing value is changed. A key that is new
   in this version gets the value that reproduces the project's old behaviour (for example
@@ -36,10 +38,10 @@ TEMPLATE = SKILL / "templates" / "project"
 HISTORY = SKILL / "templates" / "history.json"
 
 # Rule files: replaced when unedited, otherwise <file>.new beside them.
-RULE_FILES = re.compile(r"^(CLAUDE\.md|AGENTS\.md|GEMINI\.md|\.claude/agents/[^/]+\.md|(.+/)?README\.md|"
+RULE_FILES = re.compile(r"^(CLAUDE\.md|AGENTS\.md|GEMINI\.md|\.claude/agents/[^/]+\.md|\.codex/agents/[^/]+\.toml|(.+/)?README\.md|"
                         r"redteam/significance-review\.md)$")
 # The user's own documents: added when missing, never replaced.
-USER_FILES = {"RESEARCH.md", "plan/plan.md", "plan/decisions.md", "ideas/inbox.md", "data/PROVENANCE.md",
+USER_FILES = {"RESEARCH.md", "plan/plan.md", "plan/decisions.md", "plan/questions.md", "ideas/inbox.md", "data/PROVENANCE.md",
               "methodology/prior/known.md"}
 # Keys new in this version, with the value that keeps an older project's behaviour until the human decides.
 LEGACY = {"bets.min_objections_rereview": lambda pol: pol.get("bets", {}).get("min_objections", 3),
@@ -224,11 +226,11 @@ def upgrade(root: Path, tools: list[str], write_skill_path, new_defaults=False, 
             continue
         if sha(dst) == sha(src) or rel in USER_FILES:
             continue
-        if rel == ".claude/settings.json":
+        if rel in (".claude/settings.json", ".codex/hooks.json"):
             try:
                 old = json.loads(dst.read_text())
             except json.JSONDecodeError:
-                P.note("left as it is", rel, "not valid JSON; the new version is in settings.json.new")
+                P.note("left as it is", rel, f"not valid JSON; the new version is in {Path(rel).name}.new")
                 P.write(rel + ".new", src.read_bytes())
                 continue
             merged, added = merge_settings(old, json.loads(src.read_text()))

@@ -42,11 +42,11 @@ The paper-writing part is the paper, venue, latex, data, blender and model-paper
 hard to read: no figures that explain anything, no sign of how the ideas were found, walls of formulas and
 paragraphs that never end.
 
-## One skill, eleven modules
+## One skill, twelve modules
 
 | Part | What it does |
 |---|---|
-| [`research-os`](research-os/SKILL.md) | **The skill itself** (`SKILL.md` is a short router): the nine-phase research workflow, goal contract `goal.py` with a Stop hook (keeps working until the user's goal is met), research log `rlog.py` (with idea provenance `--origin` → `log/provenance.md`), claims ledger and promotion gate `ledger.py`, the methodology `kb.py` (prior work collected once with every search recorded; own findings written only after a blue-team and a red-team review, and only if significant), nothing deleted `keep.py` (Lean files, figures, simulation runs kept; caches tidied; runs recorded with command, seed and hashes), a one-command session start `state.py start` (checks quietly, then a short state card `STATE.md`; run by a SessionStart hook) with rules that save quota and keep the prompt cache warm, write-guard hook, project setup `rinit.py`, optional upstream skill installer `install_upstream.py`, batched reviews (`references/review.md`), rules, a demo project |
+| [`research-os`](research-os/SKILL.md) | **The skill itself** (`SKILL.md` is a short router): the nine-phase research workflow, goal contract `goal.py` with a Stop hook (keeps working until the user's goal is met), research log `rlog.py` (with idea provenance `--origin` → `log/provenance.md`), claims ledger and promotion gate `ledger.py`, the methodology `kb.py` (prior work collected once with every search recorded, sources side by side with `kb.py table`, questions back to the human before the plan, a new-paper watch `watch.py`; own findings written only after a blue-team and a red-team review, and only if significant), nothing deleted `keep.py` (Lean files, figures, simulation runs kept; caches tidied; runs recorded with command, seed and hashes), a one-command session start `state.py start` (checks quietly, then a short state card `STATE.md`; run by a SessionStart hook) with rules that save quota and keep the prompt cache warm, write-guard hook, project setup `rinit.py` (Claude Code and Codex files), a second opinion from another model family `cross_review.py`, optional upstream skill installer `install_upstream.py`, batched reviews (`references/review.md`), rules, a demo project |
 | [module `redteam`](research-os/modules/redteam/GUIDE.md) | Red team: a deliberately pessimistic reviewer of plans, bets and a paper's framing; premortem and outside view, at least three testable objections, GO / REVISE / KILL verdicts (a KILL ends a line unless a new reason answers it), a demand for the mechanism behind every bet, budget extensions only when a milestone is met, and a calibration score for the red team itself |
 | [module `blueteam`](research-os/modules/blueteam/GUIDE.md) | Blue team: independence protocol, attack checklists by claim type (including the written paper), severities, report template, author response and re-review |
 | [module `lean`](research-os/modules/lean/GUIDE.md) | What makes a Lean 4 formalisation count: it is really compiled (`lean_audit.py verify`); nothing is faked (sorry, custom axioms, native_decide, statements that are `True` or have impossible hypotheses, tactic-redefining macros, local instances); the statement is reviewed, frozen and has a non-vacuity witness; only Lean core, Mathlib and the packages Mathlib pins are used |
@@ -57,6 +57,7 @@ paragraphs that never end.
 | [module `model-paper`](research-os/modules/model-paper/GUIDE.md) | Applied modelling and evaluation papers (modelling contests, multi-criteria rankings such as AHP / entropy / CRITIC / TOPSIS / GRA, forecasts and optimisation on public data): a cell-by-cell data sheet that separates measurements from the authors' rubric scores (`datasheet.py`), a decision audit that asks whether the method changes the answer and how robust it really is (`decision_audit.py`: dominance, baselines, share of all weightings, flip distance, redundant criteria, rubric weight, recommendation vs own scores), the pitfalls referees check, and writing rules with Before → After examples |
 | [module `latex`](research-os/modules/latex/GUIDE.md) | LaTeX typesetting: preamble template, siunitx / booktabs / cleveref, theorem styles, long derivations, TikZ / pgfplots / tikz-cd, chemfig / mhchem, journal classes, common errors; `texlint.py` checks typography and, with `--layout`, page layout |
 | [module `data`](research-os/modules/data/GUIDE.md) | Fetching data and statistics in Python: arXiv, Crossref, OpenAlex, PubChem, UniProt, RCSB PDB, NCBI, OEIS (caching, retries, provenance); bootstrap confidence intervals, fits and confidence bands |
+| [module `talk`](research-os/modules/talk/GUIDE.md) | Talks: Beamer slides with the spoken script in the notes, from the paper (main theorem early, example first, proofs as sketches, every theorem tied to a label in the paper) or a group-meeting progress talk from the log; `talk_audit.py` checks T1-T8 (length, crowded frames, notes, labels, macros, citations) |
 | [module `blender`](research-os/modules/blender/GUIDE.md) | 3D scientific illustrations rendered with Blender (bpy): molecules, lattices, knots, tensors, with consistent lights, cameras, materials and colors |
 
 Each module was a separate skill before 2026-12-22; its text moved unchanged (`tests/install/test_rules_kept.py` checks every rule line). One install now replaces ten own skills and the 23 upstream skills that used to be installed by default: what those were installed for is written, in our own words, into `methods`, `math-check` and the Lean module.
@@ -247,9 +248,12 @@ research-os/                       # the one skill: install this folder
 │                                  # research-log / roles / write-rules / verification / computation / exploration / knowledge /
 │                                  # generalization / persistence / integrity / methodology / integrations
 ├── scripts/                       # rinit.py, state.py, rlog.py, bets.py, goal.py, stop_gate.py, generalize.py, paper_claims.py,
-│                                  # ledger.py, kb.py, keep.py, guard_writes.py, lean_audit.py, install_upstream.py, _store.py, seeds/
+│                                  # ledger.py, kb.py, keep.py, guard_writes.py, lean_audit.py, install_upstream.py, _store.py, seeds/,
+│                                  # cross_review.py (second opinion from another model family), watch.py (new-paper watch)
+├── agents/openai.yaml             # Codex metadata for the skill
 ├── templates/project/             # every file of a new project: CLAUDE.md, AGENTS.md, GEMINI.md, policy.toml, RESEARCH.md,
-│                                  # hooks, red-team, blue-team, synthesizer, librarian and reader subagents, …
+│                                  # hooks, red-team, blue-team, synthesizer, librarian and reader subagents, the same for
+│                                  # Codex in .codex/ (hooks.json, agents/*.toml), plan/questions.md, …
 ├── upstream.lock.json             # optional upstream skills (pinned commits, licences, purpose)
 └── modules/                       # each module: GUIDE.md (read on entering its phase) + its references, scripts, templates
     ├── methods/                   # clarify, plan, run, debug, finish, subagents, smallest change
@@ -263,6 +267,7 @@ research-os/                       # the one skill: install this folder
     ├── model-paper/               # references/, scripts/datasheet.py + decision_audit.py, examples/suppliers/
     ├── latex/                     # references/, templates/preamble.tex, examples/ex01–ex07, scripts/texlint.py + proselint.py
     ├── data/                      # references/, scripts/fetch.py + analysis.py, examples/ex01–ex03
+    ├── talk/                      # Beamer talks: templates/talk.tex, scripts/talk_audit.py
     └── blender/                   # references/aesthetics-3d.md, scripts/scistudio.py, examples/
 
 extras/                            # not installed: pictures, sample papers and demos
@@ -273,9 +278,10 @@ extras/                            # not installed: pictures, sample papers and 
 └── research-os/                   # figures/, examples/: strassen-demo, methodology-demo, session-start, review-load
 
 extras/benchmark/                  # known-answer problems and planted-error proofs, a runner for `claude -p` and a grader
-extras/maintainer/                 # template_history.py: hashes of every released template, for `rinit.py upgrade`
+extras/maintainer/                 # template_history.py: hashes of every released template, for `rinit.py upgrade`;
+                                   # codex_agents.py: .codex/agents/*.toml generated from .claude/agents/*.md
 
-tests/                             # not installed: research-os/, paper/, venue/, model-paper/, install/ (clean install, rules kept)
+tests/                             # not installed: research-os/, paper/, venue/, model-paper/, talk/, install/ (clean install, rules kept)
 ```
 
 ## Installation
@@ -284,6 +290,12 @@ tests/                             # not installed: research-os/, paper/, venue/
   `.claude/skills/`. Nothing else is needed; `extras/` and `tests/` stay in the repository.
   `python tests/install/test_install.py` copies it alone into an empty skills folder and checks that every
   module, script and reference works from there.
+- **Codex** (CLI, IDE extension, app): copy `research-os/` to `~/.agents/skills/` (personal) or to a project's
+  `.agents/skills/`, call it with `$research-os`, start Codex in the project root and approve the project's
+  hooks once with `/hooks`. Projects carry `AGENTS.md`, `.codex/hooks.json` and `.codex/agents/*.toml` next to
+  the Claude files. `research-os/references/codex.md` covers the setup, the differences, a paper step by step,
+  and a second opinion from the other model family (`cross_review.py`: Claude's work reviewed by Codex, or the
+  other way round).
 - A project made with an earlier version: `python research-os/scripts/rinit.py upgrade <project>` between
   sessions (`--dry-run` shows the plan). Changed files are copied to `archive/upgrade-<time>/` first.
 - Upstream skills (optional, not needed): `python research-os/scripts/install_upstream.py --list`.
@@ -375,7 +387,7 @@ Issues and pull requests are welcome. Before you open a pull request:
 1. Run the tests of the parts you changed: `python tests/install/test_install.py` and
    `tests/install/test_rules_kept.py`; `python tests/research-os/test_tools.py`,
    `test_bets.py`, `test_goal.py`, `test_integrity.py`, `test_keep.py`, `test_state.py`, `test_review.py`,
-   `test_upgrade.py`, `test_usage.py`; `python tests/benchmark/test_benchmark.py`; `python tests/paper/test_design_tools.py`,
+   `test_upgrade.py`, `test_usage.py`, `test_codex.py`, `test_literature.py`; `python tests/talk/test_talk_audit.py`; `python tests/benchmark/test_benchmark.py`; `python tests/paper/test_design_tools.py`,
    `test_integrity_tools.py`, `test_pdf_audit.py`, `test_intro_audit.py`, `test_symbol_map.py`, `test_figure_text.py`; `python tests/venue/test_style_match.py`;
    `python tests/model-paper/test_model_tools.py`; and, if you touched the
    Lean audit and have Lean installed, `python tests/research-os/lean_e2e.py`.

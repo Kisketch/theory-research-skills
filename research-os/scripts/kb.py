@@ -33,6 +33,7 @@ The write chain for an own theorem or method (policy.toml [knowledge] write_chai
     kb.py add method ... --source M002 --claim C012 --review RT005       # own method
     kb.py add search --query "..." --where "arXiv, MathSciNet" --found "..." [--read KEY ...]
     kb.py prior <words>                    # before searching the literature: what was already found or searched
+    kb.py table [<words>]                  # methodology/prior/TABLE.md: source notes side by side, open questions
     kb.py link KM003 worked-in S04.R02.A1 [--note "..."]   # relations: see RELS below
     kb.py revise KT002 --set applies_when="..." --why "..."
     kb.py retire KC010 --why "duplicate of KC004"
@@ -1049,6 +1050,58 @@ def cmd_stuck(a, root):
 
 # ---------------------------------------------------------------- main
 
+# ---------------------------------------------------------------- comparison table of prior work
+
+TABLE_FIELDS = ("Problem", "Method", "Result", "Assumptions", "Limits", "Open")
+
+
+def note_fields(text: str) -> dict:
+    """The comparison fields of a source note: lines `Problem: ...`, `Method: ...` (a leading `- ` or `**` is fine)."""
+    out = {}
+    for f in TABLE_FIELDS:
+        m = re.search(rf"(?mi)^[-*\s]*\**{f}\**\s*:\**\s*(.+)$", text)
+        if m and m.group(1).strip():
+            out[f] = m.group(1).strip()
+    return out
+
+
+def cmd_table(a, root):
+    """Write methodology/prior/TABLE.md: every source note side by side, the open questions they name, and the
+    notes that still lack comparison fields."""
+    nd = kdir(root) / "prior" / "notes"
+    ts = [t.lower() for t in terms(" ".join(a.words))] if a.words else []
+    rows, missing, opens = [], [], []
+    for f in sorted(nd.glob("*.md")) if nd.exists() else []:
+        if f.name == "README.md":
+            continue
+        txt = f.read_text(encoding="utf-8", errors="replace")
+        if ts and sum(1 for t in ts if t in txt.lower()) < max(1, len(ts) // 2):
+            continue
+        fl = note_fields(txt)
+        lack = [x for x in TABLE_FIELDS if x not in fl]
+        if lack:
+            missing.append(f"- `{f.name}`: no {', '.join(lack)}")
+        rows.append("| " + " | ".join([f"`{f.stem}`"] + [cell(fl.get(x, "?")).replace("|", "\\|") for x in TABLE_FIELDS[:5]]) + " |")
+        if "Open" in fl:
+            opens.append(f"- {fl['Open']} (`{f.stem}`)")
+    L = ["# Prior work side by side", "",
+         "Written by `kb.py table` from the comparison fields of methodology/prior/notes/ (references/knowledge.md "
+         "§8). Do not edit: correct the note, then run `kb.py table` again. Each cell is the note's summary, not "
+         "a checked statement: a result is used only through a `literature` claim read in the original.", "",
+         "| Source | Problem | Method | Result | Assumptions | Limits |", "|---|---|---|---|---|---|", *rows, "",
+         "## Open questions the sources name", "",
+         *(opens or ["(none recorded yet)"]), "",
+         "Leads for the plan, not findings: before one becomes the project's question, check that no later "
+         "paper settled it (`kb.py prior`, a recorded search).", ""]
+    if missing:
+        L += ["## Notes without all comparison fields", "", *missing, ""]
+    out = kdir(root) / "prior" / "TABLE.md"
+    out.write_text("\n".join(L), encoding="utf-8")
+    print(f"table: {len(rows)} source(s), {len(opens)} open question(s), {len(missing)} note(s) missing fields; "
+          f"{out.relative_to(root)}")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root")
@@ -1082,13 +1135,15 @@ def main(argv=None):
     an = sub.add_parser("analogies"); an.add_argument("words", nargs="+"); an.add_argument("--limit", type=int, default=10)
     sk2 = sub.add_parser("stuck"); sk2.add_argument("step")
     pr = sub.add_parser("prior"); pr.add_argument("words", nargs="+"); pr.add_argument("--limit", type=int, default=12)
+    tb = sub.add_parser("table", help="write methodology/prior/TABLE.md from the source notes")
+    tb.add_argument("words", nargs="*")
     a = ap.parse_args(argv)
     root = Path(a.root).resolve() if a.root else st.find_root()
     return {"add": cmd_add, "link": cmd_link, "revise": cmd_revise, "retire": cmd_retire, "skip": cmd_skip,
             "search": cmd_search, "brief": cmd_brief, "pending": cmd_pending,
             "render": lambda a, r: render(r), "check": lambda a, r: check(r), "show": cmd_show,
             "seed": cmd_seed, "publish": cmd_publish, "library": cmd_library,
-            "analogies": cmd_analogies, "stuck": cmd_stuck, "prior": cmd_prior}[a.cmd](a, root)
+            "analogies": cmd_analogies, "stuck": cmd_stuck, "prior": cmd_prior, "table": cmd_table}[a.cmd](a, root)
 
 
 if __name__ == "__main__":

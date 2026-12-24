@@ -39,7 +39,8 @@ CHECKS = [("log", "rlog.py", ["check"]), ("ledger", "ledger.py", ["check"]), ("m
 # read by every session before any work: they must not change during a session (the cache prefix)
 STABLE = ["CLAUDE.md", "AGENTS.md", "GEMINI.md", "policy.toml", ".claude/settings.json", ".claude/agents/red-team.md",
           ".claude/agents/blue-team.md", ".claude/agents/librarian.md", ".claude/agents/synthesizer.md",
-          ".claude/agents/reader.md"]
+          ".claude/agents/reader.md", ".codex/hooks.json", ".codex/agents/red-team.toml", ".codex/agents/blue-team.toml",
+          ".codex/agents/librarian.toml", ".codex/agents/synthesizer.toml", ".codex/agents/reader.toml"]
 VOLATILE = re.compile(r"\b20\d\d-[01]\d-[0-3]\d\b|\b[0-2]\d:[0-5]\d(:[0-5]\d)?\b|\b(today|yesterday|this week|"
                       r"last updated|as of)\b|\b\d+ (entries|claims|attempts|rounds|files|runs) (so far|now|currently)\b",
                       re.I)
@@ -397,6 +398,8 @@ def main(argv=None):
         import os
         try:
             root = Path(a.root or os.environ.get("CLAUDE_PROJECT_DIR") or ".").resolve()
+            if not (a.root or os.environ.get("CLAUDE_PROJECT_DIR")):   # Codex hooks run in the session cwd
+                root = next((d for d in (root, *root.parents) if (d / "RESEARCH.md").exists()), root)
             if not (root / "RESEARCH.md").exists():
                 return 0
             print("research-os state (from the SessionStart hook; no need to run state.py start again):\n")

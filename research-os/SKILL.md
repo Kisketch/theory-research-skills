@@ -16,8 +16,7 @@ license: Apache-2.0 (see LICENSE)
 # Research OS
 
 This file is the router: what to run, and which file to read at each step. Read nothing else until a step
-needs it. Everything the research needs is inside this folder; paths starting with `extras/` or `tests/`
-are in the repository (pictures, demos, self-tests) and are not installed.
+needs it. Paths starting with `extras/` or `tests/` are in the repository only.
 
 ## Start
 
@@ -31,8 +30,8 @@ python <this skill>/scripts/rinit.py adopt ~/research/existing-folder --git
 Every session, in the project root (`R=tools/research-os`): `python $R/state.py start`. It runs every
 check, prints only failures and counts, and ends with `STATE.md` (goal, where the work is, next step,
 blockers, last round summaries). Fix any FAIL line, then work on **Next**. The project's rules are in its
-`CLAUDE.md`, read automatically. No goal recorded: record the user's words first with `goal.py set`
-(`references/persistence.md`). A project made with an earlier version: between sessions run
+`CLAUDE.md` (Codex: `AGENTS.md`; setup and a second opinion from the other model family in
+`references/codex.md`). No goal recorded: record the user's words first with `goal.py set`. A project made with an earlier version: between sessions run
 `python <this skill>/scripts/rinit.py upgrade <project>` (new tools and rules; your edits, settings, Lean files
 and figures stay; `--dry-run` first). `env_check.py` lists what to install for each phase.
 
@@ -41,7 +40,7 @@ and figures stay; `--dry-run` first). `env_check.py` lists what to install for e
 | Phase | Must produce before moving on | Read on entering |
 |---|---|---|
 | P0 framing | Definitions, quantifiers, success criterion, scope in `RESEARCH.md`, agreed with the human; whether the venue allows AI help, and how to declare it; the goal recorded | `modules/methods/GUIDE.md` §1, `references/persistence.md` |
-| P1 literature | Every result to be used, hypotheses read in the original. First `kb.py prior <words>`; search only what is missing, record each search | `references/knowledge.md` §1 |
+| P1 literature | Every result to be used, hypotheses read in the original (`kb.py prior` first; record each search); sources side by side (`kb.py table`); questions back to the human answered | `references/knowledge.md` §1, §8, `modules/methods/GUIDE.md` §1b |
 | P2 plan | `plan/plan.md`, riskiest step first; a bet for each approach longer than two rounds; red-team plan review answered | `modules/methods/GUIDE.md` §2, `references/roles.md`, `modules/redteam/GUIDE.md` |
 | P3 exploration | Data, exploratory figures, candidate patterns; every attempt logged with `--origin`; runs through `keep.py run` | `references/exploration.md`, `references/computation.md`, `modules/math-check/GUIDE.md` |
 | P4 conjecture | Falsifiable statements in the ledger with credences, after a counterexample search | `modules/math-check/GUIDE.md` §3-5 |
@@ -50,7 +49,7 @@ and figures stay; `--dry-run` first). `env_check.py` lists what to install for e
 | P7 promotion | `ledger.py promote` succeeds; an own finding enters the methodology only with a red-team significance review | `references/write-rules.md` §2, §7 |
 | P8 paper | A paper from `results/` only, checked by its audits and a red-team framing review | `modules/paper/GUIDE.md`, `references/integrity.md` |
 
-Phases are not a line: when P6 finds a problem, go back to P3-P5.
+Phases are not a line: when P6 finds a problem, go back to P3-P5. New papers: `watch.py run` (`references/knowledge.md` §8).
 
 ## Modules (load a module's `GUIDE.md` only when its phase or task comes up)
 
@@ -63,6 +62,7 @@ Phases are not a line: when P6 finds a problem, go back to P3-P5.
 | `paper` | Paper structure, line of thought, figures and symbol maps, language, layout, journals, audits |
 | `latex` / `data` / `blender` | LaTeX and TikZ; public data and statistics; 3D figures |
 | `venue` / `model-paper` | House styles of top venues; papers whose result is a model's output on data |
+| `talk` | Beamer talk with spoken notes from the paper, or a group-meeting progress talk from the log |
 
 ## One round
 
@@ -98,7 +98,6 @@ claim whose evidence is still valid. Synthesizer and librarian run together, onl
 
 ## Quota and cache (`references/budget.md`)
 
-Start with `state.py start` and read the rest only when a step needs it; scripts print failures and counts.
 Keep the prefix stable: no edits to `CLAUDE.md`, `policy.toml`, agents or settings mid-session, no switch of
 model, effort, tools or skills. Logs and the ledger are append-only. Run slow jobs in the background. Give
 reading and format checks to the `reader` subagent; proofs and reviews stay on the strongest model.

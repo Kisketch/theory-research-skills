@@ -198,6 +198,9 @@ Full rules: `references/roles.md` and `modules/redteam/GUIDE.md` in the research
 4. "The search found nothing" does not mean "it does not exist". A floating-point result is not a proof.
    A theorem without a Lean formalization is stamped NOT FORMALISED.
 5. Credences, analogies, conjectures and knowledge-base entries are leads, never evidence.
+6. A second opinion from another model family (`tools/research-os/cross_review.py`, `references/codex.md` in
+   the research-os skill) runs only at milestones and only when `policy.toml [cross_review]` is enabled or the
+   human asked for it. Its report is never evidence: each critical or major point it raises goes to the blue team.
 
 ## G2. Quota and cache (`references/budget.md` in the research-os skill)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Claude Code PreToolUse hook: keep the record honest, and keep what the project made.
+"""PreToolUse hook (Claude Code and Codex): keep the record honest, and keep what the project made.
 
 Blocks direct edits to the parts of a research-os project that only the tools may
 write: results/, log/events.jsonl, ledger/claims.jsonl, the methodology store and
@@ -9,6 +9,10 @@ the paper, scratch, the record) with rm, git rm, git clean, find -delete, mv out
 the project, git reset --hard and the like: files leave the project only through
 `keep.py archive`, and caches only through `keep.py tidy`. Exit code 2 blocks the tool
 call and shows the reason to the agent.
+
+Codex sends the same JSON: shell commands arrive as tool `Bash` with `tool_input.command`, file edits as
+tool `apply_patch` with the patch text in `tool_input.command`; the files a patch adds, updates, moves or
+deletes are checked like Claude's Edit and Write, and a patch that deletes a kept file is blocked.
 
 Limits: Bash commands are checked by pattern, so an unusual command can slip
 through; `ledger.py check` and `rlog.py check` catch hand edits afterwards.
@@ -22,7 +26,7 @@ from pathlib import Path
 PROTECTED = ("results/", "log/events.jsonl", "ledger/claims.jsonl", "knowledge/entries.jsonl",
              "knowledge/HANDBOOK.md", "methodology/entries.jsonl", "methodology/HANDBOOK.md",
              "methodology/prior/PRIOR.md", "methodology/prior/SEARCHES.md", "methodology/own/OWN.md",
-             "METHODOLOGY.md", "KEEP.lock", "STATE.md")
+             "METHODOLOGY.md", "KEEP.lock", "STATE.md", "methodology/prior/TABLE.md")
 TOOLS_OK = re.compile(r"(rlog|ledger|kb|bets|goal|generalize|paper_claims)\.py")
 WRITE_BASH = re.compile(r"(>|>>|\btee\b|\bcp\b|\bmv\b|\brm\b|\bsed\s+-i|\btruncate\b|\bdd\b|\bln\b)")
 # kept files: see keep.py. Caches inside them may go (keep.py tidy does it).
@@ -64,26 +68,73 @@ def kept_targets(cmd, root):
     return hits
 
 
+def project_root(data) -> Path:
+    """The project root: $CLAUDE_PROJECT_DIR, else the nearest folder above the session cwd with RESEARCH.md."""
+    if os.environ.get("CLAUDE_PROJECT_DIR"):
+        return Path(os.environ["CLAUDE_PROJECT_DIR"]).resolve()
+    cwd = Path(data.get("cwd") or ".").resolve()
+    for d in (cwd, *cwd.parents):
+        if (d / "RESEARCH.md").exists():
+            return d
+    return cwd
+
+
+PATCH_FILE = re.compile(r"^\*\*\* (Add|Update|Delete) File: (.+?)\s*$|^\*\*\* Move to: (.+?)\s*$", re.M)
+
+
+def patch_targets(text: str, cwd: Path):
+    """(action, absolute path) for every file an apply_patch text touches."""
+    out = []
+    for m in PATCH_FILE.finditer(text or ""):
+        act, path = (m.group(1), m.group(2)) if m.group(1) else ("Add", m.group(3))
+        p = Path(path)
+        out.append((act, p if p.is_absolute() else cwd / p))
+    return out
+
+
+def check_edit(r, root):
+    if any(r == p or r.startswith(p) for p in PROTECTED):
+        block(f"{r} is written only by the research-os tools. Use `ledger.py promote` for results "
+              "and `rlog.py` for the log, `kb.py` for the knowledge base; add a correction instead of editing history.")
+    if r.startswith(("runs/", "archive/")) and (root / r).exists():
+        block(f"{r} is a kept run or archived file and is written once. Start a new run with `keep.py run`.")
+    if r.startswith("data/raw/") and (root / r).exists():
+        block(f"{r} is raw data and read-only after import. Write derived files to data/derived/.")
+
+
 def main():
     try:
         data = json.load(sys.stdin)
     except Exception:
         return 0
-    root = Path(os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or ".").resolve()
+    root = project_root(data)
     tool, ti = data.get("tool_name", ""), data.get("tool_input", {}) or {}
+    if not isinstance(ti, dict):
+        ti = {"command": ti if isinstance(ti, str) else ""}
+    if tool == "apply_patch":
+        cwd = Path(data.get("cwd") or root).resolve()
+        for act, path in patch_targets(str(ti.get("command") or ti.get("input") or ti.get("patch") or ""), cwd):
+            r = rel(path, root)
+            if r is None:
+                continue
+            if act == "Delete":
+                if kept_targets(r, root) or any(r == p or r.startswith(p) for p in PROTECTED):
+                    block(f"this patch deletes {r}, a kept file. Lean files, figures, runs, code, evidence, the paper "
+                          "and the record are never deleted by an agent: `keep.py archive PATH --why ...` moves a "
+                          "file out of the way.")
+                continue
+            check_edit(r, root)
+        return 0
     if tool in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
         r = rel(ti.get("file_path") or ti.get("notebook_path") or "", root)
         if r is None:
             return 0
-        if any(r == p or r.startswith(p) for p in PROTECTED):
-            block(f"{r} is written only by the research-os tools. Use `ledger.py promote` for results "
-                  "and `rlog.py` for the log, `kb.py` for the knowledge base; add a correction instead of editing history.")
-        if r.startswith(("runs/", "archive/")) and (root / r).exists():
-            block(f"{r} is a kept run or archived file and is written once. Start a new run with `keep.py run`.")
-        if r.startswith("data/raw/") and (root / r).exists():
-            block(f"{r} is raw data and read-only after import. Write derived files to data/derived/.")
-    elif tool == "Bash":
-        cmd = ti.get("command", "")
+        check_edit(r, root)
+        return 0
+    if tool in ("Bash", "shell", "exec_command", "local_shell"):
+        cmd = ti.get("command", "") or ti.get("cmd", "")
+        if isinstance(cmd, list):
+            cmd = " ".join(map(str, cmd))
         if re.search(r"keep\.py\b.*--accept-missing", cmd):
             block("`keep.py snapshot --accept-missing` forgets kept files for good: only the human runs it, "
                   "outside the agent. Restore the missing files, or use `keep.py archive` to move a file away.")

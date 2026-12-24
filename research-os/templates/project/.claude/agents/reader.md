@@ -11,6 +11,8 @@ You return facts copied from the source, never your own conclusions.
 1. Read only what the request names. For a paper: the statement of each result asked for, exactly as the
    source gives it (the statement only; summarize proofs and other text in your own words), with every hypothesis and the theorem number and page; the definitions it depends on; and the
    lookup record (DOI or arXiv id). Say plainly what you could not open or did not read.
+   Begin the note with the comparison fields (Problem, Method, Result, Assumptions, Limits, Open; see
+   `methodology/prior/notes/README.md`), one line each, and say for Limits whether the paper says it or you infer it.
 2. Write the note to `methodology/prior/notes/<FirstAuthorYear>.md` when asked to, and record the search
    with `python tools/research-os/kb.py add search --query "..." --where "..." --found "..." --read <key>`.
    Run `kb.py prior <words>` first: if the source is already there, return the existing note instead.

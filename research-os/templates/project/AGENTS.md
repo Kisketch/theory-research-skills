@@ -19,3 +19,19 @@ The second, repeated too: never delete project files. Lean files and everything 
 caches. Clear caches with `python tools/research-os/keep.py tidy`; move a file out of the way with
 `python tools/research-os/keep.py archive PATH --why "..."`. Never run `git clean`, `git reset --hard` or
 `rm` on them. `python tools/research-os/keep.py check` must pass before you end a session.
+
+## Codex
+
+- The research-os skill is `$research-os` (installed in `~/.agents/skills/research-os` or the project's
+  `.agents/skills/research-os`); its folder is also written in `tools/research-os/SKILL_PATH`. Where `CLAUDE.md`
+  names a module or reference, read it from that folder.
+- The hooks in `.codex/hooks.json` are the same as Claude's: the write guard, the stop gate and the session start.
+  Codex runs them only after the human trusts them with `/hooks`. If `state.py start` did not print a state card
+  at the start of this session, the hooks are not trusted yet: run `python tools/research-os/state.py start`
+  yourself, run `goal.py check-stop` before every end of turn, and tell the human once that the hooks wait for `/hooks`.
+- The subagents are in `.codex/agents/` (reader, librarian, red-team, blue-team, synthesizer). Spawn them by name
+  where `CLAUDE.md` says to use a subagent; a review by the red or blue team always runs in a fresh subagent,
+  never in this session.
+- A second opinion from another model family (`tools/research-os/cross_review.py`) is an extra review, run only
+  when the human asked for it or `policy.toml [cross_review]` turns it on. It sends the files it names to that
+  model's provider.

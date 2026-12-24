@@ -165,3 +165,28 @@ through the GitHub API on 2026-12-16; none of them is bundled in this repository
 Rule: memory from external tools is a **clue**, never evidence. Anything that goes into `results/` MUST
 still go through the ledger and the gate. Most of these tools require installing Node or Python packages or
 running a service; ask the human before installing (see "Stop and ask the human" in `SKILL.md`).
+
+## 8. Prior work side by side, and new papers
+
+**Comparison table.** Every source note starts with six one-line fields: Problem, Method, Result, Assumptions,
+Limits, Open (`methodology/prior/notes/README.md`). `kb.py table [<words>]` puts the notes side by side in
+`methodology/prior/TABLE.md`, lists the open questions the sources name, and lists the notes that still lack a
+field. Run it at the end of P1, before the questions back to the human (`modules/methods/GUIDE.md` §1b), and
+again when new notes come in. The table is generated: correct a note, never the table. A cell is a summary for
+orientation; a result enters a proof only through a `literature` claim read in the original. An open question
+from the table is a lead for the plan, and before it becomes the project's question a recorded search checks
+that no later paper settled it.
+
+**New-paper watch.** Put the topic words, arXiv categories and author names in `policy.toml [watch]` (the
+human's choice). `watch.py run` asks the public arXiv and OpenAlex APIs for papers since the last run and writes
+`methodology/prior/watch/<date>.md`: title, authors, date, link, the start of the abstract, the query that found
+it, and the number of words it shares with `RESEARCH.md` and the plan. Papers already in a digest or in
+`methodology/prior` are left out. Only the query words leave the computer.
+
+- The digest is a list of leads. For the papers worth reading, the reader subagent writes a note with the
+  comparison fields and records the search with `kb.py add search`; only then can a result be used.
+- A new paper that may settle, overlap or contradict the project's question goes to the human at once, with the
+  link, before more work is spent on the affected step.
+- To run it every morning or every week, schedule `python tools/research-os/watch.py run` (in the project root)
+  with a Claude Code routine, a Codex automation or cron, and have the next session read the newest digest. The
+  schedule lives outside the skill; `watch.py` itself never runs on its own.

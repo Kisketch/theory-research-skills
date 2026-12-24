@@ -16,6 +16,21 @@ on purpose: the research rules themselves are in `../../SKILL.md` and the projec
   (question, definitions, success criterion, scope) and record it in `RESEARCH.md` and with `goal.py set`.
 - Size the work: if the question is really several projects, say so and agree which one comes first.
 
+### 1b. Questions back to the human, after the literature (end of P1, before P2)
+
+The human usually knows more about why the project is worth doing than they have said. Once the closest sources
+are read and side by side (`kb.py table`), ask them questions instead of proposing a plan. This round settles the
+research question, the one contribution and the outline of the paper; `plan/questions.md` holds the questions.
+
+- Ask three or four questions at a time, each tied to what the table shows ("Smith 2021 already gets the bound
+  for n = 4: what does your idea give that their method cannot?"). Name the source by its note key.
+- Push back on a vague answer once, with the specific case that makes it vague. Do not answer for the human and
+  do not argue them into your view; when you disagree, say so once with your reason and record both.
+- Record their answers in their own words in `plan/questions.md`, and your own assessment under a separate
+  heading. Then play back the question, the one contribution, what would refute it, and the smallest case that
+  tests it, and write them into `RESEARCH.md` once the human agrees.
+- Skip the round only when the human says so; record that in `plan/decisions.md`.
+
 ## 2. Plan (P2)
 
 - Put the riskiest step first: the one most likely to make the whole approach fail.

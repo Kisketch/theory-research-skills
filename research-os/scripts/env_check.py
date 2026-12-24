@@ -110,6 +110,17 @@ def items(root: Path):
     tworks, tver = version(tex) if tex else (False, "not found")
     out.append(("LaTeX", tworks, tver, tex_now,
                 "building the paper (P8)", "install TeX Live (with newtx, microtype, siunitx, booktabs, cleveref)"))
+    try:
+        import tomllib
+        xr = tomllib.loads((root / "policy.toml").read_text(encoding="utf-8")).get("cross_review", {})
+    except Exception:  # noqa: BLE001
+        xr = {}
+    if xr.get("enabled"):
+        who = xr.get("with", "codex")
+        exe = find_exe(who)
+        out.append((f"{who} CLI (second opinion)", bool(exe), exe or "not found", True,
+                    "cross_review.py (policy.toml [cross_review] enabled)",
+                    f"install the {who} command line and sign in (references/codex.md §4)"))
     return out
 
 
