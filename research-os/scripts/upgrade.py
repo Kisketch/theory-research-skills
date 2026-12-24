@@ -131,6 +131,13 @@ def merge_settings(old: dict, new: dict) -> tuple[dict, list[str]]:
     return old, added
 
 
+def adapters_merge(old: dict, new: dict) -> tuple[dict, list[str]]:
+    """Like merge_settings, but a research-os hook that calls the same script in an older way is updated in place
+    (no second copy that would run the check twice)."""
+    import adapters
+    return adapters.merge_hooks(old, new)
+
+
 def merge_policy(text: str, tpl: str, old_defaults: dict, new_defaults: bool):
     """Return (new text, added, suggested, applied). Text-level, so the user's comments stay."""
     pol, tp = tomllib.loads(text), tomllib.loads(tpl)
@@ -233,7 +240,7 @@ def upgrade(root: Path, tools: list[str], write_skill_path, new_defaults=False, 
                 P.note("left as it is", rel, f"not valid JSON; the new version is in {Path(rel).name}.new")
                 P.write(rel + ".new", src.read_bytes())
                 continue
-            merged, added = merge_settings(old, json.loads(src.read_text()))
+            merged, added = adapters_merge(old, json.loads(src.read_text()))
             if added:
                 P.note("hooks added", rel, "; ".join(added))
                 P.write(rel, (json.dumps(merged, indent=2) + "\n").encode())
@@ -278,6 +285,16 @@ def upgrade(root: Path, tools: list[str], write_skill_path, new_defaults=False, 
                     (root / (rel + ".new")).write_bytes(src.read_bytes())
             continue
         # any other template file that differs is the user's content now
+    # 3. adapters for other agent tools that the project has (gemini, cursor, opencode, cline)
+    import adapters
+    for t in adapters.present(root):
+        base = adapters.ADAPTERS / t
+        for src in base.rglob("*"):
+            rel = str(src.relative_to(base))
+            if src.is_file() and (root / rel).exists() and (root / rel).read_bytes() != src.read_bytes() and not dry:
+                P.keep_copy(rel)
+        adapters.install(root, [t], dry=dry, note=lambda m: P.note("adapter", m.strip(), change=True)
+                         if not m.startswith("adapt: done") else None)
     res = root / "RESEARCH.md"
     if res.exists() and "rules on AI use" not in res.read_text(encoding="utf-8", errors="replace"):
         P.note("to do by hand", "RESEARCH.md", "yours, so it was not changed. Add a section on where the work will "

@@ -40,9 +40,9 @@ def codex_hook(project, event, cwd, payload):
 
 
 # ---------------------------------------------------------------- generated agents are in sync
-rc, out = subprocess.run([sys.executable, str(REPO / "extras/maintainer/codex_agents.py"), "--check"],
+rc, out = subprocess.run([sys.executable, str(REPO / "extras/maintainer/gen_agents.py"), "--check"],
                          capture_output=True, text=True).returncode, ""
-expect("the Codex agents are generated from the current Claude agents (codex_agents.py --check)", rc == 0)
+expect("the Codex agents are generated from the current Claude agents (gen_agents.py --check)", rc == 0)
 yml = (SKILL / "agents/openai.yaml").read_text()
 expect("the skill has Codex metadata (agents/openai.yaml) with implicit invocation on",
        "display_name" in yml and "allow_implicit_invocation: true" in yml)

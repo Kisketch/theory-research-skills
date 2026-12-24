@@ -1,0 +1,6 @@
+#!/bin/sh
+# research-os hook for Cline (PreToolUse); runs tools/research-os/hook.py. Does nothing outside a research-os project.
+d=$(cd "$(dirname "$0")/../.." && pwd)
+f="$d/tools/research-os/hook.py"
+if [ ! -f "$f" ]; then echo '{"cancel": false}'; exit 0; fi
+exec python3 "$f" pre-tool --tool cline

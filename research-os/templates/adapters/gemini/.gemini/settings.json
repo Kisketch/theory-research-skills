@@ -1,0 +1,44 @@
+{
+  "hooks": {
+    "BeforeTool": [
+      {
+        "matcher": "run_shell_command|write_file|replace",
+        "hooks": [
+          {
+            "name": "research-os-guard",
+            "type": "command",
+            "command": "d=${CLAUDE_PROJECT_DIR:-${GEMINI_PROJECT_DIR:-$PWD}}; while [ ! -f \"$d/RESEARCH.md\" ] && [ \"$d\" != / ]; do d=$(dirname \"$d\"); done; f=\"$d/tools/research-os/hook.py\"; [ -f \"$f\" ] || exit 0; exec python3 \"$f\" pre-tool --tool gemini",
+            "timeout": 60000,
+            "description": "research-os: block writes to the record and deletion of kept files"
+          }
+        ]
+      }
+    ],
+    "AfterAgent": [
+      {
+        "hooks": [
+          {
+            "name": "research-os-stop-gate",
+            "type": "command",
+            "command": "d=${CLAUDE_PROJECT_DIR:-${GEMINI_PROJECT_DIR:-$PWD}}; while [ ! -f \"$d/RESEARCH.md\" ] && [ \"$d\" != / ]; do d=$(dirname \"$d\"); done; f=\"$d/tools/research-os/hook.py\"; [ -f \"$f\" ] || exit 0; exec python3 \"$f\" stop --tool gemini",
+            "timeout": 60000,
+            "description": "research-os: keep working until the user's goal is met"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "name": "research-os-state",
+            "type": "command",
+            "command": "d=${CLAUDE_PROJECT_DIR:-${GEMINI_PROJECT_DIR:-$PWD}}; while [ ! -f \"$d/RESEARCH.md\" ] && [ \"$d\" != / ]; do d=$(dirname \"$d\"); done; f=\"$d/tools/research-os/hook.py\"; [ -f \"$f\" ] || exit 0; exec python3 \"$f\" session-start --tool gemini",
+            "timeout": 120000,
+            "description": "research-os: print the state card"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,6 +1,7 @@
 # Using research-os with Codex, and Codex with Claude
 
-research-os runs under OpenAI Codex (CLI, IDE extension, app) as well as under Claude Code. There are three
+research-os runs under OpenAI Codex (CLI, IDE extension, app) as well as under Claude Code; other tools
+(Gemini CLI, Cursor, Copilot CLI, OpenCode, Cline) are in `references/agents.md`. There are three
 ways to combine them; pick one per project and record it in `plan/decisions.md`.
 
 | Way | Who does the work | Who gives the second opinion |

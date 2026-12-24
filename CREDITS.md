@@ -145,3 +145,11 @@ Ideas taken from open-source skill collections, described in our own words; no t
   and research-radar-paper-vault by xuezheng627 (MIT), https://github.com/xuezheng627/daily-literature-digest-skill.
 - Codex file locations, hook events, hook input and output, subagent files and `codex exec` behaviour: OpenAI's
   Codex documentation (skills, hooks, subagents, non-interactive mode), read 2026-12-23.
+
+## Other agent tools (2026-12-24)
+
+Where each tool reads skills, rules, hooks and subagents, its hook input and output, and its limits, from the
+tools' own documentation, read 2026-12-23: Agent Skills (agentskills.io); Gemini CLI (geminicli.com: hooks,
+hooks reference, skills; Google Developers Blog on subagents); Cursor (hooks and skills pages); GitHub Copilot CLI
+(docs.github.com: CLI hooks reference, adding skills); OpenCode (opencode.ai: skills, rules, agents; plugin page);
+Cline (docs.cline.bot: skills; hooks as documented for the extension). No text or code was copied.

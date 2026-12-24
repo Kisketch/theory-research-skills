@@ -35,3 +35,12 @@ caches. Clear caches with `python tools/research-os/keep.py tidy`; move a file o
 - A second opinion from another model family (`tools/research-os/cross_review.py`) is an extra review, run only
   when the human asked for it or `policy.toml [cross_review]` turns it on. It sends the files it names to that
   model's provider.
+
+## Any other agent tool (Gemini CLI, Cursor, Copilot CLI, OpenCode, Cline, ...)
+
+- Hooks make three rules automatic where the tool supports them (`references/agents.md` in the research-os skill
+  lists which). Where they do not run, the rules still hold and are yours to follow: run
+  `python tools/research-os/state.py start` at the start of a session, `python tools/research-os/goal.py check-stop`
+  before you end a turn, and never write `results/`, the log, the ledger or `STATE.md` by hand.
+- A red-team or blue-team review always comes from a fresh context. Without subagents, the human starts a new
+  session for it: say so, and give the claim id it should review.

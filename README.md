@@ -249,8 +249,10 @@ research-os/                       # the one skill: install this folder
 │                                  # generalization / persistence / integrity / methodology / integrations
 ├── scripts/                       # rinit.py, state.py, rlog.py, bets.py, goal.py, stop_gate.py, generalize.py, paper_claims.py,
 │                                  # ledger.py, kb.py, keep.py, guard_writes.py, lean_audit.py, install_upstream.py, _store.py, seeds/,
-│                                  # cross_review.py (second opinion from another model family), watch.py (new-paper watch)
+│                                  # cross_review.py (second opinion from another model family), watch.py (new-paper watch),
+│                                  # hook.py (one hook entry point for every agent tool), adapters.py (`rinit.py adapt`, `tools`)
 ├── agents/openai.yaml             # Codex metadata for the skill
+├── templates/adapters/            # per-tool config: gemini/, cursor/, opencode/, cline/ (hooks, subagents, rules)
 ├── templates/project/             # every file of a new project: CLAUDE.md, AGENTS.md, GEMINI.md, policy.toml, RESEARCH.md,
 │                                  # hooks, red-team, blue-team, synthesizer, librarian and reader subagents, the same for
 │                                  # Codex in .codex/ (hooks.json, agents/*.toml), plan/questions.md, …
@@ -279,7 +281,7 @@ extras/                            # not installed: pictures, sample papers and 
 
 extras/benchmark/                  # known-answer problems and planted-error proofs, a runner for `claude -p` and a grader
 extras/maintainer/                 # template_history.py: hashes of every released template, for `rinit.py upgrade`;
-                                   # codex_agents.py: .codex/agents/*.toml generated from .claude/agents/*.md
+                                   # gen_agents.py: Codex, Gemini CLI and OpenCode subagents generated from .claude/agents/*.md
 
 tests/                             # not installed: research-os/, paper/, venue/, model-paper/, talk/, install/ (clean install, rules kept)
 ```
@@ -296,6 +298,12 @@ tests/                             # not installed: research-os/, paper/, venue/
   the Claude files. `research-os/references/codex.md` covers the setup, the differences, a paper step by step,
   and a second opinion from the other model family (`cross_review.py`: Claude's work reviewed by Codex, or the
   other way round).
+- **Other agent tools** (Gemini CLI, Cursor, GitHub Copilot CLI, OpenCode, Cline, or any tool that reads
+  `AGENTS.md`): one copy of `research-os/` in `~/.agents/skills/` serves Codex, Gemini CLI, Cursor, OpenCode and
+  Copilot CLI. The project's tools and rules are the same for every tool; `rinit.py adapt <project> --tool gemini`
+  (or `cursor`, `opencode`, `cline`) adds that tool's hooks, subagents and rules, all calling one entry point,
+  `tools/research-os/hook.py`. `rinit.py tools` shows what each tool gets and what falls back to the written
+  rules; `research-os/references/agents.md` explains it.
 - A project made with an earlier version: `python research-os/scripts/rinit.py upgrade <project>` between
   sessions (`--dry-run` shows the plan). Changed files are copied to `archive/upgrade-<time>/` first.
 - Upstream skills (optional, not needed): `python research-os/scripts/install_upstream.py --list`.
@@ -387,7 +395,7 @@ Issues and pull requests are welcome. Before you open a pull request:
 1. Run the tests of the parts you changed: `python tests/install/test_install.py` and
    `tests/install/test_rules_kept.py`; `python tests/research-os/test_tools.py`,
    `test_bets.py`, `test_goal.py`, `test_integrity.py`, `test_keep.py`, `test_state.py`, `test_review.py`,
-   `test_upgrade.py`, `test_usage.py`, `test_codex.py`, `test_literature.py`; `python tests/talk/test_talk_audit.py`; `python tests/benchmark/test_benchmark.py`; `python tests/paper/test_design_tools.py`,
+   `test_upgrade.py`, `test_usage.py`, `test_codex.py`, `test_literature.py`, `test_adapters.py`; `python tests/talk/test_talk_audit.py`; `python tests/benchmark/test_benchmark.py`; `python tests/paper/test_design_tools.py`,
    `test_integrity_tools.py`, `test_pdf_audit.py`, `test_intro_audit.py`, `test_symbol_map.py`, `test_figure_text.py`; `python tests/venue/test_style_match.py`;
    `python tests/model-paper/test_model_tools.py`; and, if you touched the
    Lean audit and have Lean installed, `python tests/research-os/lean_e2e.py`.

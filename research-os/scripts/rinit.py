@@ -4,6 +4,8 @@
     rinit.py new  <folder> --title "3x3 matrix multiplication rank" [--git]
     rinit.py adopt <existing-folder> [--git]   # adds missing folders and files only
     rinit.py migrate <project>                 # older layout: knowledge/ -> methodology/, literature/ -> methodology/prior/
+    rinit.py adapt <project> --tool gemini [--tool cursor ...]   # add a tool's hooks, subagents and rules
+    rinit.py tools                             # which agent tools are supported, and how far
     rinit.py upgrade <project> [--dry-run] [--new-defaults]
                                                # bring a project made with an earlier version up to date: new tools,
                                                # rule files you never edited, missing hooks and policy keys;
@@ -24,7 +26,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TEMPLATE = HERE.parent / "templates" / "project"
-TOOLS = ["_store.py", "rlog.py", "ledger.py", "kb.py", "lean_audit.py", "bets.py", "goal.py", "generalize.py", "paper_claims.py", "guard_writes.py", "stop_gate.py", "keep.py", "state.py", "env_check.py", "usage.py", "cross_review.py", "watch.py", "seeds/heuristics.jsonl"]
+TOOLS = ["_store.py", "rlog.py", "ledger.py", "kb.py", "lean_audit.py", "bets.py", "goal.py", "generalize.py", "paper_claims.py", "guard_writes.py", "stop_gate.py", "keep.py", "state.py", "env_check.py", "usage.py", "cross_review.py", "watch.py", "hook.py", "seeds/heuristics.jsonl"]
 sys.path.insert(0, str(HERE))
 import _store as st  # noqa: E402
 
@@ -99,15 +101,28 @@ def migrate(root: Path):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=["new", "adopt", "migrate", "upgrade"])
-    ap.add_argument("folder")
+    ap.add_argument("mode", choices=["new", "adopt", "migrate", "upgrade", "adapt", "tools"])
+    ap.add_argument("folder", nargs="?")
+    ap.add_argument("--tool", action="append", default=[],
+                    help="new/adopt/adapt: also add this agent tool's adapter (gemini, cursor, opencode, cline); repeatable")
     ap.add_argument("--title", default="")
     ap.add_argument("--git", action="store_true", help="git init (if not already a repository)")
     ap.add_argument("--dry-run", action="store_true", help="upgrade: print what would change, change nothing")
     ap.add_argument("--new-defaults", action="store_true",
                     help="upgrade: also move policy values that equal an earlier default to the new default")
     a = ap.parse_args(argv)
+    import adapters
+    if a.mode == "tools":
+        print(adapters.table())
+        print("\nAdapters to add with `rinit.py adapt <project> --tool <name>`: " + ", ".join(adapters.available()))
+        return 0
+    if not a.folder:
+        ap.error("give the project folder")
     root = Path(a.folder).resolve()
+    if a.mode == "adapt":
+        if not a.tool:
+            ap.error("adapt: name at least one --tool (" + ", ".join(adapters.available()) + ")")
+        return adapters.install(root, a.tool, dry=a.dry_run)
     if a.mode == "migrate":
         return migrate(root)
     if a.mode == "upgrade":
@@ -131,6 +146,8 @@ def main(argv=None):
         made.append("IMPORT-INVENTORY.md")
     if not (root / "methodology" / "entries.jsonl").exists() and not (root / "knowledge" / "entries.jsonl").exists():
         subprocess.run([sys.executable, str(root / "tools/research-os/kb.py"), "--root", str(root), "seed"], check=True)
+    if a.tool and adapters.install(root, a.tool):
+        return 2
     if a.git and not (root / ".git").exists():
         subprocess.run(["git", "init", "-q", str(root)], check=True)
     print(f"{a.mode}: {root}")
@@ -140,4 +157,4 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main() or 0)

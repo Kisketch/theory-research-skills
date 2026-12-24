@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/tools/research-os/guard_writes.py\""
+            "command": "d=${CLAUDE_PROJECT_DIR:-${GEMINI_PROJECT_DIR:-$PWD}}; while [ ! -f \"$d/RESEARCH.md\" ] && [ \"$d\" != / ]; do d=$(dirname \"$d\"); done; f=\"$d/tools/research-os/guard_writes.py\"; [ -f \"$f\" ] || exit 0; exec python3 \"$f\""
           }
         ]
       }
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/tools/research-os/stop_gate.py\""
+            "command": "d=${CLAUDE_PROJECT_DIR:-${GEMINI_PROJECT_DIR:-$PWD}}; while [ ! -f \"$d/RESEARCH.md\" ] && [ \"$d\" != / ]; do d=$(dirname \"$d\"); done; f=\"$d/tools/research-os/stop_gate.py\"; [ -f \"$f\" ] || exit 0; exec python3 \"$f\""
           }
         ]
       }
@@ -26,7 +26,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/tools/research-os/state.py\" start --hook"
+            "command": "d=${CLAUDE_PROJECT_DIR:-${GEMINI_PROJECT_DIR:-$PWD}}; while [ ! -f \"$d/RESEARCH.md\" ] && [ \"$d\" != / ]; do d=$(dirname \"$d\"); done; f=\"$d/tools/research-os/state.py\"; [ -f \"$f\" ] || exit 0; exec python3 \"$f\" start --hook"
           }
         ]
       }

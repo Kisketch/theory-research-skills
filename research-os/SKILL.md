@@ -30,8 +30,8 @@ python <this skill>/scripts/rinit.py adopt ~/research/existing-folder --git
 Every session, in the project root (`R=tools/research-os`): `python $R/state.py start`. It runs every
 check, prints only failures and counts, and ends with `STATE.md` (goal, where the work is, next step,
 blockers, last round summaries). Fix any FAIL line, then work on **Next**. The project's rules are in its
-`CLAUDE.md` (Codex: `AGENTS.md`; setup and a second opinion from the other model family in
-`references/codex.md`). No goal recorded: record the user's words first with `goal.py set`. A project made with an earlier version: between sessions run
+`CLAUDE.md` (other agent tools: `AGENTS.md`, adapters in `references/agents.md`; Codex and a
+second opinion from another model family: `references/codex.md`). No goal recorded: record the user's words first with `goal.py set`. A project made with an earlier version: between sessions run
 `python <this skill>/scripts/rinit.py upgrade <project>` (new tools and rules; your edits, settings, Lean files
 and figures stay; `--dry-run` first). `env_check.py` lists what to install for each phase.
 

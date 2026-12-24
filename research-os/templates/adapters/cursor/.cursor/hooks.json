@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "command": "d=${CLAUDE_PROJECT_DIR:-${GEMINI_PROJECT_DIR:-$PWD}}; while [ ! -f \"$d/RESEARCH.md\" ] && [ \"$d\" != / ]; do d=$(dirname \"$d\"); done; f=\"$d/tools/research-os/hook.py\"; [ -f \"$f\" ] || exit 0; exec python3 \"$f\" pre-tool --tool cursor"
+      }
+    ],
+    "preToolUse": [
+      {
+        "command": "d=${CLAUDE_PROJECT_DIR:-${GEMINI_PROJECT_DIR:-$PWD}}; while [ ! -f \"$d/RESEARCH.md\" ] && [ \"$d\" != / ]; do d=$(dirname \"$d\"); done; f=\"$d/tools/research-os/hook.py\"; [ -f \"$f\" ] || exit 0; exec python3 \"$f\" pre-tool --tool cursor"
+      }
+    ],
+    "stop": [
+      {
+        "command": "d=${CLAUDE_PROJECT_DIR:-${GEMINI_PROJECT_DIR:-$PWD}}; while [ ! -f \"$d/RESEARCH.md\" ] && [ \"$d\" != / ]; do d=$(dirname \"$d\"); done; f=\"$d/tools/research-os/hook.py\"; [ -f \"$f\" ] || exit 0; exec python3 \"$f\" stop --tool cursor"
+      }
+    ]
+  }
+}

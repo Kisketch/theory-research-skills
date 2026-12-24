@@ -10,6 +10,10 @@ claim. Every critical or major point it raises goes to the blue team, which chec
     cross_review.py run --with claude --kind paper --target paper/main.tex --yes
     cross_review.py list
 
+Another reviewer (Gemini CLI, a local model, ...) works the same way once policy.toml [cross_review] has its
+command, for example `gemini_command = ["gemini", "-p", "Review the text on stdin."]`; check that it reads the
+prompt from stdin and cannot write files.
+
 It sends the text of the target files to that model's provider, so it runs only when policy.toml
 [cross_review] enabled = true or the human asked for this review (`--yes`). The reviewer gets the text on
 stdin and no tools that write: `codex exec --sandbox read-only --ephemeral`, `claude -p --tools ""`.
@@ -124,6 +128,9 @@ def cmd_run(a) -> int:
         claim = r.stdout
     prompt = prompt_for(a.kind, files, claim)
     who = a.with_
+    if not (pol.get(f"{who}_command") or who in DEFAULT_CMD):
+        sys.exit(f"cross_review: no command for `{who}`: use codex or claude, or add {who}_command = [...] "
+                 "(the reviewer's non-interactive command, prompt on stdin, no write access) to policy.toml [cross_review]")
     cmd_t = list(pol.get(f"{who}_command") or DEFAULT_CMD[who])
     if a.bin:
         cmd_t[0] = a.bin
@@ -194,7 +201,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")
-    r.add_argument("--with", dest="with_", choices=sorted(DEFAULT_CMD), default=None)
+    r.add_argument("--with", dest="with_", default=None,
+                   help="codex or claude, or any name with a <name>_command list in policy.toml [cross_review]")
     r.add_argument("--kind", choices=sorted(KINDS), required=True)
     r.add_argument("--target", action="append", required=True, help="a project file to review (repeatable)")
     r.add_argument("--claim", help="ledger claim id whose statement goes with the files")
