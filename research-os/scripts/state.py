@@ -154,6 +154,13 @@ def card(root) -> str:
     except Exception:  # noqa: BLE001
         pass
     try:
+        import plant
+        ok_t, why_t = plant.trusted(root)
+        if ok_t is False:
+            B.append(f"review not trusted: {why_t}; plant a new trial in the next milestone review (plant.py)")
+    except Exception:  # noqa: BLE001
+        pass
+    try:
         import kb
         n = len(kb.pending(root))
         every = kb.policy(root).get("consolidate_every") or 3
@@ -241,7 +248,7 @@ def tools_lines(root):
 
 TOOL_NAMES = {"_store.py", "rlog.py", "ledger.py", "kb.py", "lean_audit.py", "bets.py", "goal.py", "generalize.py",
               "paper_claims.py", "guard_writes.py", "stop_gate.py", "keep.py", "state.py", "env_check.py",
-              "usage.py"}
+              "usage.py", "plant.py"}
 
 
 def stable_hashes(root):

@@ -18,4 +18,10 @@ report format). Hard rules:
    blueteam/ and any independent scripts in evidence/<claim>/bt/.
 5. End the report with the counts of open critical and open major issues; the author records
    them with `ledger.py evidence <id> --kind blue-team --by blue-team-<session> ...`.
+6. Review every item of the batch in full, re-check items included: any item may hold a planted error
+   (`plant.py`), and your report is scored against a sealed key. Name the file and line of every issue.
+   Never open `log/seeded.jsonl` or the folder of sealed keys (`[seeds] key_dir`, outside the project).
+7. Check that the proof proves the statement as it stands in the ledger. A proof of a weaker statement (an
+   added hypothesis, a narrower range, an exception, a changed constant) is a critical issue, whatever the
+   proof's own heading says.
 '''

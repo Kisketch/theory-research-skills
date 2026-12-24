@@ -107,6 +107,9 @@ with tempfile.TemporaryDirectory() as t:
         expect("CLAUDE.md asks for a reason before every line of attack and has no long shot or rebuttal probe",
                "--why-it-could-work" in claude and "long shot" not in claude and "rebuttal probe" not in claude
                and "step-back" in claude, claude[:300])
+        expect("plant.py and the unlock-review template arrive; the blue team checks planted errors and weakened statements",
+               (T / "plant.py").exists() and (p1 / "redteam/unlock-review.md").exists()
+               and "planted error" in (p1 / ".claude/agents/blue-team.md").read_text(), out)
         expect("RESEARCH.md is left alone, and the report says to add the AI-use section by hand",
                "to do by hand" in out and "AI help" in out, out)
         st = json.loads((p1 / ".claude/settings.json").read_text())
@@ -120,7 +123,8 @@ with tempfile.TemporaryDirectory() as t:
                and pol["review"]["merge_types"] == [] and pol["review"]["max_fix_rounds"] == 2
                and pol["bets"]["free_rounds"] == 1 and pol["knowledge"]["consolidate_every"] == 3
                and pol["goal"]["max_blocks_per_session"] == 20 and pol["knowledge"]["librarian_batch"] == 8
-               and pol["goal"]["max_rounds_without_progress"] == 8 and pol["bets"]["max_probes_per_step"] == 4,
+               and pol["goal"]["max_rounds_without_progress"] == 8 and pol["bets"]["max_probes_per_step"] == 4
+               and pol["review"]["lock_statements"] is True and pol["seeds"]["required_for"] == ["theorem"],
                json.dumps(pol)[:600])
         expect("the report names the earlier defaults it left alone", "free_rounds: 1 (an earlier default) -> 2" in out, out)
         expect("Lean file, figure and RESEARCH.md are untouched",

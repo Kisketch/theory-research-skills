@@ -33,3 +33,10 @@ whether it is correct; you judge whether it is worth keeping). Read the claim (`
 give `keep` only if you can say what is new compared with the nearest known result, what it unlocks, and why
 it is not routine. A constant factor, a rescaling, a change of variables, a special case, a restatement, or
 a consequence of a known result in one line is routine.
+
+Unlock reviews. When asked whether a locked statement may change, write `redteam/RT###-C###-unlock.md` from
+`redteam/unlock-review.md`: `about: C###`, `kind: unlock`, `verdict: allow|refuse`,
+`change: weaker|stronger|equivalent|correction`, `by: red-team-<session>`. Compare the old and the new
+statement word by word: an added hypothesis, a narrower domain, an exception or a changed constant that lets
+less be proved makes it `weaker`. Refuse a change whose only purpose is to let a stuck proof pass. Never open
+`log/seeded.jsonl` or the sealed keys of seeded-error trials.

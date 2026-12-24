@@ -99,3 +99,47 @@ If a platform safety check or a denied permission stops a subagent (or one of yo
 Do not retry the step in a loop, reword it to get past the check, run it on another model, or do the
 stopped step yourself in the same session. Do not hide, encode or split the request to get it through.
 The human decides what happens next.
+
+## 8. Locked statements and seeded-error trials
+
+Two checks keep a review honest without adding review sessions, both taken from the practice of building
+libraries of checked proofs: fix the statement before the proof, so that a proof cannot pass by quietly
+proving less, and test the reviewers with errors that are known to be there.
+
+**The statement is locked when the proof starts.** `ledger.py lock C###`, the claim's first evidence, or a goal
+criterion that names the claim records the statement and its hash. From then on `ledger.py restate` refuses a
+new statement until the red team has written an unlock review (`redteam/unlock-review.md`: `about`,
+`kind: unlock`, `verdict: allow|refuse`, `change: weaker|stronger|equivalent|correction`, `by: red-team-...`) and
+`ledger.py unlock C### --review ... --why ...` accepted it. Then one restatement is allowed and locked in turn.
+A change the red team calls weaker stamps the result WEAKENED, writes the statement history into
+`results/C###.md`, and does not meet a goal criterion that names the claim: the goal asked for the original,
+which stays open. `ledger.py restate` also points out new hypotheses, exceptions or changed numbers in the new
+text, as a reminder for the red team. The unlock review is a red-team session only when a locked statement
+must change, which is rare; nothing else changes in how reviews run.
+
+**Seeded-error trials.** A review that finds nothing proves nothing unless the reviewer would have found an
+error that was there. So, now and then, a copy of a proof with one known error is put in a review batch:
+
+1. When: before a claim of a type in `[seeds] required_for` (default `theorem`) is promoted, if the last
+   caught trial is older than `[seeds] reuse` (3) such promotions, or the last trial was missed. Never inside a
+   round, and never for a lemma on its own.
+2. Plant: `plant.py make --claim C### --source <a proof file> --auto sign|number|quantifier|drop-step` changes
+   one sign, number, quantifier or justification; `--from FILE --what "..."` takes a subtle error written by
+   hand; `--control` makes an unchanged copy, to count false alarms. The copy goes to `review/S###/`; the key
+   is sealed outside the project and its hash is logged at once. Use a proof that is not otherwise in this
+   batch, so the reviewer cannot compare two versions.
+3. Ride along: add the copy to the milestone batch as a re-check item, reviewed in full like every item. Do
+   not say whether any item holds an error. No new session is opened for it.
+4. Score: `plant.py score S### --report <report> --found --quote "<the report's words naming the error>"` or
+   `--missed`. The quote must be in the report.
+5. Act: `plant.py status` gives each reviewer's trials, misses, false alarms and miss rate. After a miss, or a
+   miss rate above `[seeds] max_miss_rate` over at least three trials, the reviewer is NOT TRUSTED: `state.py`
+   lists it under Blockers and `ledger.py promote` refuses the claim types in `required_for` until a new trial
+   is caught. Re-run the review of the claims that reviewer passed in the batch where it missed, with a
+   sharper brief. A trial is a check of the reviewer, not a step of the research: it opens no round and does
+   not count toward `max_probes_per_step` or `max_rounds_without_progress`.
+
+Reviewers never open `log/seeded.jsonl` or the folder of sealed keys. Nothing in code stops a reviewer from
+reading them, so the rule is in every reviewer's file; keep the keys outside the project, as `key_dir` does.
+Red-team trials work the same way with a planted claim whose significance is known (for example a restatement
+of a known result that should get `log-only`), written by hand with `--from` and `--reviewer red-team`.

@@ -23,6 +23,12 @@ A report that finds no problems is acceptable, but it MUST list which attacks we
 4. **Write only to your own places.** The report goes in `blueteam/BT###-C###.md`, recomputation code in
    `evidence/C###/bt/`. MUST NOT write to `results/`, the research log or the claims ledger (the ledger
    entry in section 6 is made with `ledger.py evidence`, not by editing files).
+5. **Review every item in full, re-check items too.** A batch may hold a copy of a proof with a planted error
+   (`plant.py`, `../../references/review.md` §8); your report is scored against a sealed key. Name the file and
+   line of every issue. Never open `log/seeded.jsonl` or the folder of sealed keys.
+6. **The statement in the ledger is the one to prove.** It was locked when the proof started. A proof of a
+   weaker statement (an added hypothesis, a narrower range, an exception, a changed constant) is a critical
+   issue, whatever the proof's own heading says.
 
 ## 2. Attack checklists
 

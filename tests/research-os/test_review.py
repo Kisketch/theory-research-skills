@@ -35,7 +35,10 @@ with tempfile.TemporaryDirectory() as tmp:
     # these checks open many failed probes on one step on purpose; the probe limit is tested in test_bets.py
     pol = p / "policy.toml"
     pol.write_text(pol.read_text().replace("max_probes_per_step = 4", "max_probes_per_step = 0")
-                   .replace("max_rounds_without_progress = 8", "max_rounds_without_progress = 0"))
+                   .replace("max_rounds_without_progress = 8", "max_rounds_without_progress = 0")
+                   # statement locks and seeded-error trials are tested in test_lock_seed.py
+                   .replace("lock_statements = true", "lock_statements = false")
+                   .replace('required_for = ["theorem"]', "required_for = []"))
     T = p / "tools/research-os"
     L, R, G, B, ST = T / "ledger.py", T / "rlog.py", T / "generalize.py", T / "bets.py", T / "state.py"
     pol = (p / "policy.toml").read_text()

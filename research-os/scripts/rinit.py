@@ -26,7 +26,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TEMPLATE = HERE.parent / "templates" / "project"
-TOOLS = ["_store.py", "rlog.py", "ledger.py", "kb.py", "lean_audit.py", "bets.py", "goal.py", "generalize.py", "paper_claims.py", "guard_writes.py", "stop_gate.py", "keep.py", "state.py", "env_check.py", "usage.py", "cross_review.py", "watch.py", "hook.py", "seeds/heuristics.jsonl"]
+TOOLS = ["_store.py", "rlog.py", "ledger.py", "kb.py", "lean_audit.py", "bets.py", "goal.py", "generalize.py", "paper_claims.py", "guard_writes.py", "stop_gate.py", "keep.py", "state.py", "env_check.py", "usage.py", "cross_review.py", "watch.py", "hook.py", "plant.py", "seeds/heuristics.jsonl"]
 sys.path.insert(0, str(HERE))
 import _store as st  # noqa: E402
 

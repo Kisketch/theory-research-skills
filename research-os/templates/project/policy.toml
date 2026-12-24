@@ -138,6 +138,18 @@ merge_types = ["lemma", "computation"]
 # Blue-team re-reviews of one claim before the fix loop stops: the open issues are written down, the claim stays
 # unpromoted, and work moves on (state.py lists it under Blockers).
 max_fix_rounds = 2
+# Lock a claim's statement once its proof starts (its first evidence, `ledger.py lock`, or a goal criterion that
+# names it). Changing a locked statement needs a red-team unlock review that classifies the change; a weaker
+# statement is stamped WEAKENED and does not meet a goal criterion naming the claim.
+lock_statements = true
+
+[seeds]
+# Seeded-error trials (plant.py): a copy of a proof with one known error rides along in a milestone review
+# that runs anyway; the report is scored against a sealed key. No extra review session.
+required_for = ["theorem"]   # claim types whose promotion needs the latest blue-team trial caught
+reuse = 3                    # one caught trial covers this many such promotions
+max_miss_rate = 0.2          # above this (after 3 seeded trials) the blue team's reviews are not trusted
+key_dir = "~/.research-os/seeds"   # the sealed keys, outside the project; reviewers never read it
 
 [cross_review]
 # Second opinion from another model family (cross_review.py, references/codex.md). It sends the files it reviews

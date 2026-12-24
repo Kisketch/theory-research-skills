@@ -70,7 +70,7 @@ cases, MUST NOT run `promote` even if the evidence is complete; fix the cause fi
 
 | Trigger | Consequence |
 |---|---|
-| The statement changes (`ledger.py restate`) | All old evidence is void; a verified claim becomes suspended. |
+| The statement changes (`ledger.py restate`) | All old evidence is void; a verified claim becomes suspended. Once the statement is locked (its proof started), the change needs a red-team unlock review; a weaker statement is stamped WEAKENED and does not meet the goal (`review.md` §8). |
 | An evidence file changes or disappears | That piece of evidence is void; `ledger.py check` reports the verified claim as "no longer passes the gate". |
 | A definition changes (`RESEARCH.md`) | Every claim that uses the definition MUST be restated or re-verified. Ask the human before changing a definition. |
 | A claim it depends on is retracted or refuted | The dependent claim is suspended automatically; its banner states the reason. |

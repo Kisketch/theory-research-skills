@@ -169,6 +169,35 @@ def claim_status(root, cid):
     return c["status"] if c else None
 
 
+def claim_weakened(root, cid):
+    try:
+        import ledger
+        c = ledger.claims(root).get(cid)
+        return ledger.weakened(c) if c else []
+    except (Exception, SystemExit):  # noqa: BLE001
+        return []
+
+
+def lock_goal_claims(root, crit):
+    """Lock every existing claim a criterion names: the goal fixes the statement before any proof."""
+    try:
+        import ledger
+        C = ledger.claims(root)
+    except (Exception, SystemExit):  # noqa: BLE001
+        return []
+    done = []
+    for c in crit:
+        for a in c["alts"]:
+            if a["kind"] == "claim":
+                cid = a["spec"].partition("=")[0]
+                if cid in C and not C[cid]["locked"]:
+                    st.append(ledger.lpath(root), {"kind": "lock", "id": cid, "shash": C[cid]["shash"],
+                                                   "statement": C[cid]["statement"], "why": "named by the goal"})
+                    C[cid]["locked"] = True
+                    done.append(cid)
+    return done
+
+
 def _evidence_ok(root, text):
     if re.search(r"\b[A-Z]{1,3}\d{2,}\b", text) and any(
             claim_status(root, m) for m in re.findall(r"\b[A-Z]{1,3}\d{2,}\b", text)):
@@ -197,7 +226,13 @@ def evaluate(root, goal, run_cmds=True):
                 want = want or "verified"
                 got = claim_status(root, cid)
                 ok = got == want
-                details.append(f"{cid} is {got or 'not in the ledger'} (need {want})")
+                weak = claim_weakened(root, cid) if ok and want == "verified" else []
+                if weak:
+                    ok = False
+                    details.append(f"{cid} is verified, but only after its locked statement was weakened "
+                                   f"({weak[0]['review']}): the goal asked for the original statement")
+                else:
+                    details.append(f"{cid} is {got or 'not in the ledger'} (need {want})")
             elif kind == "cmd":
                 if not run_cmds:
                     ok, d = False, "not run"
@@ -257,6 +292,9 @@ def cmd_set(a, root):
     st.append(log_path(root), {"kind": "goal_set", "id": gid, "goal": a.goal, "source": a.source,
                                "criteria": crit, "by": a.by or "agent",
                                "supersedes": goal["set"]["id"] if goal and not goal["done"] else None})
+    locked = lock_goal_claims(root, crit)
+    if locked:
+        print(f"locked the statements of {', '.join(locked)}: the goal is about them as they read now")
     print(f"{gid} recorded with {len(crit)} criteria. Work until `goal.py done` succeeds; finishing a "
           "sub-step is not a reason to stop.")
 

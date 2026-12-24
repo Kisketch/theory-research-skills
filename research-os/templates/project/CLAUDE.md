@@ -201,6 +201,15 @@ Full rules: `references/roles.md` and `modules/redteam/GUIDE.md` in the research
 6. A second opinion from another model family (`tools/research-os/cross_review.py`, `references/codex.md` in
    the research-os skill) runs only at milestones and only when `policy.toml [cross_review]` is enabled or the
    human asked for it. Its report is never evidence: each critical or major point it raises goes to the blue team.
+7. Lock the statement before the proof: `ledger.py lock C###` (the first evidence, or a goal criterion naming
+   the claim, locks it too). MUST NOT weaken a statement to make a proof pass. A locked statement changes only
+   through a red-team unlock review (`redteam/unlock-review.md`, then `ledger.py unlock` and `restate`); a
+   weaker one is stamped WEAKENED and does not meet the goal. If the original cannot be proved, say so and add
+   the weaker result as a new claim.
+8. Seeded-error trials check that the review catches errors (`references/review.md` §8 in the research-os
+   skill). Before a theorem is promoted, put one copy of a proof with a known error (`plant.py make`) in the
+   milestone review that runs anyway, as an ordinary re-check item, and score the report (`plant.py score`).
+   No extra review session. If the blue team missed it, its reviews are not trusted until a new trial is caught.
 
 ## G2. Quota and cache (`references/budget.md` in the research-os skill)
 

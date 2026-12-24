@@ -10,7 +10,12 @@
               --standing peer-reviewed|formalized|preprint|announced [--ref-key bibkey] \
               [--spot "5/2*n**2 - 3*n @ n=3 == 19"]   # a value the source itself states; checked now and at promote
     ledger.py size C007 --size minor|moderate|significant|major --by red-team-x --why "compared with ..."
-    ledger.py restate C007 --statement "..." --why "..."     # old evidence no longer counts
+    ledger.py lock C007 [--why "..."]        # fix the statement before the proof starts (the first evidence,
+                                             # or a goal criterion naming the claim, locks it too)
+    ledger.py unlock C007 --review redteam/RT###-C007-unlock.md --why "..."   # red team: about, kind: unlock,
+                                             # verdict: allow, change: weaker|stronger|equivalent|correction
+    ledger.py restate C007 --statement "..." --why "..."     # old evidence no longer counts; a locked
+                                             # claim needs an unlock first, and the new statement is locked
     ledger.py evidence C007 --kind independent-review --by agent-B --level V2 \
               --artifact evidence/C007/review.md [--note "..."] [--open-critical 0 --open-major 0]
     ledger.py promote C007        # runs the gate; on success writes results/C007.md
@@ -57,6 +62,58 @@ def lpath(root):
 
 def shash(text: str) -> str:
     return hashlib.sha256(" ".join(text.split()).encode()).hexdigest()
+
+
+# Signs that a new statement asks for less than the old one. Only a reminder for the red team, which decides.
+WEAKER_SIGNS = [(r"\b(if|assume|assuming|provided|suppose|whenever|unless)\b", "a new hypothesis"),
+                (r"\b(sufficiently large|large enough|for all but|except|generic(ally)?|almost (all|every)|"
+                 r"up to|asymptotic(ally)?|eventually|at least one|some)\b", "a weaker quantifier or an exception"),
+                (r"\b(over|in) (characteristic|char\.?) ?0\b|\bover (R|C|Q)\b|\breal\b|\bcomplex\b", "a narrower field"),
+                (r"\bconditional(ly)?\b|\bmodulo\b|\bassuming\b", "a condition")]
+
+
+def weaker_signs(old: str, new: str):
+    out = []
+    for rx, what in WEAKER_SIGNS:
+        if len(re.findall(rx, new, re.I)) > len(re.findall(rx, old, re.I)):
+            out.append(what)
+    nums_old, nums_new = re.findall(r"\d+", old), re.findall(r"\d+", new)
+    if nums_old != nums_new:
+        out.append(f"numbers changed ({' '.join(nums_old[:6])} -> {' '.join(nums_new[:6])})")
+    return out
+
+
+def goal_claim_ids(root: Path):
+    ids = set()
+    for e in st.read(root / "log" / "events.jsonl"):
+        if e.get("kind") == "goal_set":
+            for c in e.get("criteria", []):
+                for a in c.get("alts", []):
+                    if a.get("kind") == "claim":
+                        ids.add(a["spec"].partition("=")[0])
+    return ids
+
+
+def unlock_review(root: Path, path: str, cid: str):
+    """(ok, change, message): a red-team unlock review in the project that allows this claim's change."""
+    p = (root / path).resolve()
+    if not p.is_file():
+        return False, "", f"review not found: {path}"
+    if "redteam" not in p.parts:
+        return False, "", "the unlock review must be a red-team file in redteam/"
+    txt = p.read_text(encoding="utf-8", errors="replace")
+    fields = dict((m.group(1).lower(), m.group(2).strip()) for m in
+                  re.finditer(r"(?mi)^(about|kind|verdict|change|by):\s*(.+)$", txt))
+    if fields.get("about", "").split()[0:1] != [cid] or fields.get("kind", "").lower() != "unlock":
+        return False, "", f"the review must say `about: {cid}` and `kind: unlock`"
+    if fields.get("verdict", "").lower() != "allow":
+        return False, "", f"the red team did not allow the change (verdict: {fields.get('verdict', 'missing')})"
+    change = fields.get("change", "").lower().split()[0] if fields.get("change") else ""
+    if change not in ("weaker", "stronger", "equivalent", "correction"):
+        return False, "", "the review must classify the change: `change: weaker|stronger|equivalent|correction`"
+    if not re.search(r"(?mi)^by:\s*red-team", txt):
+        return False, "", "the review must be signed `by: red-team-<session>`"
+    return True, change, ""
 
 
 def spot_value(spec: str):
@@ -134,16 +191,30 @@ def claims(root):
                       "evidence": [], "history": [e], "beliefs": [], "assumes": e.get("assumes", []),
                       "generalizes": e.get("generalizes", []), "instance_of": e.get("instance_of"),
                       "source": e.get("source"), "standing": e.get("standing"), "ref_id": e.get("ref_id"),
-                      "ref_key": e.get("ref_key"), "spots": e.get("spots", []), "size": None}
+                      "ref_key": e.get("ref_key"), "spots": e.get("spots", []), "size": None,
+                      "locked": None, "unlock": None, "changes": []}
         elif cid in C:
             c = C[cid]
             c["history"].append(e)
             if k == "restate":
+                if c["locked"] and c["unlock"]:
+                    c["changes"].append({"from": c["locked"]["statement"], "to": e["statement"],
+                                         "change": c["unlock"]["change"], "review": c["unlock"]["review"]})
+                    c["locked"] = {"shash": e["shash"], "statement": e["statement"], "seq": e["seq"]}
+                    c["unlock"] = None
                 c.update(statement=e["statement"], shash=e["shash"])
                 if c["status"] == "verified":
                     c["status"] = "suspended"
+            elif k == "lock":
+                if not c["locked"] or c["unlock"]:      # a lock while an unlock is open closes it unchanged
+                    c["locked"] = {"shash": e["shash"], "statement": e["statement"], "seq": e["seq"]}
+                    c["unlock"] = None
+            elif k == "unlock":
+                c["unlock"] = e
             elif k == "evidence":
                 c["evidence"].append(e)
+                if not c["locked"]:          # the first evidence means the proof has started
+                    c["locked"] = {"shash": e["shash"], "statement": c["statement"], "seq": e["seq"]}
             elif k == "belief":
                 c["beliefs"].append(e)
             elif k == "size":
@@ -253,8 +324,25 @@ def gate(root, C, cid):
             reasons.append(f"assumes unknown claim {d}")
         elif C[d]["status"] in ("refuted", "retracted"):
             reasons.append(f"assumes {d}, which is {C[d]['status']}")
+    if pol.get("review", {}).get("lock_statements", True) and c.get("locked") and c["locked"]["shash"] != c["shash"]:
+        reasons.append("the statement differs from the locked statement and no reviewed unlock explains it")
+    if c.get("unlock"):
+        reasons.append(f"an unlock ({c['unlock']['review']}) is open: restate the claim, or lock it again "
+                       f"(`ledger.py lock {cid}`), before promoting")
     hard = [r for r in reasons if not r.startswith("ignored evidence")]
+    try:
+        import plant
+        hard_s, notes_s = plant.gate_reasons(root, c)
+        reasons += hard_s + notes_s
+        hard += hard_s
+    except ImportError:
+        pass
     return (not hard), reasons, level
+
+
+def weakened(c):
+    """The changes after the lock that the red team classed as weaker."""
+    return [x for x in c.get("changes", []) if x["change"] == "weaker"]
 
 
 def write_result(root, c, level, note, banner=None):
@@ -269,6 +357,8 @@ def write_result(root, c, level, note, banner=None):
         stamp.append("SUPPORTED (numerical evidence, not a proof)")
     if c.get("assumes"):
         stamp.append("CONDITIONAL on " + ", ".join(c["assumes"]))
+    for x in weakened(c):
+        stamp.append(f"WEAKENED after the statement was locked ({x['review']})")
     if prefer and prefer not in kinds:
         stamp.append(f"NOT {prefer.upper()}ISED" if prefer == "formal" else f"no {prefer} evidence")
     L = [f"# {c['id']} ({c['type']})", ""]
@@ -276,6 +366,11 @@ def write_result(root, c, level, note, banner=None):
         L += [f"> **{banner}**", ""]
     L += [f"**Status:** {c['status']} · level {level}" + (f" · {' · '.join(stamp)}" if stamp else ""), "",
           "## Statement", "", c["statement"], "", f"Statement hash: `{c['shash'][:16]}`", ""]
+    if c.get("changes"):
+        L += ["## Statement history (after it was locked)", ""]
+        for x in c["changes"]:
+            L.append(f"- {x['change']} ({x['review']}): from \"{x['from']}\"")
+        L.append("")
     if c["depends"]:
         L += ["## Depends on", ""] + [f"- [{d}]({d}.md)" for d in c["depends"]] + [""]
     L += ["## Evidence that counted", ""]
@@ -335,6 +430,9 @@ def main(argv=None):
     z.add_argument("--by", required=True); z.add_argument("--why", required=True)
     sd = sub.add_parser("standing"); sd.add_argument("id"); sd.add_argument("--standing", choices=STANDINGS, required=True)
     sd.add_argument("--why", required=True)
+    lk = sub.add_parser("lock"); lk.add_argument("id"); lk.add_argument("--why", default="")
+    ul = sub.add_parser("unlock"); ul.add_argument("id"); ul.add_argument("--review", required=True)
+    ul.add_argument("--why", required=True)
     r = sub.add_parser("restate"); r.add_argument("id"); r.add_argument("--statement", required=True)
     r.add_argument("--why", required=True)
     e = sub.add_parser("evidence"); e.add_argument("id"); e.add_argument("--kind", required=True)
@@ -392,6 +490,10 @@ def main(argv=None):
             rec["instance_of"] = o.instance_of
         st.append(lpath(root), rec)
         print(f"{o.id} added ({o.type}, open)" + (f"; CONDITIONAL on {', '.join(assumes)}" if assumes else ""))
+        if o.id in goal_claim_ids(root):
+            st.append(lpath(root), {"kind": "lock", "id": o.id, "shash": rec["shash"], "statement": o.statement,
+                                    "why": "named by the goal"})
+            print(f"{o.id} locked: the goal names it, so its statement is fixed from now on")
     elif o.cmd == "size":
         c = C.get(o.id) or die(f"no claim {o.id}")
         if o.by == c["author"]:
@@ -406,8 +508,42 @@ def main(argv=None):
             die("standing applies to literature claims")
         st.append(lpath(root), {"kind": "standing", "id": o.id, "standing": o.standing, "why": o.why})
         print(f"{o.id} standing is now {o.standing}")
+    elif o.cmd == "lock":
+        c = C.get(o.id) or die(f"no claim {o.id}")
+        if c["locked"] and not c["unlock"]:
+            print(f"{o.id} is already locked (hash {c['locked']['shash'][:12]})")
+            return 0
+        st.append(lpath(root), {"kind": "lock", "id": o.id, "shash": c["shash"], "statement": c["statement"],
+                                "why": o.why})
+        print(f"{o.id} locked: the proof is of this statement; changing it needs a red-team unlock")
+    elif o.cmd == "unlock":
+        c = C.get(o.id) or die(f"no claim {o.id}")
+        if not c["locked"]:
+            die(f"{o.id} is not locked; restate it directly")
+        if len(o.why.split()) < 6:
+            die("--why: say in a sentence why the statement must change")
+        ok, change, msg = unlock_review(root, o.review, o.id)
+        if not ok:
+            die(f"unlock refused: {msg}")
+        st.append(lpath(root), {"kind": "unlock", "id": o.id, "review": o.review, "change": change, "why": o.why})
+        print(f"{o.id} unlocked for one restatement ({change}, {o.review})")
+        if change == "weaker":
+            print("note: a weaker statement does not meet a goal criterion that names this claim, and its result "
+                  "file is stamped WEAKENED")
     elif o.cmd == "restate":
         c = C.get(o.id) or die(f"no claim {o.id}")
+        lock_on = pol.get("review", {}).get("lock_statements", True)
+        if lock_on and c["locked"] and not c["unlock"] and shash(o.statement) != c["locked"]["shash"]:
+            signs = weaker_signs(c["locked"]["statement"], o.statement)
+            die(f"{o.id} is locked: its proof started from the locked statement. To change it, a red-team review "
+                f"must allow it and classify the change (`ledger.py unlock {o.id} --review "
+                f"redteam/RT###-{o.id}-unlock.md --why ...`; template redteam/unlock-review.md)"
+                + (f". The new text looks weaker: {', '.join(signs)}" if signs else ""))
+        if c["unlock"]:
+            signs = weaker_signs(c["locked"]["statement"], o.statement)
+            if signs and c["unlock"]["change"] != "weaker":
+                print(f"warning: the review called the change {c['unlock']['change']}, but the new text shows "
+                      f"{', '.join(signs)}; the red team should check")
         st.append(lpath(root), {"kind": "restate", "id": o.id, "statement": o.statement,
                                 "shash": shash(o.statement), "why": o.why})
         if c["status"] == "verified":

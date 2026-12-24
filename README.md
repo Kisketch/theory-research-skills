@@ -182,7 +182,14 @@ python $R/ledger.py calibration         # Brier score of the credences
   (`tests/research-os/test_review.py`).
 - Self-test: `python tests/research-os/test_tools.py` (104 checks), `python tests/research-os/test_keep.py`
   (33 checks: kept files, tidy, archive, runs, the hook, migration) and `python tests/research-os/test_bets.py`
-  (budgets, the reason a line could work, verdicts, parking, the probe limit, the hard cap, the exploration warning).
+  (budgets, the reason a line could work, verdicts, parking, the probe limit, the hard cap, the exploration warning)
+  and `python tests/research-os/test_lock_seed.py` (locked statements, reviewed unlocks, weakened claims and the
+  goal, seeded-error trials: planting, sealed keys, scoring, misses that stop theorem promotion).
+- Locked statements and seeded-error trials (`research-os/references/review.md` §8): a claim's statement is
+  locked when its proof starts, and changing it needs a red-team unlock review that says whether the change is
+  weaker; a weakened claim is stamped and does not meet the goal. Before a theorem is promoted, a copy of a proof
+  with one known error (`plant.py`) rides along in the milestone review and the report is scored against a
+  sealed key; a reviewer that missed it is not trusted until a new trial is caught.
 
 ### Upstream skills (optional)
 
@@ -394,7 +401,7 @@ Issues and pull requests are welcome. Before you open a pull request:
 
 1. Run the tests of the parts you changed: `python tests/install/test_install.py` and
    `tests/install/test_rules_kept.py`; `python tests/research-os/test_tools.py`,
-   `test_bets.py`, `test_goal.py`, `test_integrity.py`, `test_keep.py`, `test_state.py`, `test_review.py`,
+   `test_bets.py`, `test_goal.py`, `test_lock_seed.py`, `test_integrity.py`, `test_keep.py`, `test_state.py`, `test_review.py`,
    `test_upgrade.py`, `test_usage.py`, `test_codex.py`, `test_literature.py`, `test_adapters.py`; `python tests/talk/test_talk_audit.py`; `python tests/benchmark/test_benchmark.py`; `python tests/paper/test_design_tools.py`,
    `test_integrity_tools.py`, `test_pdf_audit.py`, `test_intro_audit.py`, `test_symbol_map.py`, `test_figure_text.py`; `python tests/venue/test_style_match.py`;
    `python tests/model-paper/test_model_tools.py`; and, if you touched the
