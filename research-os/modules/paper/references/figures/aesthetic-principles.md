@@ -346,6 +346,32 @@ keep redrawing: use a simpler form (one panel instead of three, a table instead 
 instead of a hand-tuned layout) or drop the figure and say in the text what it would have shown. Record
 the decision in a comment next to the figure script.
 
+## 16. Soft geometry: one family of shapes for every schematic
+
+Schematics drawn with square boxes, heavy black outlines, straight arrows meeting boxes at their corners
+and labels boxed onto the lines look stiff and cluttered, and two such figures rarely look alike. Draw
+every schematic (roadmap, symbol map, logic map, mind map, explainer, operation figure) from the same few
+shapes: `scripts/diagram.py` in matplotlib, `templates/latex/soft-figures.tex` in TikZ.
+
+- **Corners**: every box rounded with the same radius, about 1.6 mm at print size, whatever the box size.
+  Matrices get round parentheses, not square brackets with corners.
+- **Edges**: thin (0.5 pt) and tinted with the box's colour; the fill a light tint (10-20 %). A heavier
+  edge (about 1 pt) only on the result.
+- **Arrows**: start and end on a box edge (not a corner), leave and enter at right angles to the edge,
+  and curve smoothly between (`diagram.connect`, TikZ `out=0, in=180`). No zig-zag elbows, no long
+  diagonals across other boxes. Arrowheads small and rounded (`Stealth[round]`), in proportion to the
+  line.
+- **Line ends**: round caps and round joins everywhere.
+- **Labels on lines**: set beside the line on a thin halo (`diagram.beside`), never in a box on top of it.
+- **Sizes**: boxes in one row have the same height; boxes that play the same role have the same width.
+- **Mind maps**: branches as tapering curves in one colour each, leaves as free text; no boxes except the
+  centre (`diagram.mindmap`).
+- **Colour**: the kinds in `diagram.kinds()` (data, parameter, assumption, derived, result) mean the same
+  thing in every figure and in TikZ.
+
+`extras/paper/gallery/images/style-before-after.png` shows the symbol map of the sample paper in the old
+and the new style; g21 shows a proof step as boxes of words and as an operation figure.
+
 ## Sources
 
 - Rougier, Droettboom & Bourne (2014), *Ten Simple Rules for Better Figures*, PLoS Comput Biol 10(9): e1003833.
@@ -354,4 +380,5 @@ the decision in a comment next to the figure script.
 - Okabe & Ito, *Color Universal Design*; the color-vision-deficiency simulation of Machado, Oliveira & Fernandes (2009).
 - Nature figure guidelines (font sizes, line widths, widths); journal-specific numbers are in `references/journals/`.
 - Sections 14 and 15 (the subtraction pass, look at the rendered figure and fix once) take ideas from the research-visuals skill of Google's demolab (Apache-2.0), rewritten for papers.
+- Section 16 (soft geometry) draws on the TikZ engineering notes of 0xe1337/thesis-figure-skill (MIT: rounded corners, arrowheads that scale with the line, `bending` for curved arrows), rewritten; the values are ours.
 - The specific values on this page (three font sizes, three line widths, ≤ 4 colors) are the editors' recommendations, synthesized from the sources above and from figures published in top journals; they are not hard journal requirements.

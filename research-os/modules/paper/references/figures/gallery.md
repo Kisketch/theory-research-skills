@@ -40,6 +40,11 @@ These figures explain how a result is derived or how it was found, rather than r
 |---|---|---|---|
 | (picture in the repository, not installed: `extras/paper/gallery/images/g15_derivation_storyboard.png`) | multi-step derivation figure: why H_n − ln n converges to Euler's constant γ, panels a→d, one step per panel | derivation sequence | `extras/paper/gallery/scripts/g15_derivation_storyboard.py` |
 | (picture in the repository, not installed: `extras/paper/gallery/images/g16_exploration_sweep.png`) | exploratory figure: plotting n·(H_n − ln n − γ) reveals the 1/(2n) correction | exploratory | `extras/paper/gallery/scripts/g16_exploration_sweep.py` |
+| (picture in the repository, not installed: `extras/paper/gallery/images/g17_operation_double_counting.png`) | operation figure: double counting on a 5-vertex graph, the incidence table counted by rows (degrees) and columns (2 per edge) | operation | `extras/paper/gallery/scripts/g17_operation_double_counting.py` |
+| (picture in the repository, not installed: `extras/paper/gallery/images/g18_operation_conditioning.png`) | operation figure: conditioning as a tree and as areas in the unit square, P(ill given positive) = 1/3 | operation | `extras/paper/gallery/scripts/g18_operation_conditioning.py` |
+| (picture in the repository, not installed: `extras/paper/gallery/images/g19_operation_matrix_product.png`) | operation figure: one 2 x 2 matrix product read by entries and as a sum of rank-one terms | operation | `extras/paper/gallery/scripts/g19_operation_matrix_product.py` |
+| (picture in the repository, not installed: `extras/paper/gallery/images/g20_mindmap.png`) | mind map of one paper's ideas (first try, clue, proof, equality, transfer) with curved, tapering branches | overview | `extras/paper/gallery/scripts/g20_mindmap.py` |
+| (picture in the repository, not installed: `extras/paper/gallery/images/g21_before_after_operation.png`) | the same proof step as boxes of words (before) and as an operation figure (after) | before / after | `extras/paper/gallery/scripts/g21_before_after_operation.py` |
 
 ## A whole paper, before and after (`extras/paper/examples/before-after/`)
 
@@ -97,6 +102,10 @@ design rules. Checker counts for both are in that folder's README; rebuild with 
 | method workflow | g13, ex04 |
 | step-by-step derivation of a formula or limit | g15 |
 | exploring data or numerics to find a pattern or correction term | g16, the data module ex01 |
+| a proof step on a graph (double counting, local bound, extremal case) | g17, `operation-figures.md` |
+| conditioning, Bayes, a probability tree | g18 |
+| a matrix product, a rank-one decomposition | g19 |
+| how the ideas of a paper relate (mind map) | g20 |
 | theorem layout | ex06 |
 | table | ex02 |
 | molecules, crystals, topological objects | the four Blender figures |

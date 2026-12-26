@@ -111,15 +111,11 @@ def _tint(hexcol, a):
 
 
 def _colors():
+    """Box colours shared with every other schematic (diagram.kinds())."""
     import figstyle as fs
-    navy, red, amber, sky = fs.EDITORIAL
-    return {
-        "data": ("#FFFFFF", fs.GREY_DARK),
-        "parameter": (_tint(sky, 0.20), sky),
-        "assumption": (_tint(amber, 0.25), amber),
-        "derived": (_tint(navy, 0.15), navy),
-        "output": (_tint(red, 0.18), red),
-    }, fs
+    import diagram as dg
+    k = dg.kinds()
+    return {name: k[name] for name in ("data", "parameter", "assumption", "derived", "output")}, fs
 
 
 def _wrap(text, width):
@@ -198,15 +194,16 @@ def draw(a):
     for c, col in enumerate(cols):
         for s in col:
             pos[s["id"]] = (c * (box_w + gap_x), -rowpos[s["id"]] * (box_h + gap_y))
+    import diagram as dg
+    hgt = {i: box_h for i in hgt}                  # one height for every box: calmer rows, straight tops
     for s in syms:
         x0, yc = pos[s["id"]]
         fc, ec = colors[s["kind"]]
         h = hgt[s["id"]]
         top = yc + h / 2
-        ax.add_patch(FancyBboxPatch((x0, yc - h / 2), box_w, h,
-                                    boxstyle="round,pad=0.0,rounding_size=%.3f" % (0.06 * box_w),
-                                    fc=fc, ec=ec, lw=1.0 if s["kind"] == "output" else 0.6, zorder=2))
-        ax.text(x0 + pad, top - pad, _mt(s["tex"]), ha="left", va="top", fontsize=big, color=fs.INK, zorder=3)
+        dg.soft_box(ax, x0, yc - h / 2, box_w, h, kind=s["kind"], radius=dg.RADIUS_MM * mm)
+        ax.text(x0 + pad, top - pad, _mt(s["tex"]), ha="left", va="top", fontsize=big,
+                color=ec if s["kind"] == "output" else fs.INK, zorder=3)
         y = top - pad - big * 1.3 * pt
         for line in wrapped[s["id"]]:
             ax.text(x0 + pad, y, line, ha="left", va="top", fontsize=small, color=fs.INK, zorder=3)
@@ -234,11 +231,10 @@ def draw(a):
             xb, yb = pos[s["id"]]
             ya += outport[(p, s["id"])]
             yb += inport[(p, s["id"])]
-            ax.annotate("", xy=(xb, yb), xytext=(xa + box_w, ya),
-                        arrowprops=dict(arrowstyle="-|>", lw=0.6, color=fs.GREY_DARK, shrinkA=0, shrinkB=0,
-                                        mutation_scale=7), zorder=1)
+            dg.flow_arrow(ax, (xa + box_w, ya), (xb, yb), out=(1, 0), into=(1, 0), lw=0.6, reach=0.5,
+                          color=fs.GREY_DARK)
     used = [k for k in KINDS if any(s["kind"] == k for s in syms)]
-    handles = [Patch(fc=colors[k][0], ec=colors[k][1], lw=0.6, label=KIND_LABEL[k]) for k in used]
+    handles = [Patch(fc=colors[k][0], ec=colors[k][1], lw=0.6, label=KIND_LABEL[k], joinstyle="round") for k in used]
     ax.legend(handles=handles, loc="lower center", ncol=len(handles), frameon=False, fontsize=small,
               bbox_to_anchor=(0.5, 0.0), handlelength=1.4, columnspacing=1.2, borderaxespad=0.1)
     fig.set_layout_engine(None) if hasattr(fig, "set_layout_engine") else None
@@ -262,6 +258,7 @@ def roadmap(a):
         if e["from"] not in ids or e["to"] not in ids:
             sys.exit(f"edge {e['from']}->{e['to']}: unknown node")
     colors, fs = _colors()
+    import diagram as dg
     j = fs.use_journal(a.journal)
     small, big = j.min_pt, j.base_pt
     navy, red, amber, sky = fs.EDITORIAL
@@ -290,10 +287,8 @@ def roadmap(a):
         y1 = -n.get("row", 0) * (box_h + gap_y)
         pos[n["id"]] = (x0, y1)
         final = n.get("final", False)
-        ax.add_patch(FancyBboxPatch((x0, y1 - box_h), box_w, box_h,
-                                    boxstyle="round,pad=0.0,rounding_size=%.3f" % (0.06 * box_w),
-                                    fc=_tint(red, 0.12) if final else "#FFFFFF", ec=red if final else navy,
-                                    lw=0.9, zorder=2))
+        dg.soft_box(ax, x0, y1 - box_h, box_w, box_h, kind="output" if final else "derived",
+                    radius=dg.RADIUS_MM * mm)
         y = y1 - pad
         for line in titles[n["id"]]:
             ax.text(x0 + pad, y, line, ha="left", va="top", fontsize=big, color=red if final else navy, zorder=3)
@@ -305,17 +300,15 @@ def roadmap(a):
     for e in edges:
         (xa, ya), (xb, yb) = pos[e["from"]], pos[e["to"]]
         if abs(xa - xb) < 1e-9:                               # same column: bottom -> top
-            p, q = (xa + box_w / 2, ya - box_h), (xb + box_w / 2, yb)
+            p, q, d_out, d_in = (xa + box_w / 2, ya - box_h), (xb + box_w / 2, yb), (0, -1), (0, -1)
         elif xa < xb:                                         # left to right
-            p, q = (xa + box_w, ya - box_h / 2), (xb, yb - box_h / 2)
+            p, q, d_out, d_in = (xa + box_w, ya - box_h / 2), (xb, yb - box_h / 2), (1, 0), (1, 0)
         else:                                                 # right to left
-            p, q = (xa, ya - box_h / 2), (xb + box_w, yb - box_h / 2)
-        ax.annotate("", xy=q, xytext=p, arrowprops=dict(arrowstyle="-|>", lw=0.8, color=fs.GREY_DARK, shrinkA=1,
-                                                        shrinkB=1, mutation_scale=8), zorder=1)
-        if e.get("label"):                                    # the symbol that travels along this arrow
-            ax.text((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, _mt(e["label"]) if "$" not in e["label"] else e["label"],
-                    ha="center", va="center", fontsize=small + 0.5, color=navy, zorder=3,
-                    bbox=dict(boxstyle="round,pad=0.15", fc="white", ec=_tint(navy, 0.3), lw=0.4))
+            p, q, d_out, d_in = (xa, ya - box_h / 2), (xb + box_w, yb - box_h / 2), (-1, 0), (-1, 0)
+        lab = e.get("label")                                  # the symbol that travels along this arrow
+        dg.flow_arrow(ax, p, q, out=d_out, into=d_in, lw=0.8, reach=0.45, color=fs.GREY_DARK,
+                      label=(_mt(lab) if "$" not in lab else lab) if lab else None, fontsize=small + 0.5,
+                      label_color=navy)
     out = fs.save(fig, Path(a.output).name, formats=("pdf",), outdir=str(Path(a.output).parent or "."))
     plt.close(fig)
     print("wrote", out[0])

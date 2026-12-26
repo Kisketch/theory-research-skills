@@ -41,6 +41,10 @@ below keep their own licences. With thanks to:
 - SciencePlots, John Garrett (MIT) — the idea of per-journal matplotlib style presets
 - K-Dense-AI/claude-scientific-writer (MIT) and claude-scientific-skills — how scientific writing / visualization skills are organized
 - ChenLiu-1996/figures4papers — a unified style for paper figures
+- coleam00/excalidraw-diagram-skill (no licence file, so ideas only) — a diagram should still show the structure with its labels hidden, and should teach something checkable; one visual pattern per kind of idea; free text instead of boxed labels; rewritten as the shape test, the check test and the pattern table in `operation-figures.md`
+- 0xe1337/thesis-figure-skill (MIT) — the figure contract before drawing (claim, deletion list, focal element) and TikZ engineering notes (rounded corners, arrowheads that scale with the line, `bending`, labels outside skewed scopes, vectors without `shorten`); rewritten as the four-line plan in `operation-figures.md` and section 16 of `aesthetic-principles.md`, no code copied
+- subinium/3b1b-style-animation-skill and adithya-s-k/manim_skill (MIT) — concrete before abstract, the example before the definition; behind the explainer and operation figures
+- K-Dense-AI/claude-scientific-skills (MIT) and dwzhu-pku/PaperBanana (Apache-2.0) were read; their data-integrity rules are already here, and their image-model pipelines are not used (see `schematics-and-tools.md`, AI image generators)
 - google-gemini/demolab, skill research-visuals (Apache-2.0) — the subtraction pass, looking at every rendered figure against the text and fixing once before simplifying or dropping it, halos on text that crosses lines, no twin axes, raw values next to ratios, generated images only as layout sketches; rewritten for papers in `aesthetic-principles.md` sections 14–15, `figure-design.md`, `schematics-and-tools.md` and checked by `figure_text_check.py` and critique rules F11–F12
 - Okabe–Ito palette; Paul Tol palettes; Scientific colour maps (Crameri); ColorBrewer
 

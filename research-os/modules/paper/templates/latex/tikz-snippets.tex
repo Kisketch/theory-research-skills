@@ -9,6 +9,7 @@
 \definecolor{oiVerm}{HTML}{D55E00}
 \definecolor{oiGreen}{HTML}{009E73}
 \tikzset{>=Stealth, every node/.style={font=\small}}
+\input{soft-figures}   % snippets 5-8: the soft house style (soft-figures.tex)
 
 \begin{document}
 
@@ -49,6 +50,53 @@
   \node[step=oiVerm, right=of proc] (out) {Finding};
   \draw[->, thick] (in) -- (proc);
   \draw[->, thick] (proc) -- (out);
+\end{tikzpicture}
+
+% 5. Proof-structure graph in the soft style: same content as 2, curved arrows into box edges, labels free
+\begin{tikzpicture}[soft, node distance=7mm and 10mm]
+  \node[card result] (T) {Theorem~A};
+  \node[card, below left=9mm and 4mm of T] (P1) {Prop.~3.1\\[-1pt]{\footnotesize reduction}};
+  \node[card, below=9mm of T] (P2) {Prop.~4.2\\[-1pt]{\footnotesize key estimate}};
+  \node[card assumption, below right=9mm and 4mm of T] (P3) {Prop.~5.3\\[-1pt]{\footnotesize computer check}};
+  \node[card data, below=of P1] (L1) {Lemma~2.4};
+  \node[card data, below=of P2] (L2) {Lemma~4.1};
+  \foreach \a/\b in {P1/T,P2/T,P3/T,L1/P1,L2/P2} \draw[flow, out=90, in=-90] (\a.north) to (\b.south);
+\end{tikzpicture}
+
+% 6. Operation figure: a small graph, one vertex and one edge highlighted, degrees written beside vertices
+\begin{tikzpicture}[soft, x=8mm, y=8mm]
+  \node[vertex] (a) at (0,1) {a}; \node[vertex hl] (b) at (1.4,1.9) {b};
+  \node[vertex] (c) at (1.4,0) {c}; \node[vertex] (d) at (2.9,1) {d}; \node[vertex] (e) at (4.2,0) {e};
+  \foreach \u/\v in {a/b,a/c,b/c,c/d,d/e} \draw[edge] (\u) -- (\v);
+  \draw[edge hl] (b) -- node[beside, above right=-1pt] {$e_4$} (d);
+  \foreach \v/\k/\p in {a/2/left,b/3/above,c/3/below,d/3/above right,e/1/right}
+    \node[\p=1pt of \v, font=\footnotesize, text=softGrey!40!black] {\k};
+\end{tikzpicture}
+
+% 7. Probability tree: curved branches from label to label, probabilities beside them, products in one column
+\begin{tikzpicture}[soft, x=16mm, y=7mm, every node/.append style={font=\footnotesize}]
+  \coordinate (root) at (0,0); \fill (root) circle (0.7pt);
+  \node[right] (ill) at (1,1.5) {ill};  \node[right] (hea) at (1,-1.5) {healthy};
+  \foreach \n/\p in {ill/0.1, hea/0.9}
+    \draw[edge, out=0, in=180] (root) to node[beside, pos=0.45, above, text=softGrey!40!black] {\p} (\n.west);
+  \foreach \n/\y/\l/\from/\p/\r in {ip/2.2/positive/ill/0.9/0.09, in/0.8/negative/ill/0.1/0.01,
+                                    hp/-0.8/positive/hea/0.2/0.18, hn/-2.2/negative/hea/0.8/0.72} {
+    \node[right] (\n) at (2.6,\y) {\l};
+    \draw[edge, out=0, in=180] (\from.east) to node[beside, pos=0.5, above, text=softGrey!40!black] {\p} (\n.west);
+    \node[right, text=softGrey!40!black] at (3.5,\y) {\r};}
+\end{tikzpicture}
+
+% 8. Matrix product, entry view: row 2 of A times column 1 of B gives c_21 = 43
+\begin{tikzpicture}[soft, x=5.6mm, y=5.6mm]
+  \foreach \v [count=\k from 0] in {1,2} \node[cell] at (\k,0) {\v};
+  \foreach \v [count=\k from 0] in {3,4} \node[cell row] at (\k,-1) {\v};
+  \node at (2,-0.5) {$\cdot$};
+  \node[cell col] at (3,0) {5}; \node[cell] at (4,0) {6};
+  \node[cell col] at (3,-1) {7}; \node[cell] at (4,-1) {8};
+  \node at (5,-0.5) {$=$};
+  \node[cell] at (6,0) {19}; \node[cell] at (7,0) {22};
+  \node[cell hit] at (6,-1) {43}; \node[cell] at (7,-1) {50};
+  \node[right, font=\footnotesize] at (8,-1) {$c_{21}=3\cdot5+4\cdot7$};
 \end{tikzpicture}
 
 \end{document}

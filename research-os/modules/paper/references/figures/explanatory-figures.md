@@ -37,6 +37,7 @@ still apply. Working examples: `extras/paper/gallery/images/g15_derivation_story
 | Case diagram | The parameter space divided into the cases of the proof, each region labelled with its lemma | Proofs by cases; regime diagrams in physics |
 | Before / after | The object before and after a transformation (a change of variables, a reduction, a degeneration) | Steps that change the shape of the problem |
 | Small multiples | The same object for 4–12 parameter values, shared axes | What changes and what stays fixed as a parameter moves |
+| Operation figure | One formal step (a double count, a conditioning, a matrix product, a swap of sums, a bijection) drawn on a small concrete object, values written on it | Every step that acts on a graph, a probability space, a matrix, a double sum or a map; catalogue in `operation-figures.md` (g17-g19) |
 
 ## 2. Exploratory figures during research (P3)
 

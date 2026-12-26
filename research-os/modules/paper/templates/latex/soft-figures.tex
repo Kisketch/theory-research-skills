@@ -1,0 +1,38 @@
+% soft-figures.tex: one TikZ style for every schematic in the paper (roadmap, logic map, operation figure).
+% \input{soft-figures} after \usepackage{tikz}. Same colours and shapes as scripts/diagram.py:
+% rounded corners about 1.6 mm, round line caps and joins, small rounded arrowheads, arrows that leave and
+% enter boxes at right angles and curve between them, labels set beside lines on a white halo, light fills.
+\usetikzlibrary{arrows.meta,bending,positioning,calc,fit,backgrounds,shapes.geometric}
+\definecolor{softNavy}{HTML}{2E5C8A}
+\definecolor{softRed}{HTML}{C8553D}
+\definecolor{softAmber}{HTML}{E0A458}
+\definecolor{softSky}{HTML}{6BA8C8}
+\definecolor{softInk}{HTML}{222222}
+\definecolor{softGrey}{HTML}{9A9A9A}
+\tikzset{
+  soft/.style={line cap=round, line join=round, >={Stealth[round, length=4pt, width=3.2pt]},
+               every node/.append style={font=\small, text=softInk}},
+  % boxes: light fill, thin tinted edge, generous rounding; kinds share colours with diagram.kinds()
+  card/.style={rectangle, rounded corners=1.6mm, draw=softNavy!75, fill=softNavy!10, line width=0.5pt,
+               inner xsep=2.2mm, inner ysep=1.6mm, align=left, minimum height=8mm},
+  card result/.style={card, draw=softRed, fill=softRed!14, line width=0.9pt},
+  card assumption/.style={card, draw=softAmber!90, fill=softAmber!22},
+  card data/.style={card, draw=softGrey!80, fill=white},
+  % arrows: curved, leave and enter along the box edge's normal
+  flow/.style={->, draw=softInk!75, line width=0.6pt, out=0, in=180, looseness=0.9},
+  flow down/.style={->, draw=softInk!75, line width=0.6pt, out=-90, in=90, looseness=0.9},
+  loop back/.style={->, draw=softNavy, line width=0.6pt, densely dashed, bend left=35},
+  % a label beside a line, on a halo, never inside a box
+  beside/.style={fill=white, inner sep=1pt, rounded corners=1pt, font=\footnotesize, text=softNavy},
+  % operation figures on concrete objects
+  vertex/.style={circle, draw=softInk!80, fill=white, line width=0.5pt, minimum size=4.4mm, inner sep=0pt,
+                 font=\footnotesize},
+  vertex hl/.style={vertex, draw=softRed, fill=softRed!18, line width=0.9pt},
+  edge/.style={draw=softGrey, line width=0.6pt},
+  edge hl/.style={draw=softNavy, line width=1.2pt},
+  cell/.style={rectangle, rounded corners=0.9mm, fill=softGrey!12, minimum size=5mm, inner sep=0pt,
+               font=\footnotesize},
+  cell row/.style={cell, fill=softRed!18},
+  cell col/.style={cell, fill=softNavy!16},
+  cell hit/.style={cell, fill=softRed!45},
+}

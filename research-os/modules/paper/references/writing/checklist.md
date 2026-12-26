@@ -42,6 +42,8 @@ Tick an item only after checking it in the current manuscript file. In the lists
 - [ ] `figstyle.critique(fig)` (printed by `save`) reports nothing for every matplotlib figure, or each finding is justified next to the plotting code.
 - [ ] `python scripts/figure_text_check.py paper.tex --labels figures/*.labels.json` reports nothing: every symbol, word and value on a figure is the one the text uses.
 - [ ] Every figure went through the subtraction pass and was looked at as a PNG at print size against the text (`../figures/aesthetic-principles.md` sections 14 and 15); no figure repeats a table.
+- [ ] Every step that acts on a graph, a probability space, a matrix, a double sum, a map between sets or an induction has an operation figure on a small concrete instance, or one sentence saying why a figure would not help; `python scripts/figure_plan.py paper.tex` reports nothing else (`../figures/operation-figures.md`).
+- [ ] Every schematic uses the shared soft style (rounded boxes, curved arrows into box edges, labels beside lines; `../figures/aesthetic-principles.md` section 16).
 - [ ] Panel labels follow the journal (Nature lowercase bold a; Science/Cell/PNAS uppercase A; APS (a)).
 - [ ] The same variable has the same color throughout the paper; colors remain distinguishable under color-vision-deficiency simulation and in grayscale (`scripts/cvd_check.py`).
 - [ ] No rainbow/jet; continuous data use a perceptually uniform colormap with a color bar.

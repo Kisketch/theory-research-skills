@@ -125,6 +125,14 @@ alignment and white space, direct labels, honest axes, consistency across the pa
    --labels figures/*.labels.json` flags symbols, spellings and values on a figure that the paper does
    not use (T1-T3). Fix once; if an item is still wrong, simplify the figure or drop it, do not keep
    redrawing. No figure for numbers a table already shows, and no picture of a table or an equation.
+8. **Enough figures, drawn on concrete objects** (`references/figures/operation-figures.md`). Besides the
+   roadmap or mind map, draw an explainer before each main result, an operation figure for every step
+   that acts on a graph, a probability space, a matrix, a double sum, a map between sets or an induction
+   (the smallest non-trivial instance, values written on it: `scripts/concrete.py`), and a storyboard for
+   every long proof. Write the four-line plan (claim, instance, focus, left out) in the script first.
+   Draw every schematic from `scripts/diagram.py` or `templates/latex/soft-figures.tex` (rounded boxes,
+   curved arrows into box edges, labels beside lines; `aesthetic-principles.md` section 16).
+   `python scripts/figure_plan.py paper.tex --plan` shows which sections still lack a figure (P1-P4).
 
 ### 3b. Explanatory figures: show how the result is derived
 
@@ -276,6 +284,7 @@ mathematics as an unguided first draft (63 language hits, 12 design findings) an
   python scripts/intro_audit.py paper.tex                            # line of thought and figures I1-I21
   python scripts/symbol_map.py check symbols.toml paper.tex          # symbol map agrees with the paper (M1-M4)
   python scripts/figure_text_check.py paper.tex --labels figures/*.labels.json   # figure words match (T1-T3)
+  python scripts/figure_plan.py paper.tex                                        # enough figures, where (P1-P4)
   ```
 - References: every reference must exist and be cited for what it proves. Look each one up (Crossref,
   arXiv, OpenAlex, the publisher, a reference-lookup tool) and record what you found, then check:
