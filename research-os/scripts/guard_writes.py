@@ -31,7 +31,8 @@ TOOLS_OK = re.compile(r"(rlog|ledger|kb|bets|goal|generalize|paper_claims|plant)
 WRITE_BASH = re.compile(r"(>|>>|\btee\b|\bcp\b|\bmv\b|\brm\b|\bsed\s+-i|\btruncate\b|\bdd\b|\bln\b)")
 # kept files: see keep.py. Caches inside them may go (keep.py tidy does it).
 KEPT = ("formal/", "runs/", "code/", "evidence/", "data/raw/", "archive/", "paper/", "scratch/", "ideas/", "plan/",
-        "methodology/", "redteam/", "blueteam/", "results/", "log/", "ledger/", "literature/", "knowledge/")
+        "methodology/", "redteam/", "blueteam/", "results/", "log/", "ledger/", "literature/", "knowledge/",
+        "salvage/", "derivations/")
 CACHE = re.compile(r"(^|/)(\.lake/build|build|__pycache__|\.pytest_cache)(/|$)|\.(pyc|aux|log|fls|fdb_latexmk|out|toc|"
                    r"bbl|blg)$|\.synctex\.gz$|\.index\.sqlite$")
 DELETE = re.compile(r"(^|[\s;&|(])(rm|rmdir|unlink|shred|trash|trash-put)\s|\bgit\s+rm\b|\bfind\b.*\s-delete\b|"
@@ -53,15 +54,36 @@ def rel(path, root):
         return None
 
 
+def locked(root):
+    """Every file the last keep.py snapshot recorded: all files the project made, not only the kept folders."""
+    try:
+        return set(json.loads((root / "KEEP.lock").read_text(encoding="utf-8")).get("files", {}))
+    except Exception:
+        return set()
+
+
+def pre_backup(root, rels):
+    """Copy the current content of files about to be overwritten into the backup store. Never blocks."""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import keep
+        keep.backup_paths(root, [r for r in rels if r and (root / r).is_file()], "before-write")
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def kept_targets(cmd, root):
     """Paths in a shell command that are kept files and not caches."""
     hits = []
+    lk = locked(root)
     for tok in re.findall(r"""[^\s'";&|()]+""", cmd):
         t = tok
         if t.startswith(str(root)):
             t = t[len(str(root)):].lstrip("/")
         t = t.lstrip("./") if t.startswith("./") else t
         if any(t == k.rstrip("/") or t.startswith(k) for k in KEPT) and not CACHE.search(t):
+            hits.append(t)
+        elif t in lk:
             hits.append(t)
         elif t.rstrip("/") in ("formal", "runs", "code", "evidence", "paper", "scratch", "archive", "methodology"):
             hits.append(t)
@@ -93,6 +115,7 @@ def patch_targets(text: str, cwd: Path):
 
 
 def check_edit(r, root):
+    pre_backup(root, [r])
     if any(r == p or r.startswith(p) for p in PROTECTED):
         block(f"{r} is written only by the research-os tools. Use `ledger.py promote` for results "
               "and `rlog.py` for the log, `kb.py` for the knowledge base; add a correction instead of editing history.")
@@ -150,7 +173,24 @@ def main():
         if re.search(r"keep\.py\b.*--accept-missing", cmd):
             block("`keep.py snapshot --accept-missing` forgets kept files for good: only the human runs it, "
                   "outside the agent. Restore the missing files, or use `keep.py archive` to move a file away.")
-        if re.search(r"keep\.py\s+(tidy|archive|run|snapshot|check|list)\b", cmd) and not DELETE.search(
+        # files this command may overwrite or move: copy them into the backup store first (never blocks)
+        cwd = Path(data.get("cwd") or root)
+        cand = re.findall(r"(?<![>&0-9])>\s*([^\s;&|<>]+)", cmd)                       # > file (not >>)
+        for m in re.finditer(r"\bsed\s+(?:-[a-zA-Z]*i[a-zA-Z]*\S*|--in-place\S*)\s+(.+?)(?=$|[;&|])", cmd):
+            cand += [t for t in m.group(1).split() if not t.startswith("-")][1:]
+        for m in re.finditer(r"\b(?:mv|cp)\s+((?:-\S+\s+)*)(.+?)(?=$|[;&|])", cmd):
+            cand += m.group(2).split()
+        rels = []
+        for c_ in cand:
+            c_ = c_.strip("'\"")
+            q = Path(c_) if os.path.isabs(c_) else cwd / c_
+            r_ = rel(q, root)
+            if r_ and (root / r_).is_file():
+                rels.append(r_)
+        if rels:
+            pre_backup(root, rels)
+        if re.search(r"keep\.py\s+(tidy|archive|run|snapshot|check|list|backup|history|restore|refs|salvage|draft|"
+                     r"space|prune-backups)\b", cmd) and not DELETE.search(
                 re.sub(r"keep\.py.*", "", cmd)):
             return 0
         rs = re.search(r"\bgit\s+(?:checkout(?:\s+HEAD)?\s+--|restore(?:\s+--source[= ]\S+)?(?:\s+--worktree)?)\s+(.+?)\s*(?:$|[;&|])",

@@ -178,3 +178,16 @@ authors = []            # e.g. ["Landsberg"]
 sources = ["arxiv", "openalex"]
 max_per_query = 25
 days = 7                # how far back the first run looks; later runs start where the last one stopped
+
+[keep]
+# Backups (keep.py). Every file the project made is copied by content into a store outside the project when a
+# round closes, at session start, after the agent writes a file and before it overwrites one. `keep.py restore`
+# brings a version back; `keep.py check` flags files that are gone, shrank to less than shrink_ratio of their
+# size, or are cited (W13, "see notes/W13.md") and gone.
+backup = true
+backup_dir = "~/.research-os/backup"   # the store: <backup_dir>/<project>-<id>/ (objects/, versions.jsonl)
+max_copy_mb = 50                       # larger files are hashed, not copied
+watch_all = true                       # every file in the project, not only the kept folders (caches excluded)
+ignore = [".git/", ".venv/", "venv/", "node_modules/", ".tox/", ".mypy_cache/", ".ipynb_checkpoints/"]
+cited_prefixes = []                    # ids that name files, e.g. ["W", "R"]; empty: found from the file names
+shrink_ratio = 0.5

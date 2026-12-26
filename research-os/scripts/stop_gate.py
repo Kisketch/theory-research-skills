@@ -52,7 +52,8 @@ def main():
             lost = ", ".join((missing + changed)[:6])
             print(json.dumps({"decision": "block", "reason":
                               f"kept files are missing or were changed since the last snapshot: {lost}. Restore them "
-                              "(git checkout, the archive) before ending; `keep.py check` lists them. Files leave the "
+                              "(`keep.py restore --missing`, git, the archive) before ending; `keep.py check` lists "
+                              "them. Files leave the "
                               "project only through `keep.py archive`; caches through `keep.py tidy`."}))
             return 0
     except Exception:  # noqa: BLE001

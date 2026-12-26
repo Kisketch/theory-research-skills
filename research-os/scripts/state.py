@@ -198,7 +198,13 @@ def card(root) -> str:
         import keep
         missing, changed, _ = keep.problems(root)
         if missing or changed:
-            B.append(f"kept files missing or changed: {', '.join((missing + changed)[:4])} (keep.py check)")
+            B.append(f"kept files missing or changed: {', '.join((missing + changed)[:4])} (keep.py check; "
+                     "`keep.py restore --missing`)")
+        for kind, what, where, src in keep.refs(root):
+            B.append(f"{what} is cited in {where[0]} but gone: " + (f"`keep.py restore {src}`" if src else
+                     "never in the backup store; find or rebuild it, then `keep.py refs --ack`"))
+        for code, rel, msg in keep.report_problems(root):
+            B.append(f"report {rel} {msg}")
     except Exception:  # noqa: BLE001
         pass
     if B:

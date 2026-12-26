@@ -120,7 +120,12 @@ with tempfile.TemporaryDirectory() as t:
         expect("settings: the review-budget hook for Task/Agent arrives, and reviews.py with it",
                any(g.get("matcher") == "Task|Agent" and "reviews.py" in json.dumps(g)
                    for g in st.get("hooks", {}).get("PreToolUse", [])) and (T / "reviews.py").exists(), json.dumps(st)[:800])
+        expect("settings: the backup hook after each write arrives; derivations/ and salvage/ too",
+               any("backup --hook" in json.dumps(g) for g in st.get("hooks", {}).get("PostToolUse", []))
+               and (p1 / "derivations/README.md").exists() and (p1 / "salvage/README.md").exists(), json.dumps(st)[:800])
         pol = tomllib.loads((p1 / "policy.toml").read_text())
+        expect("policy: the [keep] backup settings are added", pol.get("keep", {}).get("backup") is True
+               and pol["keep"].get("watch_all") is True, json.dumps(pol.get("keep")))
         expect("policy: the user's value stays; new keys keep the old behaviour; earlier defaults are not moved",
                pol["bets"]["min_objections"] == 4 and pol["bets"]["min_objections_rereview"] == 4
                and pol["review"]["merge_types"] == [] and pol["review"]["max_fix_rounds"] == 1

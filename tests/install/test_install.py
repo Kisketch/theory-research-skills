@@ -18,7 +18,7 @@ sys.path.insert(0, str(HERE))
 import linkcheck  # noqa: E402
 
 fails = 0
-MAX_BYTES = 1_660_000   # 1.26 MB at the single-skill merge; Codex, adapters, locks, trials, operation figures, the D11 emphasis check and the review budget since
+MAX_BYTES = 1_700_000   # 1.26 MB at the single-skill merge; Codex, adapters, locks, trials, operation figures, the D11 emphasis check, the review budget and backups since
 
 
 def expect(name, cond, out=""):

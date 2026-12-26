@@ -170,12 +170,32 @@ Full rules: `references/roles.md` and `modules/redteam/GUIDE.md` in the research
 4. `rlog.py round close` records every kept file in `KEEP.lock`; `keep.py check` flags any that is missing
    or, for runs, evidence, raw data, reviews and the archive, changed. A session does not end while it
    flags anything. Deleting a kept file for good is the human's decision.
+5. Every file the project makes lives in the project, in its place (`references/project-layout.md` in the
+   research-os skill). MUST NOT leave research work only in `/tmp`, a session scratchpad, the conversation,
+   Drive or another machine: those are copies at most; bring the work home first. Every file is backed up by
+   content outside the project (`keep.py`, policy `[keep]`); a lost, emptied or replaced file comes back with
+   `python $R/keep.py restore PATH` (`keep.py history PATH` lists its versions).
+6. Write each case split, hand derivation or draft proof to its own file in `derivations/` (`keep.py draft
+   <name>`) before it goes into a report or a proof, and write down at once a derivation that so far exists
+   only in the conversation. A report says `kind: report` and lists what it rests on
+   (`derivations: derivations/D004-....md, ...`). A later summary or re-check is `kind: check`: it confirms a
+   result, it never stands in for the derivation.
+7. MUST NOT replace a file's content with a summary of it, rename or move a file that other files cite, or
+   merge several files into one and drop the originals. To condense, write a new file and keep the old ones.
+8. A round's record is kept whole, failed steps included. To keep what worked in it where it is easy to find,
+   copy it out with `keep.py salvage SRC --lines A-B --to NAME --why "..."`; the source stays as it is.
+9. Before citing a file ("details in W13"), check that it exists. `keep.py check` flags a cited file that is
+   gone: restore it, or, if it was never kept, find it or rebuild it from what cites it into a new file and
+   record `keep.py refs --ack W13 --why "..."`. When room is short, `keep.py tidy --deep` and
+   `keep.py prune-backups` (old copies of large files in the store) free space; no project file is removed.
 
 ## F. Where you may write
 
 | Place | Rule |
 |---|---|
 | `scratch/`, `ideas/` | Write any time. MUST NOT be cited or used as evidence. Never deleted (E2). |
+| `derivations/` | Working records (`keep.py draft`): add to them, never replace or delete them (E2.6). |
+| `salvage/` | Only through `keep.py salvage`: copies of what worked, each naming its source. |
 | `redteam/` | Only the red team writes here, one new file per review. |
 | `evidence/<claim>/`, `blueteam/`, `code/`, `formal/` | Write any time. Once the ledger cites a file, MUST NOT change it (a change voids that evidence). |
 | `log/`, `ledger/`, `methodology/` (store and pages) | Only through `rlog.py` / `ledger.py` / `kb.py`; notes in `methodology/prior/notes/` by hand. |

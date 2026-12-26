@@ -18,4 +18,6 @@ The second, repeated too: never delete project files. Lean files and everything 
 `formal/.lake/`, figures, simulation runs, code, evidence, the paper, scratch drafts and notes are kept, not
 caches. Clear caches with `python tools/research-os/keep.py tidy`; move a file out of the way with
 `python tools/research-os/keep.py archive PATH --why "..."`. Never run `git clean`, `git reset --hard` or
-`rm` on them. `python tools/research-os/keep.py check` must pass before you end a session.
+`rm` on them. `python tools/research-os/keep.py check` must pass before you end a session. A lost or emptied
+file comes back with `keep.py restore`. Write each case split or derivation to `derivations/` first (`keep.py
+draft`), never replace a file with a summary of it, and copy what worked in a round with `keep.py salvage`.

@@ -36,6 +36,11 @@ are modules inside it, read only when their phase comes up. It provides research
   disagreement is settled by a named check or by the human instead of another round, a review budget stops
   the reviews and reports when they take over the work, and the synthesizer and librarian run only when there
   is something new (`research-os/references/review.md`);
+- nothing the project made is lost: every file is backed up by content outside the project when it is
+  written, before it is overwritten and when a round closes; `keep.py restore` brings any version back, and
+  `keep.py check` flags a file that is gone, emptied or cited (W13, "see notes/W13.md") but missing. Case
+  splits and derivations are written to `derivations/` before they go into a report, a report lists them,
+  and what worked in a failed round is copied out with `keep.py salvage` while the round stays whole;
 - long-term memory: successful and failed cases, methods and theorems (with their hypotheses, where they
   were used and what they unlocked) are curated into a research handbook, searched automatically before
   each attempt, and reusable across projects.
@@ -198,7 +203,8 @@ python $R/ledger.py calibration         # Brier score of the credences
   and `python tests/research-os/test_lock_seed.py` (locked statements, reviewed unlocks, weakened claims and the
   goal, seeded-error trials: planting, sealed keys, scoring, misses that stop theorem promotion) and
   `python tests/research-os/test_lean_review.py` (one re-review, disputes and how they are settled, the review
-  budget, its hook and pause).
+  budget, its hook and pause) and `python tests/research-os/test_backup.py` (the backup store, restore, the
+  copy before an overwrite, cited files that are gone, salvage, derivations and reports).
 - Locked statements and seeded-error trials (`research-os/references/review.md` §8): a claim's statement is
   locked when its proof starts, and changing it needs a red-team unlock review that says whether the change is
   weaker; a weakened claim is stamped and does not meet the goal. Before a theorem is promoted, a copy of a proof
@@ -416,7 +422,7 @@ Issues and pull requests are welcome. Before you open a pull request:
 1. Run the tests of the parts you changed: `python tests/install/test_install.py` and
    `tests/install/test_rules_kept.py`; `python tests/research-os/test_tools.py`,
    `test_bets.py`, `test_goal.py`, `test_lock_seed.py`, `test_integrity.py`, `test_keep.py`, `test_state.py`, `test_review.py`,
-   `test_upgrade.py`, `test_usage.py`, `test_codex.py`, `test_literature.py`, `test_adapters.py`; `python tests/talk/test_talk_audit.py`; `python tests/benchmark/test_benchmark.py`; `python tests/paper/test_design_tools.py`,
+   `test_upgrade.py`, `test_usage.py`, `test_codex.py`, `test_literature.py`, `test_adapters.py`, `test_lean_review.py`, `test_backup.py`; `python tests/talk/test_talk_audit.py`; `python tests/benchmark/test_benchmark.py`; `python tests/paper/test_design_tools.py`,
    `test_integrity_tools.py`, `test_pdf_audit.py`, `test_intro_audit.py`, `test_symbol_map.py`, `test_figure_text.py`, `test_operation_figures.py`, `test_emphasis.py`; `python tests/venue/test_style_match.py`;
    `python tests/model-paper/test_model_tools.py`; and, if you touched the
    Lean audit and have Lean installed, `python tests/research-os/lean_e2e.py`.
