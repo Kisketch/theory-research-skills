@@ -32,8 +32,10 @@ are modules inside it, read only when their phase comes up. It provides research
   enforced in the paper's wording, counts taken from one source of truth, scripts that assert what they
   claim, and submission archives checked unpacked in a clean folder;
 - reviews at milestones, not after every step: one blue-team session reviews a theorem with the lemmas it
-  uses, a re-review reads only what changed, a fix loop stops after two re-reviews and reports what is open,
-  and the synthesizer and librarian run only when there is something new (`research-os/references/review.md`);
+  uses, only issues that affect correctness are fixed, one re-review reads only what is still open, a
+  disagreement is settled by a named check or by the human instead of another round, a review budget stops
+  the reviews and reports when they take over the work, and the synthesizer and librarian run only when there
+  is something new (`research-os/references/review.md`);
 - long-term memory: successful and failed cases, methods and theorems (with their hypotheses, where they
   were used and what they unlocked) are curated into a research handbook, searched automatically before
   each attempt, and reusable across projects.
@@ -176,15 +178,18 @@ python $R/ledger.py calibration         # Brier score of the credences
   and make self-assessment checkable.
 - Reviews (`research-os/references/review.md`): inside a round only light checks; at a milestone one
   blue-team session per bundle (a theorem and the lemmas it uses), theorems with their separate independent
-  review; a re-review reads only the changes; after two re-reviews with an issue open the loop stops and the
-  state card says so. On a sample project of 24 rounds this takes the review sessions from 58 to 28
+  review; minor issues are listed, not fixed; one re-review reads only the open critical and major issues,
+  then the ledger records no further report and a disagreement goes to `ledger.py dispute`; `reviews.py`
+  stops new reviews once they pass a budget (6 sessions or 40% of the tokens since the last progress). On a sample project of 24 rounds this takes the review sessions from 58 to 28
   (`extras/research-os/examples/review-load/`), with every check the old flow made still made
   (`tests/research-os/test_review.py`).
 - Self-test: `python tests/research-os/test_tools.py` (104 checks), `python tests/research-os/test_keep.py`
   (33 checks: kept files, tidy, archive, runs, the hook, migration) and `python tests/research-os/test_bets.py`
   (budgets, the reason a line could work, verdicts, parking, the probe limit, the hard cap, the exploration warning)
   and `python tests/research-os/test_lock_seed.py` (locked statements, reviewed unlocks, weakened claims and the
-  goal, seeded-error trials: planting, sealed keys, scoring, misses that stop theorem promotion).
+  goal, seeded-error trials: planting, sealed keys, scoring, misses that stop theorem promotion) and
+  `python tests/research-os/test_lean_review.py` (one re-review, disputes and how they are settled, the review
+  budget, its hook and pause).
 - Locked statements and seeded-error trials (`research-os/references/review.md` §8): a claim's statement is
   locked when its proof starts, and changing it needs a red-team unlock review that says whether the change is
   weaker; a weakened claim is stamped and does not meet the goal. Before a theorem is promoted, a copy of a proof

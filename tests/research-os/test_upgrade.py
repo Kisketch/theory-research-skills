@@ -117,10 +117,14 @@ with tempfile.TemporaryDirectory() as t:
         expect("settings: the SessionStart hook is added; the user's permission and own hook stay",
                "SessionStart" in st["hooks"] and "state.py" in cmds and "echo mine" in cmds
                and st.get("permissions") == {"allow": ["Bash(lake build)"]}, json.dumps(st)[:500])
+        expect("settings: the review-budget hook for Task/Agent arrives, and reviews.py with it",
+               any(g.get("matcher") == "Task|Agent" and "reviews.py" in json.dumps(g)
+                   for g in st.get("hooks", {}).get("PreToolUse", [])) and (T / "reviews.py").exists(), json.dumps(st)[:800])
         pol = tomllib.loads((p1 / "policy.toml").read_text())
         expect("policy: the user's value stays; new keys keep the old behaviour; earlier defaults are not moved",
                pol["bets"]["min_objections"] == 4 and pol["bets"]["min_objections_rereview"] == 4
-               and pol["review"]["merge_types"] == [] and pol["review"]["max_fix_rounds"] == 2
+               and pol["review"]["merge_types"] == [] and pol["review"]["max_fix_rounds"] == 1
+               and pol["review"]["max_reviews_between_progress"] == 6 and pol["review"]["max_review_share"] == 0.4
                and pol["bets"]["free_rounds"] == 1 and pol["knowledge"]["consolidate_every"] == 3
                and pol["goal"]["max_blocks_per_session"] == 20 and pol["knowledge"]["librarian_batch"] == 8
                and pol["goal"]["max_rounds_without_progress"] == 8 and pol["bets"]["max_probes_per_step"] == 4

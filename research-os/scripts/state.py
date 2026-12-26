@@ -77,10 +77,12 @@ def fix_loop_stops(root):
     for c in C.values():
         if c["status"] != "open":
             continue
-        bt = [e for e in c["evidence"] if e.get("ev_kind") == "blue-team"]
-        if len(bt) > cfg["max_fix_rounds"] and (bt[-1].get("open_critical") or bt[-1].get("open_major")):
+        bt = ledger.bt_reports(c)
+        if len(bt) > int(cfg["max_fix_rounds"]) + c.get("review_again", 0) and \
+                (bt[-1].get("open_critical") or bt[-1].get("open_major")):
             out.append(f"{c['id']}: {len(bt)} blue-team reports and the last still has open critical or major issues; "
-                       "stop the fix loop, write what is open in the round summary, work elsewhere or ask the human")
+                       "stop the fix loop, write what is open in the round summary (`ledger.py dispute` for an issue "
+                       "you rebutted), work elsewhere or ask the human")
     return out
 
 
@@ -180,6 +182,19 @@ def card(root) -> str:
     except Exception:  # noqa: BLE001
         pass
     try:
+        import ledger
+        B += [f"disputed: {d}" for d in ledger.open_disputes(root, ledger.claims(root))]
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        import reviews
+        rb = reviews.budget(root, with_usage=False)
+        if rb["over"]:
+            B.append("review budget spent: " + "; ".join(rb["why"]) + ". Start no review; write the review status "
+                     "and `goal.py pause --reason review-budget --report FILE` (reviews.py status)")
+    except Exception:  # noqa: BLE001
+        pass
+    try:
         import keep
         missing, changed, _ = keep.problems(root)
         if missing or changed:
@@ -248,7 +263,7 @@ def tools_lines(root):
 
 TOOL_NAMES = {"_store.py", "rlog.py", "ledger.py", "kb.py", "lean_audit.py", "bets.py", "goal.py", "generalize.py",
               "paper_claims.py", "guard_writes.py", "stop_gate.py", "keep.py", "state.py", "env_check.py",
-              "usage.py", "plant.py"}
+              "usage.py", "plant.py", "reviews.py"}
 
 
 def stable_hashes(root):

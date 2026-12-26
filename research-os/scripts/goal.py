@@ -20,6 +20,9 @@ before then. A finished sub-step is never a reason to stop.
             (after max_rounds_without_progress closed rounds with no step closed and no criterion met: a plain
              report of what is proved, what is missing, whether the current strategy can finish and at what
              cost; the human decides)
+    goal.py pause --reason review-budget --detail "..." --report plan/review-status-YYYY-MM-DD.md
+            (only while `reviews.py check` says the review budget is spent: what was reviewed, what affects
+             correctness, what is open or disputed; the human decides)
     goal.py resume --by human:<name> --decision "go on with ..., or change course to ..."   (the human only)
     goal.py done --summary "what was delivered"   (refused while any criterion fails)
     goal.py status           # the goal, each criterion PASS/FAIL, the last pause
@@ -49,7 +52,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _store as st  # noqa: E402
 
-REASONS = ("needs-human", "blocked", "budget", "external-wait", "session-limit", "safety-stop", "step-back")
+REASONS = ("needs-human", "blocked", "budget", "external-wait", "session-limit", "safety-stop", "step-back",
+           "review-budget")
 DEFAULTS = {"cmd_timeout": 600, "min_failed_attempts_for_blocked": 2, "max_idle_blocks": 3,
             "max_blocks_per_session": 20, "max_rounds_without_progress": 8}
 # Words that describe a step on the way, not an end state. A criterion made only of these is a warning sign.
@@ -328,6 +332,16 @@ def cmd_pause(a, root):
         if not a.report or not rp.is_file() or len(rp.read_text(encoding="utf-8", errors="replace").split()) < 80:
             die("step-back: give --report, a plain status report in the project of at least 80 words (what is "
                 "proved, what is missing, why the rest is hard, whether the strategy can finish)")
+    if a.reason == "review-budget":
+        import reviews
+        b = reviews.budget(root)
+        if not b["over"]:
+            die(f"review-budget: the budget is not spent ({len(b['reviews'])} review(s) since the last progress); "
+                "go on with the research")
+        rp = root / (a.report or "")
+        if not a.report or not rp.is_file() or len(rp.read_text(encoding="utf-8", errors="replace").split()) < 40:
+            die("review-budget: give --report, a plain review status in the project of at least 40 words (what was "
+                "reviewed, what the reviews found that affects correctness, what is open or disputed, what next)")
     if a.reason == "safety-stop":
         if len(a.detail.split()) < 3:
             die("safety-stop: --detail names the step that was stopped (for example: librarian batch 2, items S01.R02.A1-A4)")
@@ -349,7 +363,10 @@ def cmd_pause(a, root):
                                "detail": a.detail, "question": a.question or "", "tried": a.tried or "",
                                "unblock": a.unblock or "", **({"request_id": a.request_id} if a.request_id else {}),
                                **({"report": a.report} if a.report else {})})
-    if a.reason == "step-back":
+    if a.reason == "review-budget":
+        print("pause recorded (review-budget). Stop now and give the human the review status. Start no review until "
+              "progress is made or they decide (`goal.py resume --by human:<name> --decision ...`).")
+    elif a.reason == "step-back":
         print("pause recorded (step-back). Stop now and give the human the report. Do not open more rounds until "
               "they decide (`goal.py resume --by human:<name> --decision ...`).")
     elif a.reason == "safety-stop":

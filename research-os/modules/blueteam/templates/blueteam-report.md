@@ -25,14 +25,23 @@
 
 ## 3. Issues
 
-| ID | Level | Location | Problem | How to reproduce | Suggested fix | Status |
-|---|---|---|---|---|---|---|
-| BT###-1 | major | proof.md, step 3 | | | | open |
+Critical and major only here, each with its impact: what stops holding if the issue is real. An issue with no
+such impact is minor (section 3b).
+
+| ID | Level | Location | Problem | Impact (what stops holding) | How to reproduce | Suggested fix | Status |
+|---|---|---|---|---|---|---|---|
+| BT###-1 | major | proof.md, step 3 | | | | | open |
+
+## 3b. Deferred (minor issues and notes: listed, not fixed now)
+
+- BT###-m1: (one line)
 
 ## 4. Author's response (filled in by the author)
 
 | ID | Response type (fixed / rebutted / accepted as limitation) | Explanation and evidence |
 |---|---|---|
+
+A rebuttal the re-review does not accept is recorded once with `ledger.py dispute`; it is not argued again.
 
 ## 5. Conclusion
 

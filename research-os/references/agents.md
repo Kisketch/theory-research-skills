@@ -59,6 +59,10 @@ The rules never depend on a hook; a hook only makes a rule automatic. Where a to
 - **No subagents:** a red-team or blue-team review must still come from a fresh context. Start a new session (a
   new chat), give it only the claim id and tell it to follow `modules/blueteam/GUIDE.md` or
   `modules/redteam/GUIDE.md`; its report goes in `blueteam/` or `redteam/` like any other.
+- **No hook on starting a subagent** (every tool but Claude Code): the review budget is not enforced when a
+  review starts. The rule is to run `python tools/research-os/reviews.py check` before starting a blue-team or
+  red-team review, or a new session for one, and to stop as it says when the budget is spent; `state.py`
+  lists a spent budget under Blockers.
 - **Windows without WSL:** the hook commands use a POSIX shell, and Cline's hook scripts have no PowerShell
   version yet. The rules apply as above.
 

@@ -9,6 +9,15 @@
             "command": "d=${CLAUDE_PROJECT_DIR:-${GEMINI_PROJECT_DIR:-$PWD}}; while [ ! -f \"$d/RESEARCH.md\" ] && [ \"$d\" != / ]; do d=$(dirname \"$d\"); done; f=\"$d/tools/research-os/guard_writes.py\"; [ -f \"$f\" ] || exit 0; exec python3 \"$f\""
           }
         ]
+      },
+      {
+        "matcher": "Task|Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "d=${CLAUDE_PROJECT_DIR:-${GEMINI_PROJECT_DIR:-$PWD}}; while [ ! -f \"$d/RESEARCH.md\" ] && [ \"$d\" != / ]; do d=$(dirname \"$d\"); done; f=\"$d/tools/research-os/reviews.py\"; [ -f \"$f\" ] || exit 0; exec python3 \"$f\" hook"
+          }
+        ]
       }
     ],
     "Stop": [

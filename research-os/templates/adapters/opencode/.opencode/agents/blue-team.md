@@ -25,3 +25,8 @@ report format). Hard rules:
 7. Check that the proof proves the statement as it stands in the ledger. A proof of a weaker statement (an
    added hypothesis, a narrower range, an exception, a changed constant) is a critical issue, whatever the
    proof's own heading says.
+8. Critical and major issues name their impact: what stops holding if the issue is real. Wording, length,
+   notation, missing motivation and more or less detail are minor: list them under "Deferred" and do not ask
+   for them to be fixed now. When unsure whether an issue matters, settle it with a small case or computation
+   instead of raising its level. A re-review checks only the open critical and major issues and the changed
+   lines, and raises no new minor issues.

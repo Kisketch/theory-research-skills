@@ -18,6 +18,12 @@
                                              # claim needs an unlock first, and the new statement is locked
     ledger.py evidence C007 --kind independent-review --by agent-B --level V2 \
               --artifact evidence/C007/review.md [--note "..."] [--open-critical 0 --open-major 0]
+    ledger.py dispute C007 --report blueteam/BT012-C007.md --issue I3 --severity critical|major \
+              --author-says "..." --reviewer-says "..." [--check "the computation that would settle it"]
+                                  # the re-review kept an issue the author rebutted: no further fix round;
+                                  # it waits for the check or the human (state.py lists it)
+    ledger.py settle C007 --issue I3 --decision author|reviewer --by human:NAME|check:FILE --why "..."
+    ledger.py settle C007 --decision review-again --by human:NAME --why "..."   # one more blue-team round
     ledger.py promote C007        # runs the gate; on success writes results/C007.md
     ledger.py demote C007 --reason "..."      # retract; dependents are suspended
     ledger.py refute C007 --by-claim C012     # a verified counterexample kills it
@@ -171,7 +177,8 @@ def formal_report_ok(path: Path, cid: str) -> bool:
             and cid in [c.strip() for c in claims_line[len("claims:"):].split(",")])
 
 
-REVIEW_DEFAULTS = {"merge_types": ["lemma", "computation"], "max_fix_rounds": 2}
+REVIEW_DEFAULTS = {"merge_types": ["lemma", "computation"], "max_fix_rounds": 1}
+SETTLE = ("author", "reviewer", "review-again")
 
 
 def policy(root):
@@ -192,7 +199,7 @@ def claims(root):
                       "generalizes": e.get("generalizes", []), "instance_of": e.get("instance_of"),
                       "source": e.get("source"), "standing": e.get("standing"), "ref_id": e.get("ref_id"),
                       "ref_key": e.get("ref_key"), "spots": e.get("spots", []), "size": None,
-                      "locked": None, "unlock": None, "changes": []}
+                      "locked": None, "unlock": None, "changes": [], "disputes": [], "review_again": 0}
         elif cid in C:
             c = C[cid]
             c["history"].append(e)
@@ -215,6 +222,15 @@ def claims(root):
                 c["evidence"].append(e)
                 if not c["locked"]:          # the first evidence means the proof has started
                     c["locked"] = {"shash": e["shash"], "statement": c["statement"], "seq": e["seq"]}
+            elif k == "dispute":
+                c["disputes"].append({**e, "settled": None})
+            elif k == "settle":
+                if e.get("decision") in ("review-again", "reviewer"):
+                    c["review_again"] += 1          # one more round: to try again, or to check the fix
+                for d in c["disputes"]:
+                    if d["settled"] is None and (e.get("issue") in (None, "", d["issue"])) \
+                            and e.get("decision") != "review-again":
+                        d["settled"] = e
             elif k == "belief":
                 c["beliefs"].append(e)
             elif k == "size":
@@ -267,9 +283,19 @@ def counted(pol, c, ev):
     if bts:
         last = bts[-1]
         usable = [e for e in usable if e["ev_kind"] != "blue-team"]
-        if last.get("open_critical", 1) or last.get("open_major", 1):
+        oc, om = last.get("open_critical", 1), last.get("open_major", 1)
+        arts = {a["path"] for a in last.get("artifacts") or []}
+        for d in c.get("disputes", []):
+            s_ = d.get("settled")
+            if s_ and s_.get("decision") == "author" and d.get("report") in arts:
+                if d.get("severity") == "critical":
+                    oc = max(0, (oc or 0) - 1)
+                else:
+                    om = max(0, (om or 0) - 1)
+                reasons.append(f"note: issue {d['issue']} of {d['report']} settled for the author by {s_['by']}")
+        if oc or om:
             reasons.append(f"latest blue-team report #{last['seq']} still has open issues "
-                           f"(critical {last.get('open_critical')}, major {last.get('open_major')})")
+                           f"(critical {oc}, major {om})")
         else:
             usable.append(last)
     return usable, reasons
@@ -329,7 +355,7 @@ def gate(root, C, cid):
     if c.get("unlock"):
         reasons.append(f"an unlock ({c['unlock']['review']}) is open: restate the claim, or lock it again "
                        f"(`ledger.py lock {cid}`), before promoting")
-    hard = [r for r in reasons if not r.startswith("ignored evidence")]
+    hard = [r for r in reasons if not r.startswith(("ignored evidence", "note:"))]
     try:
         import plant
         hard_s, notes_s = plant.gate_reasons(root, c)
@@ -338,6 +364,24 @@ def gate(root, C, cid):
     except ImportError:
         pass
     return (not hard), reasons, level
+
+
+def bt_reports(c):
+    """Blue-team reports recorded for the current statement since the last reopen."""
+    return [e for e in c["evidence"] if e.get("ev_kind") == "blue-team" and e["shash"] == c["shash"]
+            and e["seq"] >= c.get("reopened_at", 0)]
+
+
+def open_disputes(root, C):
+    """One line per dispute that waits for its check or the human."""
+    out = []
+    for c in C.values():
+        for d in c.get("disputes", []):
+            if d.get("settled") is None:
+                chk = f"; settle it by: {d['check']}" if d.get("check") else "; the human decides"
+                out.append(f"{c['id']} {d['issue']} ({d['severity']}, {d['report']}): author: {d['author_says']} | "
+                           f"reviewer: {d['reviewer_says']}{chk}")
+    return out
 
 
 def weakened(c):
@@ -441,6 +485,13 @@ def main(argv=None):
     e.add_argument("--open-major", type=int)
     e.add_argument("--also", choices=["independent-review"],
                    help="the blue-team report also read every line; counts as independent-review for the claim types in [review] merge_types")
+    dp = sub.add_parser("dispute"); dp.add_argument("id"); dp.add_argument("--report", required=True)
+    dp.add_argument("--issue", required=True); dp.add_argument("--severity", choices=["critical", "major"], required=True)
+    dp.add_argument("--author-says", required=True); dp.add_argument("--reviewer-says", required=True)
+    dp.add_argument("--check", default="", help="a computation or small case whose result decides it")
+    sl = sub.add_parser("settle"); sl.add_argument("id"); sl.add_argument("--issue", default="")
+    sl.add_argument("--decision", choices=SETTLE, required=True); sl.add_argument("--by", required=True)
+    sl.add_argument("--why", required=True)
     p = sub.add_parser("promote"); p.add_argument("id"); p.add_argument("--note", default="")
     d = sub.add_parser("demote"); d.add_argument("id"); d.add_argument("--reason", required=True)
     f = sub.add_parser("refute"); f.add_argument("id"); f.add_argument("--by-claim", required=True)
@@ -577,6 +628,16 @@ def main(argv=None):
                 die(f"unknown kind {o.kind}; known: {', '.join(KIND_LEVEL)}")
             if o.kind == "blue-team" and (o.open_critical is None or o.open_major is None):
                 die("blue-team evidence needs --open-critical N --open-major N from the report")
+            if o.kind == "blue-team":
+                done = {tuple(a["path"] for a in e["artifacts"]) for e in bt_reports(c)}
+                this = tuple(str((root / q).resolve().relative_to(root)) for q in o.artifact or [])
+                allowed = 1 + int(rcfg["max_fix_rounds"]) + c.get("review_again", 0)
+                if this not in done and len(done) >= allowed:
+                    die(f"{cid} already has {len(done)} blue-team reports on this statement (one review and "
+                        f"max_fix_rounds = {rcfg['max_fix_rounds']} re-review): no further fix round. Record what is "
+                        f"still open: `ledger.py dispute {cid} ...` for an issue you rebutted, or leave the claim "
+                        "unpromoted and work elsewhere. A human can allow one more round: "
+                        f"`ledger.py settle {cid} --decision review-again --by human:<name> --why ...`")
             indep = set(pol.get("independence", {}).get("kinds", []))
             if o.kind in indep and o.by == c["author"]:
                 die(f"{o.kind} evidence must come from someone other than the author '{c['author']}' "
@@ -612,6 +673,44 @@ def main(argv=None):
                 print(f"evidence recorded for {cid}: {o.also} ({KIND_LEVEL[o.also]}) by {o.by}, same session")
             elif o.also:
                 print(f"{cid}: the report has open critical or major issues, so it does not count as independent-review")
+    elif o.cmd == "dispute":
+        c = C.get(o.id) or die(f"no claim {o.id}")
+        rp = (root / o.report).resolve()
+        if not rp.is_file():
+            die(f"report not found: {o.report}")
+        rel = str(rp.relative_to(root))
+        if rel not in {a["path"] for e in bt_reports(c) for a in e["artifacts"]}:
+            die(f"{rel} is not a blue-team report recorded for {o.id} on its current statement")
+        if any(d["issue"] == o.issue and d["report"] == rel for d in c["disputes"]):
+            die(f"{o.issue} of {rel} is already disputed")
+        for t, n in ((o.author_says, "--author-says"), (o.reviewer_says, "--reviewer-says")):
+            if len(t.split()) < 4:
+                die(f"{n}: say the position in a sentence (with the evidence it rests on)")
+        st.append(lpath(root), {"kind": "dispute", "id": o.id, "report": rel, "issue": o.issue,
+                                "severity": o.severity, "author_says": o.author_says,
+                                "reviewer_says": o.reviewer_says, "check": o.check or ""})
+        print(f"{o.id} {o.issue}: disputed. No further fix round on it. "
+              + (f"Run the check ({o.check}) and settle by its result: `ledger.py settle {o.id} --issue {o.issue} "
+                 "--decision author|reviewer --by check:<file> --why ...`." if o.check else
+                 "It waits for the human (state.py lists it); work on something else."))
+    elif o.cmd == "settle":
+        c = C.get(o.id) or die(f"no claim {o.id}")
+        if o.decision == "review-again" or not o.by.startswith("check:"):
+            if not o.by.startswith("human:"):
+                die("--by must be human:<name> (or check:<file> for a dispute settled by its check)")
+        if o.by.startswith("check:"):
+            f = root / o.by[len("check:"):]
+            if not f.is_file():
+                die(f"the check {f.relative_to(root) if f.is_relative_to(root) else f} is not in the project")
+        if o.decision != "review-again":
+            live = [d for d in c["disputes"] if d["settled"] is None and (not o.issue or d["issue"] == o.issue)]
+            if not live:
+                die(f"no open dispute{' ' + o.issue if o.issue else ''} on {o.id}")
+            if o.by.startswith("check:") and not all(d.get("check") for d in live):
+                die("a dispute with no check named when it was recorded is settled by the human")
+        st.append(lpath(root), {"kind": "settle", "id": o.id, "issue": o.issue or "", "decision": o.decision,
+                                "by": o.by, "why": o.why})
+        print(f"{o.id}: {o.decision}" + (f" on {o.issue}" if o.issue else "") + f" ({o.by})")
     elif o.cmd == "promote":
         if o.id not in C:
             die(f"no claim {o.id}")

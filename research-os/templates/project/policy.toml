@@ -135,9 +135,20 @@ repeat_method = 3       # the same method used this many times (in more than one
 # blue-team and independent-review (--also independent-review). Theorems and nonexistence claims still need
 # two separate sessions.
 merge_types = ["lemma", "computation"]
-# Blue-team re-reviews of one claim before the fix loop stops: the open issues are written down, the claim stays
-# unpromoted, and work moves on (state.py lists it under Blockers).
-max_fix_rounds = 2
+# Blue-team re-reviews of one claim before the fix loop stops: one review, the author fixes the critical and major
+# issues (minor ones are listed, not fixed), one re-review of those issues only. Then `ledger.py` records no further
+# report on the same statement: an issue the author rebutted becomes `ledger.py dispute` (settled by a named check
+# or by the human), the claim stays unpromoted and work moves on. A human allows one more round with
+# `ledger.py settle C### --decision review-again --by human:<name>`.
+max_fix_rounds = 1
+# Review budget (reviews.py). Review sessions recorded since the last progress (a step closed, a criterion met, a
+# claim promoted, the human's resume): at this number the hook refuses a new blue-team or red-team subagent and the
+# agent stops with `goal.py pause --reason review-budget --report FILE`. 0 = no limit.
+max_reviews_between_progress = 6
+# The same for the share of tokens used by review subagents since the last progress (usage.py; only where the
+# agent leaves session records, and only after min_tokens_for_share tokens). 0 = no limit.
+max_review_share = 0.4
+min_tokens_for_share = 2000000
 # Lock a claim's statement once its proof starts (its first evidence, `ledger.py lock`, or a goal criterion that
 # names it). Changing a locked statement needs a red-team unlock review that classifies the change; a weaker
 # statement is stamped WEAKENED and does not meet a goal criterion naming the claim.

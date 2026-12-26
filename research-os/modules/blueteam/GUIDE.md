@@ -131,8 +131,15 @@ Written papers (a claim as it appears in a draft, before submission or release):
 | minor | A problem of wording, record-keeping or reproducibility that does not affect correctness | No |
 | note | A suggestion | No |
 
-When unsure, choose the more severe level. "I could not verify this" is itself a major issue, unless the
-report explains why verification is not needed.
+**A critical or major issue names its impact**: the statement, step or conclusion that stops holding if the
+issue is real ("if I3 holds, Step 4 does not give the bound for n odd, so C012 is unproved for n odd"). An
+issue with no such impact is minor at most, however much you would like it changed: wording, length, order,
+notation, a step a careful reader fills in, a missing motivation, more detail, less detail, a nicer proof.
+
+When you are unsure whether an issue affects correctness, settle it cheaply instead of raising the level: a
+small case, a substitution, a short computation, and say what it showed. If you cannot settle it, it is major
+with the check that would settle it written next to it. "I could not verify step N" is major only for a step
+the conclusion needs, and it names that step.
 
 ## 4. Report
 
@@ -151,15 +158,37 @@ The author responds to every issue. Only three responses are acceptable:
 - **Accepted as a limitation**: narrow the scope of the statement (restate), or state the limitation in
   the result. Only minor and note issues may be accepted without narrowing the statement.
 
+Respond to critical and major issues now. Minor issues and notes are **listed, not fixed**: copy them to the
+report's "Deferred" section (or `paper/revision-notes.md`) with one line each; they are taken up once, when
+the paper is revised, or never. Do not edit a reviewed proof file to fix wording: the change voids the
+claim's evidence (its hash changes) and calls for a new review of unchanged mathematics.
+
 ## 6. Re-review
 
 After the author responds, the blue team (preferably the same blue-team agent, or another fresh-context
-agent) re-reviews: mark each issue "resolved / still open" and write a new report (new number).
-**Only the latest report counts.** A re-review reads the previous report, the responses and the files
-changed since it, and reviews those changes and what depends on them; it does not redo attacks that found
-nothing on unchanged material. After two re-reviews (`max_fix_rounds` in `policy.toml` `[review]`) that
-still leave a critical or major issue open, the fix loop stops: the claim stays unpromoted and the open
-issues go into the round summary (`../../references/review.md` section 5). Record each report in the ledger:
+agent) re-reviews: mark each critical and major issue "resolved / still open" and write a new report (new
+number). **Only the latest report counts.** A re-review reads the previous report, the responses and the
+files changed since it, and reviews those changes and what depends on them; it does not redo attacks that
+found nothing on unchanged material, and it raises no new minor issues. A new critical or major issue in a
+re-review must be in the changed lines or in what depends on them.
+
+One re-review (`max_fix_rounds` in `policy.toml` `[review]`, default 1). If it still leaves a critical or
+major issue open, the fix loop stops: the claim stays unpromoted, the open issues go into the round summary
+(`../../references/review.md` section 5), and `ledger.py` records no further report on that statement.
+
+**When the author and the reviewer disagree.** The author rebutted an issue with evidence and the
+re-review still holds it. Nobody argues a second round. Record the disagreement once:
+
+```bash
+python tools/research-os/ledger.py dispute C### --report blueteam/BT###-C###.md --issue I3 --severity major \
+  --author-says "..." --reviewer-says "..." [--check "the small case or computation whose result decides it"]
+```
+
+If a check can decide it, run the check and settle by its result
+(`ledger.py settle C### --issue I3 --decision author|reviewer --by check:<file> --why ...`). Otherwise the
+human decides (`--by human:<name>`); until then the claim stays unpromoted and the work goes elsewhere. A
+disagreement about how much to write, how to phrase or what to shorten is not a dispute: it is a minor issue
+and is not fixed now. Record each report in the ledger:
 
 ```bash
 python tools/research-os/ledger.py evidence C### --kind blue-team --by blue-team-<session or name> \

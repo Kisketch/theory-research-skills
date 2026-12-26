@@ -43,7 +43,7 @@ with tempfile.TemporaryDirectory() as tmp:
     L, R, G, B, ST = T / "ledger.py", T / "rlog.py", T / "generalize.py", T / "bets.py", T / "state.py"
     pol = (p / "policy.toml").read_text()
     expect("new projects get the [review] section and the batched cadence",
-           "[review]" in pol and "max_fix_rounds = 2" in pol and "free_rounds = 2" in pol
+           "[review]" in pol and "max_fix_rounds = 1" in pol and "free_rounds = 2" in pol
            and "consolidate_every = 6" in pol and "review_every = 6" in pol, pol[-900:])
 
     (p / "evidence/B").mkdir(parents=True)
@@ -112,14 +112,17 @@ with tempfile.TemporaryDirectory() as tmp:
     expect("and the gate refuses the claim, as before", rc == 2, out)
 
     # ---- the fix loop stops after max_fix_rounds re-reviews and says so
-    for i in (4, 5):
-        (p / f"blueteam/BT00{i}-C6.md").write_text(f"# BT00{i}\n")
-        run(p, L, "evidence", "C6", "--kind", "blue-team", "--by", f"bt-{i}", "--artifact", f"blueteam/BT00{i}-C6.md",
-            "--open-critical", "0", "--open-major", "1")
+    (p / "blueteam/BT004-C6.md").write_text("# BT004\n")
+    run(p, L, "evidence", "C6", "--kind", "blue-team", "--by", "bt-4", "--artifact", "blueteam/BT004-C6.md",
+        "--open-critical", "0", "--open-major", "1")
     rc, out = run(p, ST, "render")
     card = (p / "STATE.md").read_text()
-    expect("after 2 re-reviews with an open major the state card tells the agent to stop the fix loop",
-           "C6: 3 blue-team reports" in card and "stop the fix loop" in card, card)
+    expect("after 1 re-review with an open major the state card tells the agent to stop the fix loop",
+           "C6: 2 blue-team reports" in card and "stop the fix loop" in card, card)
+    (p / "blueteam/BT005-C6.md").write_text("# BT005\n")
+    rc, out = run(p, L, "evidence", "C6", "--kind", "blue-team", "--by", "bt-5", "--artifact", "blueteam/BT005-C6.md",
+                  "--open-critical", "0", "--open-major", "0")
+    expect("and the ledger records no third report on the same statement", rc != 0 and "no further fix round" in out, out)
     rc, out = run(p, L, "promote", "C6")
     expect("the stopped claim is still not promoted", rc == 2, out)
 

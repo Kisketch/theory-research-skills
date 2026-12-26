@@ -53,6 +53,9 @@ CHANGED = {
     "or ran a rebuttal probe after a KILL": "modules/redteam/GUIDE.md section 2: revised only with a new reason",
     "the test the explorer can run as a rebuttal probe": "redteam-review.md: the test that would show the objection wrong",
     "Response (rebuttal probe / revised / dropped / accepted)": "redteam-review.md: revised with a new reason / dropped / accepted",
+    # 2026-12-26: the issue table of a blue-team report gains an Impact column (what stops holding if it is real)
+    "| ID | Level | Location | Problem | How to reproduce | Suggested fix | Status |": "blueteam-report.md: same columns plus Impact",
+    "| BT###-1 | major | proof.md, step 3 | | | | open |": "blueteam-report.md: the example row with the Impact column",
 }
 RULE = re.compile(r"(MUST|NEVER|never|must not|\bdo not\b|^\s*\d+\.|^\s*[-*] |^\s*\|)")
 fails, checked = 0, 0

@@ -191,10 +191,13 @@ Full rules: `references/roles.md` and `modules/redteam/GUIDE.md` in the research
 2. Before promotion, a blue team in a fresh context reviews the claim (`.claude/agents/blue-team.md`).
    Only the latest report counts, and it must show 0 open critical and 0 open major issues.
 3. Review at milestones, in bundles (`references/review.md` in the research-os skill): inside a round use
-   light checks only (two different checks, the fast scripts, self-check); when a step's check passes, one
-   blue-team session reviews the main claim with the open lemmas it uses (`ledger.py evidence C1,C2,...`).
-   A re-review reads only what changed. After two re-reviews with an issue still open, stop fixing, write
-   what is open in the round summary and move on. Never ask for a review of a claim whose evidence is valid.
+   light checks only (two different checks, the fast scripts, self-check). A milestone is a claim about to be
+   promoted that the goal, the paper or another claim needs now, a methodology write, or the paper before it
+   leaves; then one blue-team session reviews the main claim with the open lemmas it uses
+   (`ledger.py evidence C1,C2,...`). A small change (a wording, a notation, a lemma on its own) is never a
+   milestone. A re-review reads only the open critical and major issues. After one re-review with an issue
+   still open, stop fixing, write what is open in the round summary and move on. Never ask for a review of a
+   claim whose evidence is valid.
 4. "The search found nothing" does not mean "it does not exist". A floating-point result is not a proof.
    A theorem without a Lean formalization is stamped NOT FORMALISED.
 5. Credences, analogies, conjectures and knowledge-base entries are leads, never evidence.
@@ -210,6 +213,13 @@ Full rules: `references/roles.md` and `modules/redteam/GUIDE.md` in the research
    skill). Before a theorem is promoted, put one copy of a proof with a known error (`plant.py make`) in the
    milestone review that runs anyway, as an ordinary re-check item, and score the report (`plant.py score`).
    No extra review session. If the blue team missed it, its reviews are not trusted until a new trial is caught.
+9. Reviews serve the research; they do not replace it (`references/review.md` §9). Fix only critical and major
+   issues, those that make the statement false, the proof incomplete or the conclusion unsupported; list minor
+   issues and notes in the report and do not fix them now (they go to the paper's revision). MUST NOT edit a
+   reviewed proof for wording: the change voids its evidence and calls for a new review. When you and the
+   reviewer disagree after the re-review, do not argue in another round: record `ledger.py dispute` with the
+   check that would settle it, or leave it to the human. When `reviews.py check` says the review budget is
+   spent, start no review: write the review status and `goal.py pause --reason review-budget --report FILE`.
 
 ## G2. Quota and cache (`references/budget.md` in the research-os skill)
 

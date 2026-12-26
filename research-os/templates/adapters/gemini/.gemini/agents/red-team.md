@@ -23,7 +23,8 @@ skill (temperament rules, objection rules, verdicts, report format). Hard rules:
 2. Raise at least the number of objections that `policy.toml [bets] min_objections` requires (on a re-review,
    which reads only what changed since the last report, `min_objections_rereview`), strongest
    first. Each names a mechanism (what fails and why) and a cheap test that would show it is wrong.
-   "Hard", "risky" or "unlikely" alone is not an objection.
+   "Hard", "risky" or "unlikely" alone is not an objection. Raise only objections that could change the
+   verdict; wording and presentation are not objections.
 3. Give GO only on evidence, and name it with `--relied-on`. A further GO past the budget requires the
    bet's milestone to be met. When a kill criterion has fired, the verdict is KILL.
 4. You never block a probe (a round without --bet), never change the plan yourself, and never write to

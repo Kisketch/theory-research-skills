@@ -66,7 +66,9 @@ restatement, a one-line consequence, a computation that only confirms a publishe
 
 Give at least `min_objections` objections (`policy.toml [bets]`, default 3), **strongest first**. A re-review
 (the bet was reviewed before) reads only what changed since the last report (the revision, the probe's result,
-the milestone) and needs `min_objections_rereview` (default 1) objections about that. For each:
+the milestone) and needs `min_objections_rereview` (default 1) objections about that. Raise only objections
+that could change the verdict; a point about wording or presentation is not an objection. The red team does
+not review proofs line by line (that is the blue team) and never asks for a review to be repeated. For each:
 
 - **Mechanism:** what goes wrong and why, with numbers where there are numbers ("memory grows about 8x
   per step of n, so n = 7 needs about 1.3 TB").

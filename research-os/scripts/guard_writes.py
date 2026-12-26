@@ -125,6 +125,18 @@ def main():
                 continue
             check_edit(r, root)
         return 0
+    if tool in ("Task", "Agent"):
+        kind = str(ti.get("subagent_type") or ti.get("agent_type") or "")
+        if kind in ("blue-team", "red-team"):
+            try:
+                sys.path.insert(0, str(Path(__file__).resolve().parent))
+                import reviews
+                b = reviews.budget(root)
+            except Exception:  # noqa: BLE001  a broken budget check never blocks
+                return 0
+            if b["over"]:
+                block("review budget spent: " + "; ".join(b["why"]) + ". " + reviews.STOP)
+        return 0
     if tool in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
         r = rel(ti.get("file_path") or ti.get("notebook_path") or "", root)
         if r is None:
