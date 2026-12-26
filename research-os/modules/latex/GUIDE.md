@@ -36,6 +36,10 @@ Every section below has an example that has been **compiled and checked** (`exam
 | Theorems and equations, Before → After | `examples/ex06_math_layout.tex` | `extras/latex/gallery/ex06_math_layout.png` | `\DeclareMathOperator`, no eqnarray, the proof environment |
 | Energy-level diagram | `examples/ex07_energy_levels.tex` | `extras/latex/gallery/ex07_energy_levels.png` | Physics schematic: thick level lines, coloured laser arrows, grey wavy decay arrows |
 
+The coloured `panel` boxes in `ex01` and `ex06` only frame the Before and After versions side by side
+for this guide. Do not copy them into a paper: the body of a paper is black on white, with at most a light
+box around the main theorem (`../paper/references/design/paper-design.md` section 7b).
+
 All examples share the colours in `examples/pc-style.tex`. They are identical to the `EDITORIAL` palette in
 `<this skill>/modules/paper/scripts/figstyle.py`, so a figure drawn in LaTeX and a figure drawn in Python read as one
 style in the same paper.

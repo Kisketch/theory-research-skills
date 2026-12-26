@@ -108,9 +108,4 @@ The shared rules are in `aesthetic-principles.md` sections 1-16. For operation f
 
 ## Sources
 
-Ideas taken, rewritten in our own words: the shape and check tests and the pattern-per-idea table follow
-the "isomorphism test", "education test" and concept-to-pattern table of coleam00/excalidraw-diagram-skill
-(no licence file; ideas only); the four-line plan follows the figure contract of
-0xe1337/thesis-figure-skill (MIT), whose TikZ notes also suggested the label and vector rules in section
-5; "concrete before abstract" follows subinium/3b1b-style-animation-skill (MIT) and the teaching
-practice of 3Blue1Brown it describes. Full list in `CREDITS.md`.
+Ideas (no text or code) from the figure skills listed in `CREDITS.md`, rewritten for theory papers.

@@ -103,13 +103,6 @@ def depths(syms):
     return memo
 
 
-def _tint(hexcol, a):
-    """Opaque tint: blend a colour with white, so arrows behind a box stay hidden."""
-    h = hexcol.lstrip("#")
-    r, g, b = (int(h[k:k + 2], 16) for k in (0, 2, 4))
-    return "#%02X%02X%02X" % tuple(round(255 - a * (255 - c)) for c in (r, g, b))
-
-
 def _colors():
     """Box colours shared with every other schematic (diagram.kinds())."""
     import figstyle as fs

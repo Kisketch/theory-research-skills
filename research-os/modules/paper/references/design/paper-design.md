@@ -14,7 +14,7 @@ python <this skill>/modules/paper/scripts/design_audit.py --brief design.toml \
     --paper paper.pdf --tex paper.tex --figures figures/*.pdf
 ```
 
-A finished paper reports `design_audit: clean`. The rule ids (D1–D10) below are the ids it prints.
+A finished paper reports `design_audit: clean`. The rule ids (D1–D11) below are the ids it prints.
 
 ## 1. Write the brief first
 
@@ -112,6 +112,29 @@ and headings. Prose between anchors is grey; a long grey stretch is where reader
 The Gestalt principle of **proximity** (Wong 2010a) is why D10 matters: a figure far from its sentence is
 read as a separate thing, and the reader has to hold the sentence in memory while turning pages.
 
+## 7b. Emphasis in the body: black on white, a few marks at most (D11)
+
+Colour in top journals lives in the figures; the body is black text on white. Paragraphs on coloured
+backgrounds, a "Key insight" box after each section or coloured sentences read like slides written by a
+model, and when everything is marked nothing is.
+
+- **Default**: no boxes, background colour, coloured or enlarged text in the body. Emphasis comes from
+  the sentence (the new point at the end, `../writing/style.md` rule 2), a displayed statement, italics
+  for a defined term, and position (first sentence of a paragraph, end of the introduction).
+- **Exception**: the one or two statements a reader must not miss (the main theorem, the claim the paper
+  stands on) may get a light box if the journal allows it: at most `max_boxes` (default 3) in the paper,
+  each one statement of at most `max_box_words` words (default 80), never several paragraphs.
+- **Look**: a thin grey frame or a fill of at most 5 % black, no coloured title bar, body font and size;
+  colour only as the paper's single accent from the brief, never a new one. No coloured text; larger
+  type only in headings. If the class or style guide forbids boxes, use the theorem environment.
+
+D11 checks the source (tcolorbox, mdframed, framed, shaded, boxes defined with `\newtcolorbox`,
+`\colorbox`, `\fcolorbox`, `\hl`, `\pagecolor`, `\textcolor` and `\color` on running text; figures,
+tables and TikZ are left to D4) and the PDF (tinted boxes behind body text, coloured runs of four words
+or more) against `[emphasis]`; `pdf_audit.py` A18 runs the PDF test on any paper. The coloured `panel`
+boxes in the latex examples ex01 and ex06 frame a Before/After comparison for this guide only.
+Sample: `extras/paper/examples/emphasis/`.
+
 ## 8. Inside one figure (summary)
 
 The per-figure rules are in `figures/aesthetic-principles.md`; `figstyle.critique(fig)` checks them while
@@ -135,6 +158,7 @@ has a label, and no titles inside panels (the caption carries the message).
 | D8 | page of the first theorem | ≤ 2 (short note: 1) |
 | D9 | heading depth | ≤ 2; no lone subsection |
 | D10 | figure placement and order | ≤ 1 page after first mention; numbered in order of mention |
+| D11 | boxes, shading and coloured text in the body | ≤ 3 boxes, each ≤ 80 words; no coloured text |
 
 The limits are this skill's editorial choices, drawn from the sources below and from papers in the
 journals listed in `journals/`; they are not journal requirements. A justified exception is written as a

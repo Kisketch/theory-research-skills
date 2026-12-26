@@ -104,7 +104,6 @@ The page-layout rules (when to stop displaying and return to prose, how a result
 
    Each step name says what the step achieves (reduction, base case, key estimate, conclusion), not just "Step 2".
 5. **"Idea" remarks.** When the template allows it, put the heuristic behind a construction in a short
-   remark before the formal argument: a `remark` environment titled Idea (`\begin{remark}[Idea]`), or an
-   indented or boxed paragraph if the class supports framed boxes (for example `mdframed` or `tcolorbox`
-   when the journal permits extra packages). If the journal class forbids extra packages, use a plain
-   `\begin{remark}[Idea]` and nothing more.
+   remark before the formal argument: a `remark` environment titled Idea (`\begin{remark}[Idea]`), set in
+   plain text. Do not put it in a coloured or framed box: boxes are kept for the one or two statements a
+   reader must not miss (`../../paper/references/design/paper-design.md` section 7b, rule D11).

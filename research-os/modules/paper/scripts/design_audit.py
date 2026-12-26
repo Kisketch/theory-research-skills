@@ -20,10 +20,16 @@ Rules (reasons and fixes: <this skill>/modules/paper/references/design/paper-des
     D8  late-result       the first "Theorem" statement appears after page main_result_by_page
     D10 figure-far        a figure more than max_pages_figure_after_ref pages after its first mention,
                           before its first mention, or figures not numbered in order of first mention
+    D11 emphasis          coloured or framed boxes around text, highlighted runs and coloured body text beyond
+                          the brief's [emphasis] limits (default: at most 3 boxes in the paper, none longer than
+                          80 words, no coloured body text): the body stays black on white
   Source (the .tex)
     D7  grey-stretch      more than max_words_between_anchors words of prose with no display, statement,
                           figure, table or heading
     D9  heading-depth     headings deeper than max_heading_depth, or a section with exactly one subsection
+    D11 emphasis          the same limits on the source: tcolorbox / mdframed / framed / shaded environments
+                          (also ones defined with \newtcolorbox), \colorbox, \fcolorbox, \hl, \pagecolor,
+                          \textcolor and \color on running text (figures, tables and TikZ are left to D4)
 
 Prints file[:page|:line]: [Dnn rule] message, then a summary. Exit code 1 if anything was found.
 Needs PyMuPDF (pip install pymupdf) for the PDF checks. It is a heuristic auditor: read each finding.
@@ -43,6 +49,7 @@ DEFAULTS = {
     "figures": {"widths_mm": [], "width_tolerance_mm": 1.5, "max_font_sizes": 3, "min_font_pt": 7,
                 "max_font_pt": 10, "min_raster_dpi": 300, "included_at_natural_size": True},
     "palette": {"colors": [], "tolerance": 0.06},
+    "emphasis": {"max_boxes": 3, "max_box_words": 80, "max_colored_words": 0},
 }
 
 PT_PER_MM = 72 / 25.4
@@ -228,6 +235,8 @@ def audit_paper(path: str, brief: dict, rep: Report):
     p = brief["paper"]
     doc = pm.open(path)
     name = Path(path).name
+    for where, msg in emphasis_findings(emphasis_in_pdf(doc, float(p["body_size_pt"])), brief["emphasis"], "page"):
+        rep.add(f"{name}:{where}", "D11 emphasis", msg)
     # D6 fonts
     seen = set()
     for pno, page in enumerate(doc, 1):
@@ -298,6 +307,117 @@ ANCHOR_ENVS = ("equation", "align", "gather", "multline", "figure", "table", "th
 HEADING = re.compile(r"\\(section|subsection|subsubsection)\*?\s*[\[{]")
 
 
+# ---------------------------------------------------------------------------
+# Emphasis (D11): the body is black on white; boxes and colour are for a very few key statements
+# ---------------------------------------------------------------------------
+
+BOX_ENVS = {"tcolorbox", "mdframed", "framed", "shaded", "snugshade", "leftbar", "oframed", "tcbraster",
+            "keybox", "highlightbox", "takeaway", "insight", "summarybox", "callout"}
+
+
+def emphasis_in_tex(text: str) -> list[tuple[int, str, int]]:
+    """(line, kind, words) for each box, highlight or coloured run in the body of a LaTeX source."""
+    text = strip_comments(text)
+    envs = set(BOX_ENVS)
+    envs |= set(re.findall(r"\\(?:new|renew)tcolorbox\*?\s*(?:\[[^\]]*\])?\s*\{([^}]+)\}", text))
+    envs |= set(re.findall(r"\\newmdenv\s*(?:\[[^\]]*\])?\s*\{([^}]+)\}", text))
+    for name, body in re.findall(r"\\(?:re)?newenvironment\{([^}]+)\}(?:\[[^\]]*\])*\{([^}]*)\}", text):
+        if re.search(r"tcolorbox|mdframed|framed|shaded|colorbox|fcolorbox", body):
+            envs.add(name)
+    start = text.find("\\begin{document}")
+    body = text[start:] if start >= 0 else text
+    offset = text[:max(start, 0)].count("\n")
+    # drop figures, tables and TikZ pictures: colour there is the figure's business (D4)
+    for env in ("figure", "figure*", "table", "table*", "tikzpicture", "algorithm"):
+        body = re.sub(r"\\begin\{" + re.escape(env) + r"\}.*?\\end\{" + re.escape(env) + r"\}",
+                      lambda m: "\n" * m.group(0).count("\n"), body, flags=re.S)
+    out = []
+
+    def words(t):
+        t = re.sub(r"\$[^$]*\$", " M ", t)
+        t = re.sub(r"\\[A-Za-z]+\*?(\[[^\]]*\])?", " ", t)
+        return len(re.findall(r"[A-Za-z]{2,}|M", t))
+
+    for env in envs:
+        for m in re.finditer(r"\\begin\{" + re.escape(env) + r"\}(.*?)\\end\{" + re.escape(env) + r"\}", body, re.S):
+            out.append((offset + body[:m.start()].count("\n") + 1, f"box ({env})", words(m.group(1))))
+    for m in re.finditer(r"\\(f?colorbox|hl|highLight|boxed|fbox|ovalbox|shadowbox)\s*(\{[^}]*\}\s*){0,2}\{([^{}]*)\}", body):
+        out.append((offset + body[:m.start()].count("\n") + 1, f"box (\\{m.group(1)})", words(m.group(3))))
+    for m in re.finditer(r"\\pagecolor\b", body):
+        out.append((offset + body[:m.start()].count("\n") + 1, "page colour (\\pagecolor)", 0))
+    for m in re.finditer(r"\\textcolor\s*\{([^}]*)\}\s*\{([^{}]*)\}", body):
+        if m.group(1).strip().lower() not in ("black", "pcink", "softink"):
+            out.append((offset + body[:m.start()].count("\n") + 1, "coloured text", words(m.group(2))))
+    for m in re.finditer(r"\{\s*\\color\s*\{([^}]*)\}([^{}]*)\}", body):
+        if m.group(1).strip().lower() not in ("black", "pcink", "softink"):
+            out.append((offset + body[:m.start()].count("\n") + 1, "coloured text", words(m.group(2))))
+    return sorted(out)
+
+
+def emphasis_in_pdf(doc, body_pt: float) -> list[tuple[int, str, int]]:
+    """(page, kind, words): tinted fills >= 40 % text width holding >= 15 body words (overlaps count
+    once), and coloured runs of >= 4 words on lines >= 45 % text width (skips links and figure labels)."""
+    pm = _pymupdf()
+    out = []
+    for pno, page in enumerate(doc, 1):
+        spans = [s for s in text_spans(page, skip_scripts=True) if s["size"] >= body_pt - 1.2]
+        if not spans:
+            continue
+        xs = [s["bbox"][0] for s in spans] + [s["bbox"][2] for s in spans]
+        text_w = (max(xs) - min(xs)) or 1.0
+        counted = []
+        for d in page.get_drawings():
+            fill = d.get("fill")
+            if not fill or d.get("fill_opacity", 1) == 0 or min(fill) > 0.97:   # no fill, or white
+                continue
+            r = d["rect"]
+            if r.width < 0.4 * text_w or r.height < 2.2 * body_pt:
+                continue
+            if any((r & c).get_area() > 0.8 * min(r.get_area(), c.get_area()) for c in counted):
+                continue
+            n = sum(len(s["text"].split()) for s in spans if r.contains(pm.Rect(*s["bbox"])))
+            if n >= 15:
+                counted.append(r)
+                out.append((pno, "tinted box", n))
+        for block in page.get_text("dict")["blocks"]:
+            for line in block.get("lines", []):
+                lx0, _, lx1, _ = line["bbox"]
+                if lx1 - lx0 < 0.45 * text_w:          # short lines: figure labels, captions' ends, headings
+                    continue
+                run = 0
+                for sp in line["spans"] + [None]:
+                    coloured = (sp is not None and sp["size"] >= body_pt - 1.2
+                                and not is_grey(int_to_rgb(sp.get("color", 0)), 0.08))
+                    if coloured:
+                        run += len(sp["text"].split())
+                    elif sp is None or sp["text"].strip():
+                        if run >= 4:
+                            out.append((pno, "coloured text", run))
+                        run = 0
+    return out
+
+
+def emphasis_findings(items, limits, unit: str = "line") -> list[tuple[str, str]]:
+    """Turn emphasis items into (where, message) findings against the limits."""
+    boxes = [i for i in items if i[1] != "coloured text"]
+    colored = sum(i[2] for i in items if i[1] == "coloured text")
+    out = []
+    if len(boxes) > limits["max_boxes"]:
+        where = ", ".join(dict.fromkeys(str(i[0]) for i in boxes[:12]))
+        out.append((where, f"{len(boxes)} boxed or shaded passages ({unit} {where}); the brief allows "
+                           f"{limits['max_boxes']}: keep the body black on white and box only the one or two "
+                           "statements a reader must not miss"))
+    for i in boxes:
+        if i[2] > limits["max_box_words"]:
+            out.append((str(i[0]), f"{i[1]} holds {i[2]} words (> {limits['max_box_words']}): a box is for one "
+                                   "statement, not a passage; take the paragraphs out of it"))
+    if colored > limits["max_colored_words"]:
+        cap = limits["max_colored_words"]
+        out.append(("body", f"{colored} words of coloured body text{f' (> {cap})' if cap else ''}: set the "
+                            "text in black; use italics or the sentence's position for emphasis"))
+    return out
+
+
 def strip_comments(text: str) -> str:
     return re.sub(r"(?<!\\)%.*", "", text)
 
@@ -307,6 +427,8 @@ def audit_tex(path: str, brief: dict, rep: Report):
     raw = Path(path).read_text(encoding="utf-8", errors="replace")
     lines = strip_comments(raw).split("\n")
     name = Path(path).name
+    for where, msg in emphasis_findings(emphasis_in_tex(raw), brief["emphasis"]):
+        rep.add(f"{name}:{where}", "D11 emphasis", msg)
     start = next((i for i, l in enumerate(lines) if "\\begin{document}" in l), 0)
     end = next((i for i, l in enumerate(lines) if "\\end{document}" in l), len(lines))
 
@@ -399,7 +521,7 @@ def main(argv=None) -> int:
         for line in rep.lines:
             print(line)
     total = sum(rep.counts.values())
-    order = ["D1", "D1b", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10"]
+    order = ["D1", "D1b", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11"]
     print("design_audit: " + (", ".join(f"{k} {rep.counts[k]}" for k in order if rep.counts[k]) or "clean")
           + f" (total {total})")
     return 1 if total else 0

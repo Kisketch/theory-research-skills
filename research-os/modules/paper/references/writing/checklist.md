@@ -35,6 +35,7 @@ Tick an item only after checking it in the current manuscript file. In the lists
 - [ ] A design brief (`templates/design.toml`) exists next to the manuscript and was filled in before the figures were drawn.
 - [ ] `python scripts/design_audit.py --brief design.toml --paper paper.pdf --tex paper.tex --figures figures/*.pdf` reports `clean`, or each finding is justified in the brief.
 - [ ] Every colour means the same thing in every figure and TikZ picture, as the brief's `[palette.roles]` says.
+- [ ] The body is black on white: no coloured backgrounds, no coloured text, no boxed paragraphs; at most three boxed statements in the whole paper (main theorem, the one key claim), each a single statement, in grey or the paper's one accent colour (`../design/paper-design.md` section 7b; `design_audit.py` D11, `pdf_audit.py` A18).
 - [ ] Every symbol in a figure or caption is the symbol used in the text (brief's `[notation]`).
 
 ## Figures

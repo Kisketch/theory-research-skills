@@ -403,7 +403,7 @@ Issues and pull requests are welcome. Before you open a pull request:
    `tests/install/test_rules_kept.py`; `python tests/research-os/test_tools.py`,
    `test_bets.py`, `test_goal.py`, `test_lock_seed.py`, `test_integrity.py`, `test_keep.py`, `test_state.py`, `test_review.py`,
    `test_upgrade.py`, `test_usage.py`, `test_codex.py`, `test_literature.py`, `test_adapters.py`; `python tests/talk/test_talk_audit.py`; `python tests/benchmark/test_benchmark.py`; `python tests/paper/test_design_tools.py`,
-   `test_integrity_tools.py`, `test_pdf_audit.py`, `test_intro_audit.py`, `test_symbol_map.py`, `test_figure_text.py`, `test_operation_figures.py`; `python tests/venue/test_style_match.py`;
+   `test_integrity_tools.py`, `test_pdf_audit.py`, `test_intro_audit.py`, `test_symbol_map.py`, `test_figure_text.py`, `test_operation_figures.py`, `test_emphasis.py`; `python tests/venue/test_style_match.py`;
    `python tests/model-paper/test_model_tools.py`; and, if you touched the
    Lean audit and have Lean installed, `python tests/research-os/lean_e2e.py`.
 2. Write instructions in plain English, one rule per sentence, with an example where a rule is easy to

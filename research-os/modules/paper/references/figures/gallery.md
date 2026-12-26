@@ -56,6 +56,12 @@ design rules. Checker counts for both are in that folder's README; rebuild with 
 | (picture in the repository, not installed: `extras/paper/gallery/images/before-after-before.png`) | before: padded prose, theorem on page 2, five displays in a row, default matplotlib figure rescaled into the page (63 language hits, 12 design findings) |
 | (picture in the repository, not installed: `extras/paper/gallery/images/before-after-after.png`) | after: result on page 1, proof in named steps, exploratory figure and proof storyboard in the text font and palette (no findings) |
 
+
+Colour and boxes in the body: `extras/paper/examples/emphasis/` sets one page with coloured backgrounds,
+"Key insight" boxes and coloured sentences, and the same words black on white with only the theorem
+framed in grey (`extras/paper/gallery/images/emphasis-before-after.png`; rules in
+`../design/paper-design.md` section 7b).
+
 ## LaTeX / TikZ (`extras/latex/gallery/`)
 
 | Figure | Content | Source file |

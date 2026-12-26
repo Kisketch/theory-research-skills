@@ -1,0 +1,35 @@
+% The page an unguided model sometimes produces: several paragraphs on coloured backgrounds, a "Key
+% insight" and a "Takeaway" box, coloured sentences. Every word is the same as in quiet.tex.
+\documentclass{amsart}
+\usepackage{xcolor,tcolorbox}
+\newtheorem{theorem}{Theorem}
+\newtcolorbox{insight}[1]{colback=blue!7,colframe=blue!55!black,title={#1},fonttitle=\bfseries}
+\pagestyle{empty}
+\begin{document}
+\section{The bound}
+\begin{tcolorbox}[colback=yellow!12,colframe=orange!70]
+A graph is triangle-free when no three of its vertices are pairwise adjacent. How many edges can such a
+graph on $n$ vertices have? The complete bipartite graph with parts of sizes $\lfloor n/2\rfloor$ and
+$\lceil n/2\rceil$ has no triangle and $\lfloor n^2/4\rfloor$ edges, and Mantel showed that no
+triangle-free graph has more.
+\end{tcolorbox}
+\begin{insight}{Key insight}
+If $xy$ is an edge, then $x$ and $y$ have no common neighbour, because a common neighbour would close a
+triangle. So the neighbourhoods of $x$ and $y$ are disjoint, and $d(x)+d(y)\le n$.
+\end{insight}
+\begin{theorem}
+A triangle-free graph on $n$ vertices has at most $n^2/4$ edges.
+\end{theorem}
+\begin{proof}
+\textcolor{blue!70!black}{Sum the inequality $d(x)+d(y)\le n$ over all $e$ edges $xy$.} Each vertex $v$
+appears in $d(v)$ of these sums, so the left side is $\sum_v d(v)^2$ and \textcolor{red!70!black}{we get
+$\sum_v d(v)^2\le ne$.} By the Cauchy--Schwarz inequality, $\sum_v d(v)^2\ge (\sum_v d(v))^2/n = 4e^2/n$.
+Hence $4e^2/n\le ne$, that is, $e\le n^2/4$.
+\end{proof}
+\begin{insight}{Takeaway}
+The method is to find a local bound on one edge and sum it over all edges; the same summation gives
+$e\le n(n+t)/4$ when every edge lies in at most $t$ triangles.
+\end{insight}
+\colorbox{green!12}{\parbox{\dimexpr\linewidth-2\fboxsep}{Equality holds only for the balanced complete
+bipartite graph, where every edge meets the bound $d(x)+d(y)=n$ exactly.}}
+\end{document}

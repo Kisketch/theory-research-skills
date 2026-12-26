@@ -28,6 +28,10 @@ produces it), then show the derivation, then remarks on its range of validity.
 
 A full before/after example is `examples.md` §13.
 
+The block is set in plain black text. A box or a light grey frame is allowed for the main theorem only,
+and only where the journal allows it; never put the context, the proof idea or a remark in a coloured box
+(`../design/paper-design.md` section 7b, rule D11).
+
 ## 2. Hard limits
 
 These limits are not style preferences: a page that breaks them is hard to read whatever the content.

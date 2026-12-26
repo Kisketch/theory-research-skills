@@ -18,8 +18,19 @@ def load(path, dpi=200):
     return Image.open(path).convert("RGB")
 
 
+def trim(im, pad=24):
+    """Cut the white margin around the content (a PDF page is mostly margin), keep a small pad."""
+    from PIL import ImageChops
+    bg = Image.new("RGB", im.size, "white")
+    box = ImageChops.difference(im, bg).getbbox()
+    if not box:
+        return im
+    x0, y0, x1, y1 = box
+    return im.crop((max(0, x0 - pad), max(0, y0 - pad), min(im.width, x1 + pad), min(im.height, y1 + pad)))
+
+
 def main(a, b, out):
-    A, B = load(a), load(b)
+    A, B = trim(load(a)), trim(load(b))
     h = max(A.height, B.height)
     pad, top = 40, 70
     canvas = Image.new("RGB", (A.width + B.width + 3 * pad, h + top + pad), "white")

@@ -41,6 +41,9 @@ first author, title and year with it. Checks:
   A15 the introduction has no small worked example, no key idea in words, or no word on what makes the
       problem hard (intro_audit.py I3-I5); how to write them: references/writing/line-of-thought.md
 
+  A18 colour and boxes in the body: more than --max-boxes tinted boxes behind text, a box with more than 80
+      words, or a run of coloured body text (design_audit.py D11, the same test); the body
+      stays black on white, and a box or colour marks only the one or two statements a reader must not miss
   A17 no statement on the use of AI tools, or the template's placeholder is still there (package_check.py
       K9 checks the source). Tool names inside that statement are not counted as A3 leakage.
 
@@ -349,6 +352,11 @@ def audit(pdf, a):
     if total and bold / total > a.max_bold:
         out.append(("body", "A8", f"{bold / total:.1%} of the body words are bold: keep bold for headings and "
                     "defined terms, not for run-in labels in every paragraph"))
+    # A18 colour and boxes in the body (the test of design_audit D11, with its default limits)
+    import design_audit as da
+    limits = dict(da.DEFAULTS["emphasis"], max_boxes=a.max_boxes)
+    for where, msg in da.emphasis_findings(da.emphasis_in_pdf(doc, bsize), limits, "page"):
+        out.append(("body" if where == "body" else where.split(",")[0], "A18", msg))
     if len(doc):
         p0 = doc[0]
         txt0 = p0.get_text("text")
@@ -517,6 +525,7 @@ def main(argv=None):
     c.add_argument("--max-precise", type=int, default=12)
     c.add_argument("--max-code-share", type=float, default=0.25)
     c.add_argument("--max-bold", type=float, default=0.04)
+    c.add_argument("--max-boxes", type=int, default=3, help="A18: boxed or tinted passages allowed in the paper")
     c.add_argument("--min-intro-words", type=int, default=350)
     c.add_argument("--no-intro", action="store_true", help="skip A13-A16 (a figure file, a letter)")
     c.add_argument("--no-ai-statement", metavar="REASON", default="",

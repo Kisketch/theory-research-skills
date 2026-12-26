@@ -38,6 +38,13 @@ tolerance = 0.06             # max distance in RGB (0-1 scale) still counted as 
 "#C8553D" = "the extremal or highlighted case; the one thing the eye should find first"
 "#E0A458" = "a bound or a reference curve"
 
+[emphasis]
+# The body is black on white (paper-design.md, section 7b; rule D11). Boxes, shading and coloured text are
+# for the one or two statements a reader must not miss, and only if the journal allows them.
+max_boxes = 3                # boxed or shaded passages in the whole paper
+max_box_words = 80           # one statement per box, not a passage
+max_colored_words = 0        # coloured body text (runs of four or more words; hyperlinks are not counted)
+
 [notation]
 # Documentation only: one symbol per object for the whole paper, listed once (see paper-design.md, section 5).
 "G" = "a finite simple graph"

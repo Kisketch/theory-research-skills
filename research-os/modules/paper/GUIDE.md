@@ -266,6 +266,11 @@ heading depth, the page by which the main theorem is stated, and the longest str
 display, statement or figure. `scripts/design_audit.py` checks the figures, the source and the compiled
 PDF against it (rules D1–D10).
 
+The body is black on white. No coloured backgrounds, coloured text or boxed paragraphs; a light grey box
+(or one in the paper's single accent colour) is kept for at most three statements in the whole paper,
+such as the main theorem, each a single statement (`references/design/paper-design.md` section 7b). D11
+in `design_audit.py` and A18 in `pdf_audit.py` count boxes and coloured text.
+
 `extras/paper/examples/before-after/` shows the difference on a two-page paper about Mantel's theorem: the same
 mathematics as an unguided first draft (63 language hits, 12 design findings) and after these rules
 (none). Look at its pages before writing a first draft.
@@ -280,7 +285,7 @@ mathematics as an unguided first draft (63 language hits, 12 design findings) an
   python ../latex/scripts/texlint.py --layout paper.tex        # typography and page layout
   python ../latex/scripts/proselint.py paper.tex               # language rules L1-L15 and rates
   python scripts/design_audit.py --brief design.toml --paper paper.pdf --tex paper.tex \
-         --figures figures/*.pdf                                     # design rules D1-D10
+         --figures figures/*.pdf                                     # design rules D1-D11
   python scripts/intro_audit.py paper.tex                            # line of thought and figures I1-I21
   python scripts/symbol_map.py check symbols.toml paper.tex          # symbol map agrees with the paper (M1-M4)
   python scripts/figure_text_check.py paper.tex --labels figures/*.labels.json   # figure words match (T1-T3)
