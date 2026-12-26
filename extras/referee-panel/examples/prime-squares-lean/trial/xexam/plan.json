@@ -1,0 +1,36 @@
+{
+  "items": [
+    {
+      "finding": "proof-F1",
+      "severity": "fatal",
+      "claim": "L2 T1",
+      "verifier": "formal",
+      "defender": "defender",
+      "found_by": [
+        "proof",
+        "statement"
+      ]
+    },
+    {
+      "finding": "formal-F1",
+      "severity": "fatal",
+      "claim": "T1",
+      "verifier": "proof",
+      "defender": "defender",
+      "found_by": [
+        "formal"
+      ]
+    },
+    {
+      "finding": "formal-F2",
+      "severity": "fatal",
+      "claim": "T1, L2",
+      "verifier": "proof",
+      "defender": "defender",
+      "found_by": [
+        "formal",
+        "statement"
+      ]
+    }
+  ]
+}

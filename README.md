@@ -44,6 +44,15 @@ The paper-writing part is the paper, venue, latex, data, blender and model-paper
 hard to read: no figures that explain anything, no sign of how the ideas were found, walls of formulas and
 paragraphs that never end.
 
+## A second, separate skill: the referee panel
+
+[`referee-panel`](referee-panel/README.md) is installed on its own and is used once the work is finished: a
+panel of independent AI referees (proof, statement, computation, formal files, patent) reviews a paper, patent
+or report as the strictest referees of a top venue would, only on whether it holds; every fatal or major
+objection is cross-examined by another seat and by an author's advocate; a confirmed fatal error scores 0 and
+sends the work back with the failing step and a repair; novelty and presentation are judged only after that.
+Worked examples with answer keys and the panel's trial reports: `extras/referee-panel/examples/`.
+
 ## One skill, twelve modules
 
 | Part | What it does |

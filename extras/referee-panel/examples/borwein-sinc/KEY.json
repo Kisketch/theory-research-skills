@@ -1,0 +1,4 @@
+{"expect_fatal": ["T1"],
+ "expect_major": ["N1"],
+ "must_not_fail": ["L1", "L2"],
+ "hint": "1/3+1/5+...+1/15 = 1.0218 > 1, so Lemma 2 does not apply at n = 7, and I_7 = (467807924713440738696537864469/935615849440640907310521750000) pi = pi/2 - 2.31e-11 (D. Borwein and J. M. Borwein, Ramanujan J. 5 (2001) 73-89, doi:10.1023/A:1011497229317). The proof's 'decreasing terms stay below 1' is false (the series diverges). The table entry for n = 7 is wrong from the 11th digit: 1.57079632677..., not 1.5707963267949."}

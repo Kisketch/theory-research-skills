@@ -1,0 +1,15 @@
+{
+  "items": [
+    {
+      "finding": "proof-F1",
+      "severity": "fatal",
+      "claim": "T1",
+      "verifier": null,
+      "defender": "defender",
+      "found_by": [
+        "proof",
+        "statement"
+      ]
+    }
+  ]
+}

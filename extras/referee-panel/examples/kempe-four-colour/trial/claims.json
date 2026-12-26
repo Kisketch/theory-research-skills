@@ -1,0 +1,44 @@
+{
+  "claims": [
+    {
+      "id": "L1",
+      "kind": "lemma",
+      "label": "Lemma 1",
+      "statement": "Every planar graph has a vertex of degree at most 5.",
+      "location": "§1, Lemma 1",
+      "depends_on": [],
+      "headline": false
+    },
+    {
+      "id": "L2",
+      "kind": "lemma",
+      "label": "Lemma 2",
+      "statement": "Let c be a proper colouring and K an (a,b)-chain. Exchanging a and b on the vertices of K gives a proper colouring.",
+      "location": "§1, Lemma 2",
+      "depends_on": [],
+      "headline": false
+    },
+    {
+      "id": "L3",
+      "kind": "lemma",
+      "label": "Lemma 3",
+      "statement": "Let G be a plane graph, v a vertex whose neighbours v_1,...,v_m appear in this cyclic order around v, and c a proper colouring of G-v. If an (a,b)-chain contains v_i and v_j, then no (a',b')-chain with {a',b'} disjoint from {a,b} contains both a neighbour strictly between v_i and v_j and a neighbour strictly between v_j and v_i in the cyclic order.",
+      "location": "§1, Lemma 3",
+      "depends_on": [],
+      "headline": false
+    },
+    {
+      "id": "T1",
+      "kind": "theorem",
+      "label": "Theorem 4",
+      "statement": "Every planar graph has a proper 4-colouring.",
+      "location": "§2, Theorem 4",
+      "depends_on": [
+        "L1",
+        "L2",
+        "L3"
+      ],
+      "headline": true
+    }
+  ]
+}

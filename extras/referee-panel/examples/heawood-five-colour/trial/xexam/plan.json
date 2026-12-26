@@ -1,0 +1,14 @@
+{
+  "items": [
+    {
+      "finding": "novelty-F1",
+      "severity": "major",
+      "claim": "T1",
+      "verifier": "statement",
+      "defender": "defender",
+      "found_by": [
+        "novelty"
+      ]
+    }
+  ]
+}

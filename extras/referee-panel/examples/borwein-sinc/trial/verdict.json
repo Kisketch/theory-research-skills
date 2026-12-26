@@ -1,0 +1,14 @@
+{
+  "stale": false,
+  "fatal_confirmed": [
+    "proof-F1",
+    "proof-F2"
+  ],
+  "fatal_disputed": [],
+  "major_confirmed": [],
+  "major_disputed": [],
+  "gate": "fail",
+  "score": 0,
+  "decision": "reject-resubmit",
+  "summary": "the theory does not hold as stated: score 0, sent back"
+}

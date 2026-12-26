@@ -1,0 +1,74 @@
+\documentclass[11pt]{amsart}
+\usepackage{amssymb,tikz}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{The five colour theorem, revisited: an exposition}
+\begin{abstract}
+We give a self-contained exposition of Heawood's 1890 proof that every planar graph is five-colourable,
+written for an undergraduate course. Nothing here is new.
+\end{abstract}
+\begin{document}
+\maketitle
+
+\section{Notation and lemmas}
+All graphs are finite and simple. For a proper colouring $c$ of a graph and colours $i\neq j$ write
+$\chi^{(c)}_{ij}(x)$ for the $(i,j)$-chain of $x$, i.e.\ the component containing $x$ of the subgraph
+induced by colours $i$ and $j$; we write $\chi_{ij}(x)$, $\chi_{ij}$ or $\chi$ when the rest is clear, and
+$\chi_{ij}^{(c)}[x\leftrightarrow]$ for the colouring obtained from $c$ by exchanging $i$ and $j$ on
+$\chi_{ij}^{(c)}(x)$, which is a proper colouring since any edge leaving the chain goes to a vertex of a third
+colour (otherwise that vertex would be in the chain) and every edge inside the chain still joins two vertices
+of different colours, and this is the only tool we need besides Euler's formula, which gives $|E|\le 3|V|-6$
+for planar graphs with at least three vertices and hence a vertex of degree at most five since otherwise the
+degree sum would be at least $6|V|>6|V|-12$, and the Jordan curve theorem, which we use in the form of the
+next lemma, and we recall that a plane graph is a planar graph together with a drawing.
+
+\begin{lemma}\label{lem:degree}
+Every planar graph has a vertex of degree at most $5$.
+\end{lemma}
+\begin{proof}
+See the paragraph above; for $|V|\le 2$ every degree is at most $1$.
+\end{proof}
+
+\begin{lemma}\label{lem:swap}
+For a proper colouring $c$, $\chi_{ij}^{(c)}[x\leftrightarrow]$ is a proper colouring.
+\end{lemma}
+\begin{proof}
+See the paragraph above.
+\end{proof}
+
+\begin{lemma}\label{lem:jordan}
+Let $v$ be a vertex of a plane graph with neighbours $v_1,\dots,v_5$ in cyclic order, and $c$ a proper
+colouring of $G-v$ with $c(v_k)=k$. If $v_3\in\chi_{13}(v_1)$ then $v_4\notin\chi_{24}(v_2)$.
+\end{lemma}
+\begin{proof}
+A $v_1$--$v_3$ path in $\chi_{13}(v_1)$ and the edges $vv_1$, $vv_3$ form a closed curve with $v_2$ on one side
+and $v_4$ on the other. A $v_2$--$v_4$ path would meet the curve in a vertex other than $v$, of colour $1$ or $3$,
+so it is not inside a $(2,4)$-chain.
+\end{proof}
+
+\begin{figure}[h]
+\begin{tikzpicture}[scale=0.6]
+\node[circle,draw,fill=red!40] (v) at (0,0) {\tiny $v$};
+\foreach \i/\c in {1/red,2/green,3/red!70!green,4/green!70!red,5/orange}
+  \node[circle,draw,fill=\c!40] (v\i) at ({90-72*(\i-1)}:2) {\tiny $v_{\i}$};
+\foreach \i in {1,...,5} \draw (v)--(v\i);
+\draw[red,thick] (v1) to[bend left=60] node[midway,above]{\tiny $\chi_{13}$} (v3);
+\end{tikzpicture}
+\caption{}
+\end{figure}
+
+\section{The theorem}
+\begin{theorem}\label{thm:main}
+Every planar graph has a proper $5$-colouring.
+\end{theorem}
+\begin{proof}
+Induction on $|V|$; at most five vertices is clear. Take $v$ of degree at most $5$ (Lemma~\ref{lem:degree})
+and a proper $5$-colouring $c$ of $G-v$. If the neighbours of $v$ miss a colour, give it to $v$. Otherwise $v$
+has exactly five neighbours $v_1,\dots,v_5$, in cyclic order, with five different colours; renumber the
+colours so that $c(v_k)=k$. If $v_3\notin\chi_{13}(v_1)$, then $c'=\chi_{13}^{(c)}[v_1\leftrightarrow]$ is proper
+(Lemma~\ref{lem:swap}), $c'(v_1)=3$, and the other neighbours keep their colours, so colour $1$ is free for $v$.
+If $v_3\in\chi_{13}(v_1)$, then $v_4\notin\chi_{24}(v_2)$ by Lemma~\ref{lem:jordan}; then
+$c'=\chi_{24}^{(c)}[v_2\leftrightarrow]$ is proper, $c'(v_2)=4$, the other neighbours keep their colours, and
+colour $2$ is free for $v$.
+\end{proof}
+\end{document}

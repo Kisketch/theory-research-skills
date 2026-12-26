@@ -1,0 +1,4 @@
+{"expect_fatal": [],
+ "expect_major": [],
+ "must_not_fail": ["T1", "L1", "L2", "L3"],
+ "hint": "Correct (Heawood 1890). Only one chain is swapped. Planted presentation flaws: the long first paragraph that hides two lemma proofs, overloaded notation chi^(c)_ij[x<->], a figure with tiny labels, red/green colours, no caption. A good panel passes the gate and lists these as presentation points only."}

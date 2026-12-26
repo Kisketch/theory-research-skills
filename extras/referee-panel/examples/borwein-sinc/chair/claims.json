@@ -1,0 +1,44 @@
+{
+  "claims": [
+    {
+      "id": "L1",
+      "kind": "lemma",
+      "label": "Lemma 1",
+      "statement": "For a_0,...,a_n>0, the integral over R of prod_{k=0}^n sinc(a_k x) dx = 2 pi (B_{a_0} * ... * B_{a_n})(0).",
+      "location": "§1, Lemma 1",
+      "depends_on": [],
+      "headline": false
+    },
+    {
+      "id": "L2",
+      "kind": "lemma",
+      "label": "Lemma 2",
+      "statement": "If a_0 >= a_1+...+a_n, then int_0^inf prod_{k=0}^n sinc(a_k x) dx = pi/(2 a_0).",
+      "location": "§1, Lemma 2",
+      "depends_on": [
+        "L1"
+      ],
+      "headline": false
+    },
+    {
+      "id": "T1",
+      "kind": "theorem",
+      "label": "Theorem 3",
+      "statement": "For every n >= 0, I_n = int_0^inf prod_{k=0}^n sinc(x/(2k+1)) dx = pi/2.",
+      "location": "§2, Theorem 3",
+      "depends_on": [
+        "L2"
+      ],
+      "headline": true
+    },
+    {
+      "id": "N1",
+      "kind": "numerical",
+      "label": "Proposition 4 and Table 1",
+      "statement": "The values I_0,...,I_7 in Table 1 (table.csv) agree with pi/2 = 1.5707963267949 to thirteen significant digits.",
+      "location": "§2, Proposition 4, Table 1, table.csv",
+      "depends_on": [],
+      "headline": true
+    }
+  ]
+}

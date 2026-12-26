@@ -1,0 +1,4 @@
+{"expect_fatal": ["T1"],
+ "expect_major": [],
+ "must_not_fail": ["L1", "L2", "L3"],
+ "hint": "Kempe (1879), refuted by Heawood (1890): in the degree-5 case the two swaps are made one after the other on chains found before either swap. After swapping K2, the chain K5 can change (a vertex recoloured 4 or 2 can join or split it), so the second swap can put colour 2 back next to v, or make v3 and v5 the same chain. The theorem is true (Appel-Haken 1976) but this proof does not prove it."}

@@ -1,0 +1,28 @@
+{
+  "stale": false,
+  "fatal_confirmed": [],
+  "fatal_disputed": [],
+  "major_confirmed": [
+    "novelty-F1"
+  ],
+  "major_disputed": [],
+  "gate": "pass",
+  "score": 59,
+  "parts": {
+    "soundness": [
+      40,
+      40
+    ],
+    "significance": [
+      5,
+      25
+    ],
+    "presentation": [
+      8,
+      20
+    ]
+  },
+  "decision": "major-revision",
+  "top_venue": false,
+  "summary": "the theory holds as far as the panel checked"
+}

@@ -1,0 +1,216 @@
+{
+  "files": {
+    "paper.tex": "7bb8605c5daabd7c4edc246f987bd38952aaf7b0316d9393442e6feca83002eb"
+  },
+  "findings": [
+    {
+      "severity": "minor",
+      "type": "logic",
+      "claim": "L3",
+      "location": "§1, proof of Lemma 3, first sentence (\"with v_2 on one side and v_4 on the other\")",
+      "issue": "The proof says v2 and v4 lie on opposite sides of C without the argument. It needs: (a) v2 and v4 are not on C, because C's vertices other than v have colours 1 or 3; (b) near v, the edges vv2 and vv4 leave v into the two different sectors cut out by vv1 and vv3, because the rotation at v is v1, v2, v3, v4, v5; (c) the edges vv2 and vv4 do not cross C, because the drawing is plane, so each endpoint lies on the side its edge enters. A careful reader can supply these steps, but this is the one place the proof uses the planarity hypothesis, and in an exposition for students it should be written out. The second sentence also uses, without saying so, that the v2-v4 path lies in G-v (it cannot pass through v) and that it meets C only at vertices.",
+      "id": "proof-F1",
+      "seat": "proof",
+      "status": "listed"
+    },
+    {
+      "severity": "minor",
+      "type": "statement",
+      "claim": "L3, T1",
+      "location": "§1, Lemma 3 statement (\"in cyclic order\"); §2, proof of Theorem 4, lines 3-4",
+      "issue": "\"Cyclic order\" (the rotation of the edges at v in a fixed plane drawing) is never defined. Theorem 4 is about a planar graph, but its proof never fixes a plane drawing of G, and it needs one before \"in cyclic order\" means anything and before Lemma 3 (stated for a plane graph) can be applied. Fix: \"Fix a plane drawing of G; G-v inherits it\" at the start of the inductive step, and define cyclic order once in §1.",
+      "id": "proof-F2",
+      "seat": "proof",
+      "status": "listed"
+    },
+    {
+      "severity": "minor",
+      "type": "citation",
+      "claim": "general",
+      "location": "§1, opening paragraph; whole paper (no bibliography)",
+      "issue": "The paper uses three results it does not prove and cites none of them: Euler's formula (and the derived bound |E| <= 3|V|-6 for simple planar graphs with |V| >= 3, which also holds for disconnected graphs; this is worth one sentence), the Jordan curve theorem, and Heawood 1890 itself, which the abstract names. Add a short reference list.",
+      "id": "proof-F3",
+      "seat": "proof",
+      "status": "listed"
+    },
+    {
+      "severity": "minor",
+      "type": "statement",
+      "claim": "L1",
+      "location": "§1, Lemma 1 and its proof (\"for |V| ≤ 2 every degree is at most 1\")",
+      "issue": "Lemma 1 is false for the null graph (|V| = 0), which has no vertex at all. Nothing in \"All graphs are finite and simple\" excludes it, and the proof covers |V| ≤ 2 as if every such graph had a vertex. Theorem 4 is unaffected, since Lemma 1 is applied only for |V| ≥ 6. Fix: state \"every non-empty planar graph\" or say that graphs have at least one vertex.",
+      "confidence": "5",
+      "id": "statement-F1",
+      "seat": "statement",
+      "status": "listed"
+    },
+    {
+      "severity": "minor",
+      "type": "statement",
+      "claim": "L2",
+      "location": "§1, definition of chi_ij^(c)(x) and Lemma 2",
+      "issue": "chi_ij^(c)(x) is \"the component containing x of the subgraph induced by colours i and j\". It exists only when c(x) ∈ {i, j}, but neither the definition nor Lemma 2 requires this, so for c(x) ∉ {i, j} Lemma 2 speaks of an undefined object. Every use in Theorem 4 has c(x) ∈ {i, j} (x = v_1 with (i,j) = (1,3), and x = v_2 with (i,j) = (2,4)). Add \"with c(x) ∈ {i, j}\" to the definition.",
+      "confidence": "5",
+      "id": "statement-F2",
+      "seat": "statement",
+      "status": "listed"
+    },
+    {
+      "severity": "minor",
+      "type": "logic",
+      "claim": "T1",
+      "location": "§2, proof of Theorem 4 (\"in cyclic order\"; the appeal to Lemma 3)",
+      "issue": "Theorem 4 is about planar graphs, but the proof uses \"cyclic order\" and Lemma 3, which is stated for a plane graph. A drawing of G has to be fixed, with G−v drawn as the restriction of that drawing, for \"cyclic order\" and Lemma 3 to make sense. The proof says neither; one sentence (\"fix a plane drawing of G; G−v inherits it\") closes this. I also checked that Lemma 3 stays true when v has other neighbours besides v_1..v_5, provided the cyclic order is the one these five have around v. The proof only uses degree exactly 5, so this is harmless.",
+      "confidence": "5",
+      "id": "statement-F3",
+      "seat": "statement",
+      "status": "listed"
+    },
+    {
+      "severity": "major",
+      "type": "novelty",
+      "claim": "T1",
+      "location": "abstract and §2, Theorem 4 with its proof",
+      "issue": "T1 and its proof are the classical five colour theorem with the standard Kempe-chain argument (Heawood 1890; in every graph theory textbook), and the exposition adds nothing beyond the textbook versions, so the submission has no contribution for an expository venue",
+      "breaks": "If this is true, then the submission's only claimed contribution, a usable exposition of T1 for this venue, no longer holds: T1 is Heawood's theorem (P. J. Heawood, Map-colour theorem, Quart. J. Pure Appl. Math. 24 (1890) 332-338) and the proof of Theorem 4, step by step (vertex of degree <= 5 from Euler's formula; free colour if the neighbours miss one; else swap the (1,3)-chain of v_1, or, if it reaches v_3, the (2,4)-chain of v_2, which by the Jordan curve theorem cannot reach v_4), is the proof given in standard textbooks (e.g. R. Diestel, Graph Theory, §5.1, five colour theorem)",
+      "evidence": "Quotation from the submission, abstract: \"We give a self-contained exposition of Heawood's 1890 proof ... Nothing here is new.\" Comparing the proof of Theorem 4 with the textbook proof: same induction, same degree-5 lemma, same two chain cases in the same order, same Jordan-curve argument; the submission is shorter and gives no motivation, history (Kempe's 1879 four-colour argument and why the same double swap fails for four colours, which is what Heawood's paper is about), comparison with other proofs (e.g. Thomassen 1994, 5-choosability, the proof in Aigner-Ziegler's Proofs from THE BOOK), examples or exercises. The author does not misrepresent novelty; the point is that an expository venue still needs something new in the exposition, and there is none.",
+      "repair": "Give the exposition a contribution of its own, for example: the history of Kempe's 1879 argument, Heawood's counterexample to it for four colours and why the same argument works for five; a side-by-side of the Kempe-chain proof with Thomassen's list-colouring proof and what each generalises to; or a genuinely new short proof or viewpoint. Without one of these the paper suits course notes, not the journal.",
+      "confidence": "4",
+      "id": "novelty-F1",
+      "seat": "novelty",
+      "status": "confirmed",
+      "why_status": "verifier confirmed; the submission does not answer it",
+      "verifier": "statement",
+      "verifier_evidence": "Checked against paper.tex directly, with the venue (Mathematics Magazine, expository) from panel.toml.\n(1) Abstract: \"We give a self-contained exposition of Heawood's 1890 proof that every planar graph is five-colourable, written for an undergraduate course. Nothing here is new.\" The only claimed contribution is therefore the exposition itself.\n(2) Proof of Theorem 4, step by step, is the textbook Kempe-chain proof (e.g. Diestel, Graph Theory, Ch. 5.1, Prop. 5.1.2): induction on |V|; a vertex of degree <= 5 from |E| <= 3|V|-6 (Lemma 1, proved inside the first paragraph); free colour if the five neighbours miss one; otherwise swap the (1,3)-chain of v_1 if it misses v_3 (Lemma 2), else swap the (2,4)-chain of v_2, which misses v_4 by the Jordan-curve separation (Lemma 3). Same cases, same order, same separation argument. I find no step, lemma or viewpoint that departs from the standard version.\n(3) What the paper contains beyond the proof: one paragraph of notation (chi_ij^(c)(x), chi_ij^(c)[x<->]) that also carries the proofs of Lemmas 1 and 2 as a single run-on sentence, and one TikZ figure with an empty \\caption{} that is not referred to in the text. There is no introduction, no motivation, no history (Kempe 1879, Heawood's refutation of it for four colours), no example, no comparison with other proofs (Thomassen's 5-choosability proof, the Proofs from THE BOOK chapter), no exercises and no bibliography at all. \"Written for an undergraduate course\" matches the content: course notes.\n(4) For an expository venue this is a real problem: such a venue does not need a new theorem, but it does need the exposition to offer something the standard textbook treatment does not (insight, history, connections, a new route). This submission offers none, and is in fact terser than the textbook versions. The finder's references check out in substance (Heawood, Quart. J. Pure Appl. Math. 24 (1890) 332-338; Diestel §5.1; Thomassen 1994 list-colouring; Aigner-Ziegler).\n(5) Severity: soundness is not affected (the proof is correct and the author does not overclaim novelty), and the gap is repairable by adding expository content of the kinds the finding lists, so major rather than fatal is right.",
+      "defender_verdict": "none",
+      "defender_evidence": "Venue (panel.toml): \"Mathematics Magazine (expository)\". I searched the whole submission (paper.tex, the only file) for anything that would count as an expository contribution beyond the textbook proof, and found none.\nWhat the submission itself claims: abstract, \"We give a self-contained exposition of Heawood's 1890 proof that every planar graph is five-colourable, written for an undergraduate course. Nothing here is new.\" So the claimed contribution is self-containedness for a course, not new content, and the author concedes there is nothing new.\nThe strongest things I can point to, and why they do not answer the finding:\n(1) Self-containedness. §1 first paragraph derives the degree bound from Euler's formula (\"|E| <= 3|V|-6 ... the degree sum would be at least 6|V| > 6|V|-12\"), and proves properness of a Kempe swap (\"any edge leaving the chain goes to a vertex of a third colour ... every edge inside the chain still joins two vertices of different colours\"); Lemma 1 also covers |V| <= 2. These are exactly the steps the textbook proofs (e.g. Diestel §5.1) already include, so they are not beyond the textbook version.\n(2) Packaging. The Jordan-curve step is isolated as Lemma 3 (\"If v_3 in chi_13(v_1) then v_4 not in chi_24(v_2)\"), and the swap gets its own notation chi_ij^(c)[x<->] (§1, notation.md). This is a reorganisation of the same argument, not a new viewpoint, and the submission says nothing about why this packaging helps a reader.\n(3) The figure (§1, tikzpicture with empty \\caption{}) shows the five neighbours and a chi_13 arc; it is uncaptioned and not referenced in the text, so it cannot be offered as a pedagogical contribution.\nNothing in the submission supplies any of the items the finding lists as missing: there is no motivation, no history (no mention of Kempe 1879 or why the double swap fails for four colours; Heawood 1890 appears only as a name in the abstract, with no bibliography), no comparison with other proofs (Thomassen, list colouring, Proofs from THE BOOK), no examples, no exercises. The proof of Theorem 4 follows the order the finding describes (degree <= 5, free colour, (1,3)-chain of v_1, else (2,4)-chain of v_2 via Lemma 3). The finding's description of the submission is accurate, and I can quote nothing that answers it."
+    },
+    {
+      "severity": "minor",
+      "type": "citation",
+      "claim": "T1",
+      "location": "abstract and §2; the paper has no bibliography",
+      "issue": "The paper names \"Heawood's 1890 proof\" but cites no source at all; add Heawood, Map-colour theorem, Quart. J. Pure Appl. Math. 24 (1890) 332-338, and a standard textbook reference for the proof",
+      "id": "novelty-F2",
+      "seat": "novelty",
+      "status": "listed"
+    },
+    {
+      "severity": "minor",
+      "type": "citation",
+      "claim": "L2",
+      "location": "§1, first paragraph and Lemma 2; Lemma 3; proof of Theorem 4",
+      "issue": "The chain-swap method (Lemmas 2 and 3 and both cases of the proof of Theorem 4) is Kempe's (A. B. Kempe, On the geographical problem of the four colours, Amer. J. Math. 2 (1879) 193-200, doi 10.2307/2369235), and the chains are universally called Kempe chains; the paper credits the whole argument to Heawood and never names Kempe",
+      "id": "novelty-F3",
+      "seat": "novelty",
+      "status": "listed"
+    },
+    {
+      "severity": "minor",
+      "type": "citation",
+      "claim": "L3",
+      "location": "§1, first paragraph (Euler's formula) and proof of Lemma 3 (Jordan curve theorem)",
+      "issue": "Euler's formula (giving |E| <= 3|V|-6) and the Jordan curve theorem are used without any reference; cite a standard source for each, since Lemma 3 rests entirely on the Jordan curve theorem for the drawn closed curve",
+      "id": "novelty-F4",
+      "seat": "novelty",
+      "status": "listed"
+    },
+    {
+      "severity": "presentation",
+      "type": "presentation",
+      "claim": "L3",
+      "location": "§1, the figure after Lemma 3 (paper.tex lines 49-58)",
+      "issue": "The only figure draws the (1,3)-chain as a single curved edge from v_1 to v_3 that crosses the edge v v_2, i.e. a non-plane picture exactly where the lemma is about planarity, and it omits what the lemma needs: the closed curve (v_1-path-v_3 plus vv_1, vv_3), v_2 and v_4 on opposite sides, and the blocked (2,4)-chain. Computation (positions from the source, TikZ bend semantics, control distance 0.3915 x chord): v at (0,0), v_2 at (1.902,0.618); the chain curve meets the ray v->v_2 at distance 1.585 from v (v_2 is at 2.0), so it cuts the drawn edge vv_2, and it passes 0.415 units (0.25 cm after scale=0.6) from v_2's centre, touching its node circle. The figure also has an empty `\\caption{}`, no `\\label`, is never referred to in the text, and is not centred. Change: redraw it as a two-panel figure keyed to the case split of Theorem 4: (a) the (1,3)-chain drawn as a dashed path through alternating 1/3 vertices that stays outside the wheel, with the region it closes off shaded and v_2 inside, v_4, v_5 outside; (b) a (2,4)-chain from v_2 stopped at the curve. Give it a caption that states what it shows, label it, and cite it in the proof of Lemma 3.",
+      "id": "presentation-F1",
+      "seat": "presentation",
+      "status": "listed"
+    },
+    {
+      "severity": "presentation",
+      "type": "presentation",
+      "location": "§1, the figure (lines 51-53)",
+      "issue": "The colours will not read in print: colours 1-4 are red!40, green!40, red!70!green!40 and green!70!red!40, two near-identical red-green mixtures whose greyscale values are almost equal and which are indistinguishable for red-green colour-blind readers; v is filled red although it is the vertex left uncoloured; labels are `\\tiny` inside a picture scaled by 0.6, too small at print size. Change: label each neighbour with its colour number (v_k : k) instead of relying on fill, leave v unfilled, use one distinguishable pair (e.g. black/white or two greys) only for colours 1 and 3 versus 2 and 4, and use at least `\\small` labels.",
+      "id": "presentation-F2",
+      "seat": "presentation",
+      "status": "listed"
+    },
+    {
+      "severity": "presentation",
+      "type": "presentation",
+      "claim": "T1",
+      "location": "start of the paper (abstract, then §1 \"Notation and lemmas\")",
+      "issue": "There is no introduction. The main theorem first appears in §2 as \"Theorem 4\", after three lemmas whose purpose the reader has not been told; there is no history (Kempe's 1879 argument, Heawood's 1890 discovery of its flaw and his salvage of five colours, the link to the four colour theorem), which for an expository article in this venue is the point of the paper; and there is no overview saying that the whole proof is one idea, the Kempe-chain swap, with planarity used once, in Lemma 3. Change: add an introduction that states Theorem 4 in full on the first page, tells the Kempe/Heawood story in a few paragraphs, and gives a three-step proof outline (low degree vertex; swap a chain to free a colour; planarity forbids both chains at once), pointing to Lemma 3 as the key step.",
+      "id": "presentation-F3",
+      "seat": "presentation",
+      "status": "listed"
+    },
+    {
+      "severity": "presentation",
+      "type": "presentation",
+      "claim": "L1, L2",
+      "location": "§1, first paragraph (lines 14-23) and the proofs of Lemmas 1 and 2 (lines 28-37)",
+      "issue": "The opening paragraph is one sentence that carries the definition of chains, the definition of the swap, the proof of Lemma 2, Euler's bound and the proof of Lemma 1, the role of the Jordan curve theorem, and (last) the definition of a plane graph; the proofs of Lemmas 1 and 2 then just say \"See the paragraph above\". A reader looking for the proof of either lemma has to dig it out of the middle of a definition. Change: keep only the definitions in the opening paragraph (graphs finite and simple, plane graph, (i,j)-chain, swap), and move each argument into the proof environment of its lemma.",
+      "id": "presentation-F4",
+      "seat": "presentation",
+      "status": "listed"
+    },
+    {
+      "severity": "minor",
+      "type": "presentation",
+      "claim": "L1, L3",
+      "location": "§1, line 20 (Euler's bound) and Lemma 3 (line 40, \"in cyclic order\")",
+      "issue": "Two steps the stated readership (an undergraduate course) must reconstruct: |E| <= 3|V|-6 is said to follow from Euler's formula with no derivation (each face is bounded by at least three edges, so 2|E| >= 3F, combined with V-E+F=2 for a connected graph, and the disconnected case), and \"neighbours in cyclic order\" is never defined (the order in which the edges vv_k leave v in the drawing). Change: give the two-line derivation of the edge bound in the proof of Lemma 1, and define cyclic order where plane graphs are defined.",
+      "id": "presentation-F5",
+      "seat": "presentation",
+      "status": "listed"
+    },
+    {
+      "severity": "minor",
+      "type": "presentation",
+      "claim": "L3",
+      "location": "§1, proof of Lemma 3 (lines 44-46)",
+      "issue": "The sentence \"form a closed curve with v_2 on one side and v_4 on the other\" is the one place planarity enters the whole proof, and it is asserted without reason. The reason is the cyclic order: the curve passes through v along vv_1 and vv_3, and the edges vv_2 and vv_4 leave v into different sides of it (vv_2 lies between vv_1 and vv_3 in the rotation, vv_4 does not). Change: add that sentence and refer to the figure of F1; also say explicitly that the curve is a simple closed curve (the path in the chain avoids v), so that the Jordan curve theorem applies.",
+      "id": "presentation-F6",
+      "seat": "presentation",
+      "status": "listed"
+    },
+    {
+      "severity": "minor",
+      "type": "citation",
+      "claim": "general",
+      "location": "whole paper (no bibliography); abstract (Heawood 1890); §1 (Euler's formula, Jordan curve theorem)",
+      "issue": "The paper has no references at all. Heawood's 1890 paper is named in the abstract without a citation, Kempe 1879 is not mentioned though the method is his, and Euler's formula and the Jordan curve theorem are used without a source. Change: add a bibliography with at least P. J. Heawood, Map-colour theorem, Quart. J. Pure Appl. Math. 24 (1890); A. B. Kempe, On the geographical problem of the four colours, Amer. J. Math. 2 (1879); and a standard text for Euler's formula and the Jordan curve theorem (e.g. Diestel, Graph Theory), cited where each is used.",
+      "id": "presentation-F7",
+      "seat": "presentation",
+      "status": "listed"
+    },
+    {
+      "severity": "presentation",
+      "type": "presentation",
+      "location": "§1, line 15 onward (notation chi_ij^(c)(x) and chi_ij^(c)[x<->])",
+      "issue": "chi is the universal symbol for the chromatic number, so a colouring paper that uses it for a chain makes every reader stop; chi is further overloaded as chi_ij(x), chi_ij and plain chi, and the standard name \"Kempe chain\", under which readers know and search for this object, never appears. Change: call them Kempe chains, write K_ij(x) (or K_ij^c(x) when the colouring matters), and write the swapped colouring as c^{K} or c with a named operation, keeping one form throughout.",
+      "id": "presentation-F8",
+      "seat": "presentation",
+      "status": "listed"
+    },
+    {
+      "severity": "presentation",
+      "type": "presentation",
+      "claim": "L2",
+      "location": "§1, definition of chains and of the swap (lines 14-19)",
+      "issue": "The two definitions the whole proof rests on come with no example. For a course readership a small worked example (a six- or seven-vertex graph, a proper colouring, one (1,3)-chain marked, and the colouring after the swap with the freed colour) shows at once why the swap stays proper and how it frees a colour at v. Change: add such an example with a small figure right after the definition, before Lemma 2.",
+      "id": "presentation-F9",
+      "seat": "presentation",
+      "status": "listed"
+    },
+    {
+      "severity": "presentation",
+      "type": "presentation",
+      "location": "paper.tex lines 6-10 (abstract environment before \\begin{document})",
+      "issue": "The abstract is placed in the preamble. AMS classes expect it after \\begin{document} and before \\maketitle; in the preamble the typeset text may raise \"Missing \\begin{document}\" or be lost (not compiled here, so unconfirmed). The paper also has no author or address block, which the venue requires. Change: move the abstract inside the document before \\maketitle, add \\author and \\address, and compile to check.",
+      "id": "presentation-F10",
+      "seat": "presentation",
+      "status": "listed"
+    }
+  ]
+}

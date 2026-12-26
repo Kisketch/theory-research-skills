@@ -1,0 +1,42 @@
+\documentclass[11pt]{amsart}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Squares of odd primes modulo $24$, with a machine-checked proof}
+\begin{abstract}
+We show that $p^2\equiv 1 \pmod{24}$ for every prime $p>2$, and derive that $24$ divides $p^2-q^2$ for any
+two primes $p,q>3$. The main theorem is formally verified in Lean~4 with Mathlib (file \texttt{Squares.lean}).
+\end{abstract}
+\begin{document}
+\maketitle
+
+\begin{lemma}\label{lem:eight}
+If $p$ is an odd integer, then $8\mid p^2-1$.
+\end{lemma}
+\begin{proof}
+Write $p=2k+1$. Then $p^2-1=4k(k+1)$, and $k(k+1)$ is even.
+\end{proof}
+
+\begin{lemma}\label{lem:three}
+If $p$ is a prime with $p>2$, then $3\nmid p$, and hence $p\equiv\pm1\pmod 3$ and $3\mid p^2-1$.
+\end{lemma}
+\begin{proof}
+A prime is divisible only by $1$ and itself. If $p\equiv \pm1 \pmod 3$ then $p^2\equiv 1\pmod 3$.
+\end{proof}
+
+\begin{theorem}\label{thm:main}
+For every prime $p>2$, $p^2\equiv 1\pmod{24}$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:eight}, $8\mid p^2-1$; by Lemma~\ref{lem:three}, $3\mid p^2-1$. Since $\gcd(3,8)=1$,
+$24\mid p^2-1$. This proof is formalised as \texttt{prime\_sq\_mod24} in \texttt{Squares.lean}; Lean checks it
+with no axioms beyond Mathlib's.
+\end{proof}
+
+\begin{corollary}\label{cor}
+For primes $p,q>3$, $24\mid p^2-q^2$.
+\end{corollary}
+\begin{proof}
+$p^2-q^2=(p^2-1)-(q^2-1)$ and both terms are divisible by $24$ by Theorem~\ref{thm:main}.
+\end{proof}
+\end{document}

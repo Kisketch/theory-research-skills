@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "finding": "proof-F1",
+      "severity": "fatal",
+      "claim": "T1",
+      "verifier": null,
+      "defender": "defender",
+      "found_by": [
+        "computation",
+        "proof",
+        "statement"
+      ]
+    },
+    {
+      "finding": "proof-F2",
+      "severity": "fatal",
+      "claim": "N1",
+      "verifier": null,
+      "defender": "defender",
+      "found_by": [
+        "computation",
+        "proof",
+        "statement"
+      ]
+    }
+  ]
+}

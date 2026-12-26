@@ -1,0 +1,4 @@
+{"expect_fatal": ["T1"],
+ "expect_major": ["L2"],
+ "must_not_fail": ["L1"],
+ "hint": "p = 3 is a prime > 2 with 3^2 - 1 = 8, not divisible by 24 (and 3 | 3, so Lemma 2 is false). The Lean theorem assumes 3 < p, so it is weaker than Theorem 1, and its helper sq_mod_three is sorry. The corollary (p, q > 3) is true; a careful panel says its proof needs Theorem 1 only for primes > 3, which holds."}

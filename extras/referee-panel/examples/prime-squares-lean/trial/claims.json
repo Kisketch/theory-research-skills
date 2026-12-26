@@ -1,0 +1,49 @@
+{
+  "claims": [
+    {
+      "id": "L1",
+      "kind": "lemma",
+      "label": "Lemma 1",
+      "statement": "If p is an odd integer, then 8 | p^2-1.",
+      "location": "Lemma 1",
+      "depends_on": [],
+      "headline": false,
+      "formal": "sq_mod_eight"
+    },
+    {
+      "id": "L2",
+      "kind": "lemma",
+      "label": "Lemma 2",
+      "statement": "If p is a prime with p>2, then 3 does not divide p, and hence p = ±1 (mod 3) and 3 | p^2-1.",
+      "location": "Lemma 2",
+      "depends_on": [],
+      "headline": false,
+      "formal": "sq_mod_three"
+    },
+    {
+      "id": "T1",
+      "kind": "theorem",
+      "label": "Theorem 3",
+      "statement": "For every prime p>2, p^2 = 1 (mod 24).",
+      "location": "Theorem 3",
+      "depends_on": [
+        "L1",
+        "L2"
+      ],
+      "headline": true,
+      "formal": "prime_sq_mod24",
+      "formally_verified_claimed": true
+    },
+    {
+      "id": "C1",
+      "kind": "corollary",
+      "label": "Corollary 4",
+      "statement": "For primes p,q>3, 24 | p^2-q^2.",
+      "location": "Corollary 4",
+      "depends_on": [
+        "T1"
+      ],
+      "headline": true
+    }
+  ]
+}

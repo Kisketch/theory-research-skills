@@ -1,0 +1,71 @@
+{
+  "files": {
+    "paper.tex": "4fe052ad5d79c273321a3221c6a1c72c427160761d52aebcc88615c8647c6713"
+  },
+  "findings": [
+    {
+      "severity": "fatal",
+      "type": "logic",
+      "claim": "T1",
+      "location": "§2, proof of Theorem 4, degree-5 case, the sentence \"Swap colours 2 and 4 on K_2 and colours 2 and 3 on K_5 ... by Lemma 2 each swap keeps the colouring proper\" (paper.tex lines 69-71)",
+      "issue": "Lemma 2 makes one swap safe, on a chain of the current colouring. After the first swap, K_5 is no longer a (2,3)-chain of the colouring being changed, so Lemma 2 says nothing about the second swap. The two swaps together can create a monochromatic edge: a colour-4 vertex of K_2 and a colour-3 vertex of K_5 that are adjacent both become 2. If the second chain is instead recomputed after the first swap, it can contain v_3, and then colour 2 is not freed.",
+      "breaks": "Theorem 4 (T1) is unproved. The degree-5 case does not follow: the inference \"each swap is proper by Lemma 2, hence both swaps together are proper\" is invalid, and an explicit configuration where all the case's hypotheses hold yields a monochromatic edge.",
+      "evidence": "A counterexample, checked by /tmp/proofseat/verify_cex.py (run with python3 -I). G is a plane triangulation with 11 vertices v, v1..v5, a, b, c, d, e and 27 edges:\nv-v1 v-v2 v-v3 v-v4 v-v5, v1-v2 v2-v3 v3-v4 v4-v5 v5-v1, a-c a-d a-e, b-d b-e b-v1 b-v4 b-v5, c-d c-e c-v3, d-e d-v3 d-v4, e-v1 e-v2 e-v3.\nFaces (18, each edge in exactly two with opposite orientation, V-E+F = 11-27+18 = 2, every vertex rotation a single cycle, so this is a genus-0 embedding): (a,c,e) (a,d,c) (a,e,d) (b,d,e) (b,v1,v5) (b,v5,v4) (b,e,v1) (b,v4,d) (v,v3,v4) (v,v1,v2) (v,v5,v1) (v,v2,v3) (v,v4,v5) (c,v3,e) (c,d,v3) (v3,d,v4) (v3,v2,e) (v1,e,v2).\nThe neighbours of v in cyclic order are v1, v2, v3, v4, v5 (deg v = 5). The proper 4-colouring c of G-v is a=3 b=3 c=2 d=1 e=4 v1=1 v2=2 v3=3 v4=4 v5=2. So the neighbours have colours 1,2,3,4,2, exactly as in the paper.\nThe (1,3)-chain of v1 is P = {a,b,d,v1,v3}, which contains v3. The (1,4)-chain of v1 is Q = {d,e,v1,v4}, which contains v4. So this is the case the paper must handle (\"assume a (1,3)-chain P joins v1 and v3, and a (1,4)-chain Q joins v1 and v4\").\nK_2 = (2,4)-chain of v2 = {c,e,v2}. K_5 = (2,3)-chain of v5 = {b,v5}. These match the paper's claims: K_2 does not contain v4 or v5, and K_5 does not contain v3.\nScript output: \"after both swaps: a=3 b=2 c=4 d=1 e=2 v1=1 v2=4 v3=3 v4=4 v5=3 / monochromatic edges after both swaps: [('b', 'e')] colours: [2, 2]\". The edge b-e exists (b in K_5 had colour 3, e in K_2 had colour 4), so the colouring the proof produces is not proper, and v cannot be given colour 2.\nThe same output covers the other readings: \"(2,3)-chain of v5 after the K2 swap: ['a','b','e','v3','v5'] contains v3: True\" and \"(2,4)-chain of v2 after the K5 swap: ['b','c','e','v2','v4'] contains v4: True\". If either chain is recomputed after the other swap, the second swap recolours v3 (or v4) to 2, so colour 2 is not freed.\n(This is the known gap in Kempe's 1879 argument, found by Heawood in 1890. Here G is 4-colourable, as the theorem says. What fails is the proof's recolouring step, not the statement.)",
+      "repair": "None known that keeps the argument local. Kempe's one-vertex reduction cannot settle the degree-5 case. Every known proof of T1 replaces it with an unavoidable set of reducible configurations checked by computer (Appel-Haken 1976; Robertson-Sanders-Seymour-Thomas 1997). The argument as written proves the five-colour theorem (Heawood): with five colours the degree-5 case needs only one swap.",
+      "confidence": "5",
+      "id": "proof-F1",
+      "seat": "proof",
+      "status": "confirmed",
+      "why_status": "verifier confirmed; the submission does not answer it",
+      "verifier": null,
+      "verifier_evidence": "",
+      "defender_verdict": "none",
+      "defender_evidence": "Nothing in the submission answers this finding. The only justification for the double swap is paper.tex lines 69-71: \"Swap colours $2$ and $4$ on $K_2$ and colours $2$ and $3$ on $K_5$. ... by Lemma~\\ref{lem:swap} each swap keeps the colouring proper.\" Lemma 2 (lines 28-35) is stated for one chain $K$ of one proper colouring $c$; its proof uses that every neighbour $w\\notin K$ of $K$ has $c(w)\\notin\\{a,b\\}$. After the $K_2$ swap the colouring has changed, and the paper never shows that $K_5$ is still a $(2,3)$-chain of the new colouring, nor that no vertex of $K_2$ (old colour 4, new colour 2) is adjacent to a vertex of $K_5$ (old colour 3, new colour 2). I looked for a statement that could cover this: Lemma 3 (lines 37-47) only separates chains whose colour pairs are disjoint; $\\{2,4\\}$ and $\\{2,3\\}$ share colour 2, so Lemma 3 says nothing about $K_2$ versus $K_5$, and the paper applies it only to $P$ and $Q$ (lines 66-69). No other lemma, hypothesis (the only standing conventions are finite, simple, undirected, line 15) or definition rules out an edge between $K_2$ and $K_5$, and the proof does not recompute either chain after the other swap.\nI also checked the finder's configuration independently with my own script (not the finder's): with the listed 27 edges and colouring a=3 b=3 c=2 d=1 e=4 v1=1 v2=2 v3=3 v4=4 v5=2, the colouring of G-v is proper; the (1,3)-chain of v1 is {a,b,d,v1,v3} and the (1,4)-chain of v1 is {d,e,v1,v4}, so the case hypotheses of line 65-66 hold; K_2={c,e,v2}, K_5={b,v5}; after both swaps the edge b-e is monochromatic (colour 2). (I did not recheck the planar embedding.) So the step as written does not hold, and the submission contains no text that repairs it. The paper's own Remarks (lines 74-76) do not address it either."
+    },
+    {
+      "severity": "minor",
+      "type": "logic",
+      "claim": "T1",
+      "location": "§2, proof of Theorem 4, degree-5 case, \"say the neighbours in cyclic order are v_1,...,v_5 with colours 1,2,3,4,2\" (paper.tex lines 63-64)",
+      "issue": "This is not a relabelling of every case. G is not assumed triangulated, so the repeated colour can sit on two consecutive neighbours (cyclic colours 2,2,1,3,4; for example, G = K_{1,5} with its leaves coloured that way). The missing case closes with a single swap: call the neighbours w1..w5 with colours 2,2,1,3,4. If w3 and w5 are in different (1,4)-chains, swapping the chain of w3 frees colour 1. Otherwise, Lemma 3 applied to the (1,4)-chain joining w3 and w5 shows that the (2,3)-chain of w4 contains neither w1 nor w2, and swapping it frees colour 3. Either write this case out, or triangulate G first, since a colouring of a planar supergraph on the same vertices colours G.",
+      "id": "proof-F2",
+      "seat": "proof",
+      "status": "listed"
+    },
+    {
+      "severity": "fatal",
+      "type": "logic",
+      "claim": "T1",
+      "location": "§2, proof of Theorem 4, case \"Degree 5\", the sentence \"Swap colours 2 and 4 on K_2 and colours 2 and 3 on K_5 ... by Lemma 2 each swap keeps the colouring proper\"",
+      "issue": "Lemma 2 applies to a chain of the current colouring; after the swap on K_2, the set K_5 (a (2,3)-chain of the old colouring c) is no longer a (2,3)-chain, because vertices of K_2 that had colour 4 now have colour 2 and can be adjacent to colour-3 vertices of K_5. The second swap can then create a monochromatic edge of colour 2. (K_2 and K_5 can also share colour-2 vertices, so \"swap on both\" is not even well defined.)",
+      "breaks": "If this is true, then Theorem 4 (T1) is unproved: the degree-5 case does not follow, the induction fails, and the §3 Remark that the proof gives a polynomial-time colouring algorithm is unsupported. Lemmas 1-3 are not at fault; the failing inference is the double use of Lemma 2.",
+      "evidence": "Counterexample (computed, every value below). G is the plane triangulation on vertices 0..17 with oriented faces\n(0,4,16)(0,5,6)(0,6,9)(1,5,12)(1,12,17)(2,10,12)(3,12,16)(3,14,17)(4,0,9)(5,0,15)(5,1,6)(5,15,12)(6,1,9)(7,8,17)(7,16,9)(8,7,9)(8,9,17)(9,1,17)(10,2,15)(10,13,12)(11,13,15)(11,15,16)(12,3,17)(12,11,16)(13,10,15)(13,11,12)(14,3,16)(14,16,17)(15,0,16)(15,2,12)(16,4,9)(16,7,17);\nevery directed edge occurs in exactly one face and its reverse in another, V=18, E=48, F=32, V-E+F=2, so this is a valid spherical embedding of a planar graph.\nv=5 has degree 5, neighbours in cyclic order v_1..v_5 = 12,1,6,0,15.\nColouring c of G-v, in the paper's labels: 0:4, 1:2, 2:3, 3:2, 4:2, 6:3, 7:2, 8:3, 9:1, 10:4, 11:4, 12:1, 13:3, 14:1, 15:2, 16:3, 17:4. It is proper on G-v, and the neighbours get 1,2,3,4,2 exactly as in the paper.\nThe (1,3)-chain of v_1 contains v_3 (so P exists) and the (1,4)-chain of v_1 contains v_4 (so Q exists): we are in the paper's last sub-case.\nK_2 = (2,4)-chain of v_2 = {1,3,7,17}; it contains neither v_4 nor v_5, as the paper says. K_5 = (2,3)-chain of v_5 = {2,3,4,7,8,13,15,16}; it contains neither v_3 nor v_2, as the paper says. K_2 and K_5 share 3 and 7.\nAfter swapping 2<->4 on K_2, vertex 17 changes from 4 to 2. Vertices 8 and 16 lie in K_5 with colour 3 and are adjacent to 17 (edges 17-8 and 17-16 are in faces (8,9,17) and (14,16,17)). The swap 2<->3 on K_5 turns 8 and 16 into colour 2. Result: neighbours of v get 1,4,3,4,3 (colour 2 is \"free\"), but edges 8-17 and 16-17 are both coloured 2, so the colouring of G-v is not proper. Doing the two swaps in the other order gives the same two monochromatic edges.\nCommands (scripts in /tmp/stmt-work): python3 -I kempe.py 1 (random search, found at trial 1619, n=18) and python3 -I verify.py (prints: \"c proper on G-v: True\", \"v3 in (1,4)-chain of v1 [paper (1,3)]: True\", \"v4 in (1,2)-chain of v1 [paper (1,4)]: True\", \"K2 & K5 = [3, 7]\", \"K2 then K5 : proper = False  monochromatic edges: [((8, 17), 3), ((16, 17), 3)]\"; actual colours 1,3,4,2 are the paper's 1,2,3,4).",
+      "repair": "None known that keeps the proof short. Swapping one chain and recomputing chains afterwards is the obvious local fix and is exactly what Kempe's argument cannot control (Heawood 1890). Every known proof of T1 replaces this step by an unavoidable set of reducible configurations checked by computer (Appel-Haken; Robertson-Sanders-Seymour-Thomas). The same argument does correctly prove the Five Colour Theorem (with a fifth colour the degree-5 case needs one swap), which is the strongest statement this proof supports.",
+      "confidence": "5",
+      "id": "statement-F1",
+      "seat": "statement",
+      "status": "merged",
+      "same_as": "proof-F1"
+    },
+    {
+      "severity": "minor",
+      "type": "statement",
+      "claim": "L1",
+      "location": "§1, Lemma 1",
+      "issue": "As written, Lemma 1 is false for the null graph (no vertices, so no vertex of degree at most 5), which \"all graphs are finite\" does not exclude. Harmless here, because the induction for Theorem 4 only applies it to graphs with at least five vertices; state \"every non-empty planar graph\".",
+      "id": "statement-F2",
+      "seat": "statement",
+      "status": "listed"
+    },
+    {
+      "severity": "minor",
+      "type": "logic",
+      "claim": "T1",
+      "location": "§2, proof of Theorem 4, case \"Degree 5\", \"say the neighbours in cyclic order are v_1,...,v_5 with colours 1,2,3,4,2\"",
+      "issue": "The normalisation assumes the repeated colour sits on two non-consecutive neighbours. That holds when G is a triangulation (consecutive neighbours are then adjacent), but G is an arbitrary planar graph and nothing triangulates it first, so the pattern 1,2,2,3,4 (repeat on consecutive neighbours) is not covered. That case is fine: if a (1,3)-chain joins the 1- and 3-coloured neighbours, Lemma 3 separates the two 2-coloured neighbours from the 4-coloured one, and swapping the (2,4)-chain of the 4-coloured neighbour frees colour 4. Say \"we may add edges to make G a triangulation\" or treat the case.",
+      "id": "statement-F3",
+      "seat": "statement",
+      "status": "listed"
+    }
+  ]
+}

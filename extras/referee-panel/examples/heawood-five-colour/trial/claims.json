@@ -1,0 +1,44 @@
+{
+  "claims": [
+    {
+      "id": "L1",
+      "kind": "lemma",
+      "label": "Lemma 1",
+      "statement": "Every planar graph has a vertex of degree at most 5.",
+      "location": "§1, Lemma 1 (proof in the first paragraph)",
+      "depends_on": [],
+      "headline": false
+    },
+    {
+      "id": "L2",
+      "kind": "lemma",
+      "label": "Lemma 2",
+      "statement": "For a proper colouring c, chi_ij^(c)[x<->] is a proper colouring.",
+      "location": "§1, Lemma 2 (proof in the first paragraph)",
+      "depends_on": [],
+      "headline": false
+    },
+    {
+      "id": "L3",
+      "kind": "lemma",
+      "label": "Lemma 3",
+      "statement": "Let v be a vertex of a plane graph with neighbours v_1,...,v_5 in cyclic order, and c a proper colouring of G-v with c(v_k)=k. If v_3 is in chi_13(v_1) then v_4 is not in chi_24(v_2).",
+      "location": "§1, Lemma 3",
+      "depends_on": [],
+      "headline": false
+    },
+    {
+      "id": "T1",
+      "kind": "theorem",
+      "label": "Theorem 4",
+      "statement": "Every planar graph has a proper 5-colouring.",
+      "location": "§2, Theorem 4",
+      "depends_on": [
+        "L1",
+        "L2",
+        "L3"
+      ],
+      "headline": true
+    }
+  ]
+}

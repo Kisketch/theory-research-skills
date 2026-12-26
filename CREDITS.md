@@ -157,3 +157,14 @@ tools' own documentation, read 2026-12-23: Agent Skills (agentskills.io); Gemini
 hooks reference, skills; Google Developers Blog on subagents); Cursor (hooks and skills pages); GitHub Copilot CLI
 (docs.github.com: CLI hooks reference, adding skills); OpenCode (opencode.ai: skills, rules, agents; plugin page);
 Cline (docs.cline.bot: skills; hooks as documented for the extension). No text or code was copied.
+
+## Referee panel (referee-panel/, 2026-12-26)
+Ideas only; no text or code copied.
+- Imbad0202/academic-research-skills, `academic-paper-reviewer` (CC BY-NC 4.0): reviewer seats that commit their reports without seeing each other; every critical point from the devil's advocate adjudicated in the open
+- scdenney/open-science-skills, `journal-review` (CC BY-NC 4.0): a ledger of load-bearing claims before any finder runs; a separate pass that filters the finders' own errors
+- pedrohcgs/claude-code-my-workflow, `review-paper` (no licence stated): each major concern labelled fatal, addressable or taste; a finding must name a concrete failing case
+- OpenAIReview (Chicago Human+AI Lab), blog post: reading the paper in order with a running summary of definitions and claims raised recall over a one-shot read; the chair's notation table follows this idea
+- NeurIPS 2025 Reviewer Guidelines: separate scores for quality, clarity, significance and originality, a confidence scale, and "fixating on minor issues" listed as a mark of a bad review
+- E. Rowland, How to referee a math paper: test the theorem statements on your own examples before reading the proofs (the statement seat)
+- AMS, Guidelines for the submission, refereeing and publication of computer-assisted proofs: every calculation examinable by independent researchers (the computation seat)
+- Worked examples: A. B. Kempe, Amer. J. Math. 2 (1879) 193–200, doi:10.2307/2369235, and P. J. Heawood, Quart. J. Pure Appl. Math. 24 (1890) 332–338 (the four and five colour examples); D. Borwein and J. M. Borwein, Ramanujan J. 5 (2001) 73–89, doi:10.1023/A:1011497229317 (the sinc example)

@@ -1,0 +1,58 @@
+\documentclass[11pt]{amsart}
+\usepackage{amssymb}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{An infinite family of sinc integrals equal to $\pi/2$}
+\begin{abstract}
+Let $\operatorname{sinc} x=\sin x/x$. We prove that for every $n\ge0$,
+$I_n=\int_0^\infty\prod_{k=0}^{n}\operatorname{sinc}\!\big(\tfrac{x}{2k+1}\big)\,dx=\tfrac{\pi}{2}$, and confirm it
+numerically to thirteen digits for $n\le 7$ (Table~\ref{tab}, file \texttt{table.csv}).
+\end{abstract}
+\begin{document}
+\maketitle
+
+\section{Two lemmas}
+For $a>0$ let $B_a=\tfrac{1}{2a}\mathbf 1_{[-a,a]}$, so that $\int B_a=1$ and
+$\widehat{B_a}(x)=\int B_a(t)e^{-ixt}dt=\operatorname{sinc}(ax)$.
+
+\begin{lemma}\label{lem:fourier}
+For $a_0,\dots,a_n>0$, $\int_{-\infty}^{\infty}\prod_{k=0}^n\operatorname{sinc}(a_kx)\,dx=2\pi\,(B_{a_0}*\cdots*B_{a_n})(0)$.
+\end{lemma}
+\begin{proof}
+The product of the Fourier transforms is the transform of the convolution; integrate over $x$ and use Fourier
+inversion at $0$ (the convolution is continuous for $n\ge1$; for $n=0$ use the Dirichlet integral).
+\end{proof}
+
+\begin{lemma}\label{lem:flat}
+If $a_0\ge a_1+\cdots+a_n$, then $\int_0^\infty\prod_{k=0}^n\operatorname{sinc}(a_kx)\,dx=\frac{\pi}{2a_0}$.
+\end{lemma}
+\begin{proof}
+$C=B_{a_1}*\cdots*B_{a_n}$ is a probability density supported in $[-s,s]$, $s=a_1+\cdots+a_n\le a_0$. So
+$(B_{a_0}*C)(0)=\int B_{a_0}(-t)C(t)\,dt=\frac{1}{2a_0}$, and Lemma~\ref{lem:fourier} with evenness gives the claim.
+\end{proof}
+
+\section{The theorem}
+\begin{theorem}\label{thm:main}
+For every $n\ge 0$, $I_n=\pi/2$.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:flat} with $a_0=1$ and $a_k=\frac1{2k+1}$. It remains to check
+$\sum_{k=1}^n\frac1{2k+1}\le1$ for all $n$. This holds for $n=1,\dots,6$ by direct computation
+($\frac13+\frac15+\cdots+\frac1{13}\approx0.955$), and the terms decrease to $0$, so the partial sums increase
+by ever smaller amounts and stay below $1$.
+\end{proof}
+
+\begin{proposition}\label{prop:num}
+The values in Table~\ref{tab} agree with $\pi/2=1.5707963267949$ to thirteen significant digits.
+\end{proposition}
+
+\begin{table}[h]
+\caption{$I_n$ by adaptive quadrature with oscillation-aware splitting (\texttt{table.csv}).}\label{tab}
+\begin{tabular}{cl}
+$n$ & $I_n$\\\hline
+0 & 1.5707963267949\\ 1 & 1.5707963267949\\ 2 & 1.5707963267949\\ 3 & 1.5707963267949\\
+4 & 1.5707963267949\\ 5 & 1.5707963267949\\ 6 & 1.5707963267949\\ 7 & 1.5707963267949
+\end{tabular}
+\end{table}
+\end{document}
