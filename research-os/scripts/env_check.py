@@ -16,6 +16,7 @@ import argparse
 import importlib.util
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -95,7 +96,15 @@ def items(root: Path):
     works, ver = version(lake) if lake else (False, "not found")
     out.append(("Lean (lake)", works, ver, lean_now,
                 "formal proofs (P5); `lean_audit.py verify` reports NOT COMPILED without it",
-                "install elan (https://lean-lang.org), then `lake new formal math` in the project"))
+                "install elan (https://lean-lang.org); then `lean_audit.py toolchain` for the version to use "
+                "(the newest stable one Mathlib has a release for) and `lake +leanprover/lean4:<it> new formal math`"))
+    tcf = root / "formal" / "lean-toolchain"
+    if tcf.exists():
+        tc = tcf.read_text(errors="replace").strip()
+        stable = bool(re.match(r"^leanprover/lean4:v\d+\.\d+\.\d+$", tc))
+        out.append(("Lean version (stable)", stable, tc, lean_now, "formal proofs (P5)",
+                    "a release candidate or nightly: in formal/, `lean_audit.py toolchain --set` (the newest stable "
+                    "release Mathlib has a release for)"))
     lakefiles = [root / "formal" / n for n in ("lakefile.toml", "lakefile.lean", "lake-manifest.json")]
     if any(f.exists() and "mathlib" in f.read_text(errors="replace").lower() for f in lakefiles):
         mathlib = (root / "formal" / ".lake" / "packages" / "mathlib").is_dir()

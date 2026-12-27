@@ -98,10 +98,26 @@ common way to "prove" the wrong thing.
 
 ## 2. Project setup
 
+**The Lean version is read from the release pages, never from memory.** A model's memory of "the current
+Lean" is months old, and `lake new` takes whatever toolchain elan has installed by default, often an old one or
+a release candidate. Before any formal work, in the project:
+
 ```bash
-lake new formal math        # a Lean project that depends on Mathlib
-cd formal && lake exe cache get
+python ../tools/research-os/lean_audit.py toolchain        # newest stable Lean, and the newest Mathlib has a release for
+elan self update && elan toolchain install leanprover/lean4:<that version>
+lake +leanprover/lean4:<that version> new formal math     # a Lean project that depends on Mathlib
+cd formal && python ../tools/research-os/lean_audit.py toolchain --set   # lean-toolchain and the Mathlib tag
+lake update mathlib && lake exe cache get
 ```
+
+Rules: use a stable release (`vX.Y.Z`), never a release candidate (`-rc`), a nightly or Mathlib's master; use
+the newest stable release for which Mathlib has a release tag of the same name (`lean_audit.py toolchain`
+reads both, from github.com/leanprover/lean4/releases and the Mathlib tags, and prefers that version when
+Mathlib has not caught up with the newest Lean). Write the version in `lean-toolchain` and the same tag in the
+lakefile, and check it with `lean_audit.py deps` (it fails on a release candidate or nightly). When
+`toolchain` cannot reach the release pages, do not guess: say so and ask the human, or read the two pages
+yourself. Upgrade at the start of the formal work, not halfway: `toolchain` warns when the project is behind,
+and upgrading later means redoing work. Record the version and the date in `plan/decisions.md`.
 
 If the network blocks the Mathlib cache or the Reservoir package index, require Mathlib by its git URL (the
 lakefile.lean form below) and let `lake build` compile what the project imports from source. Importing one

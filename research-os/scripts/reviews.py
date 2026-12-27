@@ -17,7 +17,8 @@ What counts as one review: one blue-team report (a bundle report recorded for se
 separate independent review, one red-team review of a bet, one red-team unlock review. Seeded-error trials ride
 in a review that runs anyway and add nothing.
 
-Limits ([review]): max_reviews_between_progress (default 6), max_review_share (default 0.4, of all tokens since
+Limits ([review]): max_reviews_between_progress (default 4), max_review_share (default 0.3: review subagents plus
+the fixes they asked for, usage.py split, of all tokens since
 the last progress, checked once at least min_tokens_for_share tokens were used; usage records needed). 0 turns a
 limit off. A human resets the count with `goal.py resume --by human:<name> --decision ...`.
 Standard library only.
@@ -32,10 +33,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _store as st  # noqa: E402
 
-DEFAULTS = {"max_reviews_between_progress": 6, "max_review_share": 0.4, "min_tokens_for_share": 2_000_000}
+DEFAULTS = {"max_reviews_between_progress": 4, "max_review_share": 0.3, "min_tokens_for_share": 2_000_000}
 PROGRESS_LOG = ("step_close", "goal_meet", "goal_set", "goal_resume", "goal_done")
 PROGRESS_LEDGER = ("promote", "refute")
-REVIEW_AGENTS = ("blue-team", "red-team")
+REVIEW_AGENTS = ("blue-team", "red-team", "recheck")
 
 
 def find_root(start: Path) -> Path | None:
@@ -106,21 +107,14 @@ def reviews_since(root: Path, since: dict) -> list[str]:
 
 
 def share_since(root: Path, t0: float):
-    """(review tokens, all tokens) since t0 from the session records, or None when there are none."""
+    """(review + fixing tokens, all tokens) since t0 from the session records, or None when there are none.
+    Fixing is the main agent's work after a blue-team report with open issues (usage.py split)."""
     try:
         import usage
-        msgs, windows, _ = usage.load(usage.default_dir(root), root)
+        sp = usage.split(root, usage.default_dir(root), t0)
     except Exception:
         return None
-    rev = tot = 0
-    for m in msgs:
-        if m["t"] < t0:
-            continue
-        n = sum(m[k] for k in usage.KINDS)
-        tot += n
-        if usage.agent_of(m, windows) in usage.REVIEW_AGENTS:
-            rev += n
-    return (rev, tot) if tot else None
+    return (sp["review"] + sp["fixing"], sp["total"]) if sp and sp["total"] else None
 
 
 def budget(root: Path, with_usage: bool = True) -> dict:
@@ -134,7 +128,8 @@ def budget(root: Path, with_usage: bool = True) -> dict:
         why.append(f"{len(revs)} review sessions since the last progress (max_reviews_between_progress = {cap})")
     lim = float(pol["max_review_share"] or 0)
     if lim and sh and sh[1] >= int(pol["min_tokens_for_share"]) and sh[0] / sh[1] > lim:
-        why.append(f"reviews used {100 * sh[0] / sh[1]:.0f}% of the {sh[1]:,} tokens since the last progress "
+        why.append(f"reviews and the fixes they asked for used {100 * sh[0] / sh[1]:.0f}% of the {sh[1]:,} tokens "
+                   "since the last progress "
                    f"(max_review_share = {lim:.0%})")
     return {"reviews": revs, "cap": cap, "share": sh, "share_cap": lim, "over": bool(why), "why": why, "since": since}
 

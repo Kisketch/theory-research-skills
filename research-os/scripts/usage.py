@@ -10,6 +10,9 @@ themselves; this script is the only reader.
     usage.py rounds                 # one line per round, then totals
     usage.py rounds --json FILE     # the same, as JSON (for the benchmark runner)
     usage.py sources                # which session record files were read, and what was skipped
+    usage.py split [--since 2026-12-26]   # where the tokens went: research, review subagents, and fixing (the
+                                    # main agent's work between a blue-team report with open issues and the
+                                    # claim's next report or promotion)
 
 Where the numbers come from: Claude Code writes every session to ~/.claude/projects/<project path with each
 character that is not a letter or digit replaced by '-'>/<session>.jsonl, and subagent sessions to
@@ -35,7 +38,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _store as st  # noqa: E402
 
-REVIEW_AGENTS = {"blue-team", "red-team", "synthesizer", "librarian"}
+REVIEW_AGENTS = {"blue-team", "red-team", "synthesizer", "librarian", "recheck"}
 KINDS = ("input", "cache_read", "cache_write", "output")
 
 
@@ -185,6 +188,66 @@ def cmd_rounds(a, root):
     return 0
 
 
+FIX_CAP = 6 * 3600          # a fix window ends at the next report or promotion, at most six hours after the report
+
+
+def fix_windows(root: Path):
+    """[(t0, t1, claim)] from the ledger: after a blue-team report with open critical or major issues, until the
+    claim's next blue-team report or promotion (or FIX_CAP)."""
+    evs = st.read(root / "ledger" / "claims.jsonl")
+    out = []
+    for i, e in enumerate(evs):
+        if e.get("kind") == "evidence" and e.get("ev_kind") == "blue-team" and \
+                (e.get("open_critical") or e.get("open_major")):
+            t0 = ts(e.get("ts"))
+            if t0 is None:
+                continue
+            t1 = t0 + FIX_CAP
+            for f in evs[i + 1:]:
+                if f.get("id") == e["id"] and (f.get("kind") == "promote" or
+                                               (f.get("kind") == "evidence" and f.get("ev_kind") == "blue-team")):
+                    t1 = min(t1, ts(f.get("ts")) or t1)
+                    break
+            out.append((t0, t1, e["id"]))
+    return out
+
+
+def split(root: Path, tdir: Path, since: float = 0.0):
+    """{'research', 'review', 'fixing', 'total'} tokens since a time, or None when there are no records."""
+    msgs, windows, _ = load(tdir, root)
+    if not msgs:
+        return None
+    fw = fix_windows(root)
+    out = {"research": 0, "review": 0, "fixing": 0}
+    for m in msgs:
+        if m["t"] < since:
+            continue
+        n = sum(m[k] for k in KINDS)
+        if agent_of(m, windows) in REVIEW_AGENTS:
+            out["review"] += n
+        elif not m["side"] and any(t0 <= m["t"] <= t1 for t0, t1, _ in fw):
+            out["fixing"] += n
+        else:
+            out["research"] += n
+    out["total"] = sum(out.values())
+    return out
+
+
+def cmd_split(a, root):
+    tdir = Path(a.transcripts) if a.transcripts else default_dir(root)
+    since = ts(a.since + "T00:00:00+00:00") if a.since else 0.0
+    sp = split(root, tdir, since or 0.0)
+    if not sp or not sp["total"]:
+        print(f"no usage recorded in {tdir}; no estimate is made")
+        return 1
+    for k in ("research", "review", "fixing"):
+        print(f"{k:9s} {sp[k]:12d} tokens  {100 * sp[k] / sp['total']:5.1f}%")
+    print(f"{'total':9s} {sp['total']:12d} tokens" + (f" since {a.since}" if a.since else ""))
+    print("review = blue team, red team, synthesizer, librarian, recheck subagents; fixing = the main agent between a "
+          "blue-team report with open issues and the claim's next report or promotion; research = the rest")
+    return 0
+
+
 def cmd_sources(a, root):
     tdir = Path(a.transcripts) if a.transcripts else default_dir(root)
     _, _, used = load(tdir, root)
@@ -201,9 +264,10 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("rounds"); r.add_argument("--json")
     sub.add_parser("sources")
+    sp = sub.add_parser("split"); sp.add_argument("--since", help="YYYY-MM-DD (UTC)")
     a = ap.parse_args(argv)
     root = Path(a.root).resolve() if a.root else st.find_root()
-    return {"rounds": cmd_rounds, "sources": cmd_sources}[a.cmd](a, root)
+    return {"rounds": cmd_rounds, "sources": cmd_sources, "split": cmd_split}[a.cmd](a, root)
 
 
 if __name__ == "__main__":

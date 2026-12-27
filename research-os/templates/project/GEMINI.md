@@ -21,3 +21,5 @@ caches. Clear caches with `python tools/research-os/keep.py tidy`; move a file o
 `rm` on them. `python tools/research-os/keep.py check` must pass before you end a session. A lost or emptied
 file comes back with `keep.py restore`. Write each case split or derivation to `derivations/` first (`keep.py
 draft`), never replace a file with a summary of it, and copy what worked in a round with `keep.py salvage`.
+Before formal work, take the Lean version from `python tools/research-os/lean_audit.py toolchain` (the newest
+stable release Mathlib has a release for), never from memory, and never a release candidate or nightly.

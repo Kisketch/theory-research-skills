@@ -39,7 +39,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     # ---- the template
     expect("policy: one re-review, a review count and a token share", "max_fix_rounds = 1" in text
-           and "max_reviews_between_progress = 6" in text and "max_review_share = 0.4" in text, text)
+           and "max_reviews_between_progress = 4" in text and "max_review_share = 0.3" in text, text)
     sj = json.loads((p / ".claude/settings.json").read_text())
     pre = sj["hooks"]["PreToolUse"]
     expect("settings: a Task|Agent hook runs reviews.py", any(g.get("matcher") == "Task|Agent" and "reviews.py" in
@@ -66,7 +66,7 @@ with tempfile.TemporaryDirectory() as tmp:
         ev(cid, "independent-review", "rev-b", f"evidence/{cid}/review.md")
 
     # make the count limit high for now, to test the fix loop on its own
-    pol.write_text(text.replace("max_reviews_between_progress = 6", "max_reviews_between_progress = 0"))
+    pol.write_text(text.replace("max_reviews_between_progress = 4", "max_reviews_between_progress = 0"))
 
     # ---- one review, one re-review, then no third report on the same statement
     base("C1", "Every 3x3 tensor of rank 5 has a flattening of rank 3")
@@ -148,7 +148,7 @@ with tempfile.TemporaryDirectory() as tmp:
     expect("after the human's review-again one more report is recorded", rc == 0, out)
 
     # ---- the review budget: a count since the last progress
-    pol.write_text(text.replace("max_reviews_between_progress = 6", "max_reviews_between_progress = 5"))
+    pol.write_text(text.replace("max_reviews_between_progress = 4", "max_reviews_between_progress = 5"))
     time.sleep(1.1)   # records keep whole seconds: progress must not share a second with what came before
     rc, out = run(p, G, "set", "--goal", "prove C3", "--source", "user msg", "--done-when", "claim:C3", env=env)
     expect("the goal is set", rc == 0, out)
@@ -238,7 +238,7 @@ with tempfile.TemporaryDirectory() as tmp:
     expect("a review-budget pause is refused while the budget is not spent", rc != 0 and "not spent" in out, out)
 
     # ---- the token share, read from the session records like usage.py
-    pol.write_text(text.replace("max_reviews_between_progress = 6", "max_reviews_between_progress = 0")
+    pol.write_text(text.replace("max_reviews_between_progress = 4", "max_reviews_between_progress = 0")
                    .replace("min_tokens_for_share = 2000000", "min_tokens_for_share = 1000"))
     import importlib.util
     spec = importlib.util.spec_from_file_location("usage_mod", S / "usage.py")
@@ -264,6 +264,22 @@ with tempfile.TemporaryDirectory() as tmp:
     expect("--no-usage reads only the count", rc == 0, out)
     rc, out = run(p, RV, "status", env=env)
     expect("status shows the share", "review share of tokens" in out and "75%" in out, out)
+
+    # ---- fixing counts: the main agent's work after a report with open issues
+    base("C77", "The fixing window counts toward the review budget")
+    (bt / "BT077-C77.md").write_text("# BT077\n")
+    ev("C77", "blue-team", "bt-77", "blueteam/BT077-C77.md", 0, 1)
+    t2 = datetime.now(timezone.utc) + timedelta(seconds=30)
+    (sess / "s2.jsonl").write_text("\n".join(json.dumps({
+        "type": "assistant", "timestamp": (t2 + timedelta(seconds=i)).isoformat(), "cwd": str(p), "isSidechain": False,
+        "message": {"id": f"f{i}", "usage": {"input_tokens": 2000, "cache_read_input_tokens": 0,
+                                             "cache_creation_input_tokens": 0, "output_tokens": 0}}}) for i in range(3)) + "\n")
+    rc, out = run(p, T / "usage.py", "split", env=env)
+    expect("usage.py split shows the main agent's work after a report with open issues as fixing",
+           rc == 0 and int((re.search(r"fixing\s+(\d+)", out) or [0, 0])[1]) >= 6000
+           and re.search(r"review\s+900", out), out)
+    rc, out = run(p, RV, "check", env=env)
+    expect("and the budget counts review and fixing together", rc == 2 and "fixes they asked for" in out, out)
 
 print(f"\n{fails} failure(s)")
 sys.exit(1 if fails else 0)

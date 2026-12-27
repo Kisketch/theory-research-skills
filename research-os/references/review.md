@@ -180,6 +180,20 @@ the gate needs.
    open or disputed, what you would do next) and stop with
    `goal.py pause --reason review-budget --report <that file>`. The human decides whether to go on.
 
+5. **Fixing is part of the cost.** `usage.py split` shows the tokens of the main agent between a report with
+   open issues and the claim's next report as fixing, and the budget counts review and fixing together
+   (`max_review_share`, default 30%). So: fix once per report, all listed critical and major issues together;
+   change only the failing step, never rewrite a section or a whole document to fix one step; write no patch
+   plan, fix report or change log beyond the response table in the report; and hand the one re-review to the
+   `recheck` subagent, which reads only the open issues and the changed lines (it runs on a smaller model; a
+   fix that rewrote more than the failing step, or a changed statement, goes back to the blue team).
+6. **No standing audits.** A review covers named claims at a milestone. A sweep over the whole project (every
+   file, every team's work, "wave" after "wave" of red-team strikes) is not part of the flow: it runs only when
+   the human asks, once, under the same budget, and only its findings that affect correctness become work; the
+   rest is a list for the human.
+7. **What is already verified is not reviewed again.** A review reads the claim's own proof and the statements
+   of what it uses; verified claims and published results are taken as given.
+
 What stays as it was: the gate (`ledger.py promote` still needs every review kind its type requires), the
 locked statement and its unlock review (section 8), the seeded-error trials (section 8), the red team's
 verdicts on bets with KILL ending a line, the probe cap and the step-back after rounds without progress

@@ -13,6 +13,9 @@ lean-toolchain; in a research-os project this is formal/).
     lean_audit.py build                      # `lake build`; fails on any error, any sorry, any uncompiled file
     lean_audit.py axioms FILE NAME [NAME ...]  # `#print axioms`; only propext, Classical.choice, Quot.sound
     lean_audit.py stats [--json]             # what may be counted: theorems, arithmetic bookkeeping, frozen results
+    lean_audit.py toolchain [--set] [--offline]   # the newest STABLE Lean release that Mathlib has a release
+                                             # for, read from the official release pages now, never from memory;
+                                             # --set writes lean-toolchain and the Mathlib tag in the lakefile
 
 `scan`, `deps`, `freeze`, `freeze-file` and `statements` read text and need no
 Lean. `build`, `axioms` and `verify` need `lake` on PATH. `verify` never passes
@@ -433,7 +436,10 @@ def deps() -> int:
 
     tc = Path("lean-toolchain").read_text().strip() if Path("lean-toolchain").exists() else ""
     if not tc:
-        err("no lean-toolchain file: the Lean version is not pinned")
+        err("no lean-toolchain file: the Lean version is not pinned (`lean_audit.py toolchain --set`)")
+    elif UNSTABLE.search(tc.split(":")[-1]):
+        err(f"lean-toolchain is {tc}, a release candidate or nightly: use the newest stable release that Mathlib "
+            "has a release for (`lean_audit.py toolchain --set`)")
     mtc = Path(".lake/packages/mathlib/lean-toolchain")
     if tc and mtc.exists() and mtc.read_text().strip() != tc:
         err(f"lean-toolchain is {tc} but the pinned Mathlib was made for {mtc.read_text().strip()}")
@@ -871,6 +877,154 @@ def stats(as_json=False) -> int:
     return 0
 
 
+# ---------------------------------------------------------------- choosing the Lean version
+
+LEAN_API = "https://api.github.com/repos/leanprover/lean4/releases/latest"
+LEAN_PAGE = "https://github.com/leanprover/lean4/releases/latest"
+LEAN_RAW = "https://raw.githubusercontent.com/leanprover/lean4/{tag}/README.md"
+MATHLIB_RAW = "https://raw.githubusercontent.com/leanprover-community/mathlib4/{tag}/lean-toolchain"
+STABLE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
+UNSTABLE = re.compile(r"(rc\d*|nightly|-pre|beta|alpha|master|main)\b", re.I)
+
+
+def _vt(tag):
+    m = STABLE.match(tag or "")
+    return tuple(map(int, m.groups())) if m else None
+
+
+def _fetch(url, timeout=10):
+    """(status, text, final url). Status 0 when the network cannot be reached."""
+    import urllib.error
+    import urllib.request
+    req = urllib.request.Request(url, headers={"User-Agent": "research-os-lean-audit",
+                                               "Accept": "application/vnd.github+json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, r.read().decode("utf-8", "replace"), r.geturl()
+    except urllib.error.HTTPError as ex:
+        return ex.code, "", url
+    except Exception:  # noqa: BLE001
+        return 0, "", url
+
+
+def latest_stable_lean():
+    """The tag of the newest stable Lean release (GitHub marks rc builds as pre-releases), or None."""
+    st_, body, _ = _fetch(LEAN_API)
+    if st_ == 200:
+        try:
+            d = json.loads(body)
+            if not d.get("prerelease") and _vt(d.get("tag_name")):
+                return d["tag_name"]
+        except ValueError:
+            pass
+    st_, _, final = _fetch(LEAN_PAGE)           # the page redirects to .../releases/tag/<latest stable>
+    m = re.search(r"/releases/tag/(v[0-9][^/?#]*)$", final or "")
+    if st_ == 200 and m and _vt(m.group(1)):
+        return m.group(1)
+    # last resort, from the raw files only: Mathlib's master builds against the next release candidate
+    # (vX.Y.0-rcN) or the newest stable; the newest stable is the highest existing tag below that
+    st_, body, _ = _fetch(MATHLIB_RAW.format(tag="master"))
+    m = re.search(r"v(\d+)\.(\d+)\.(\d+)(-rc\d+)?", body if st_ == 200 else "")
+    if not m:
+        return None
+    ma, mi, pa = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    if m.group(4):                              # an rc of vX.Y.0: the stable releases are vX.(Y-1).*
+        cands = [(ma, mi - 1, q) for q in range(9, -1, -1)]
+    else:
+        cands = [(ma, mi, q) for q in range(pa + 5, pa - 1, -1)]
+    for v in cands:
+        if lean_has("v%d.%d.%d" % v):
+            return "v%d.%d.%d" % v
+    return None
+
+
+def mathlib_has(tag):
+    st_, body, _ = _fetch(MATHLIB_RAW.format(tag=tag))
+    return st_ == 200 and body.strip() == f"leanprover/lean4:{tag}"
+
+
+def lean_has(tag):
+    return _fetch(LEAN_RAW.format(tag=tag))[0] == 200
+
+
+def choose_version(cache=True):
+    """(newest stable Lean, newest stable Lean that Mathlib has a release for, note); (None, None, why) offline."""
+    cf = Path(os.path.expanduser("~/.research-os/lean-latest.json"))
+    if cache and cf.exists():
+        try:
+            c = json.loads(cf.read_text())
+            if dt.datetime.now().timestamp() - c["t"] < 86400 and c.get("chosen"):
+                return c["latest"], c["chosen"], (c.get("note") or "Mathlib has a release for it") + "; read within the last day"
+        except (ValueError, KeyError):
+            pass
+    latest = latest_stable_lean()
+    if not latest:
+        return None, None, "the Lean release page could not be reached"
+    chosen, note = None, ""
+    if mathlib_has(latest):
+        chosen = latest
+    else:
+        ma, mi, pa = _vt(latest)
+        cands = [(ma, mi, q) for q in range(pa - 1, -1, -1)] + \
+                [(ma, m2, q) for m2 in range(mi - 1, max(mi - 4, -1), -1) for q in range(4, -1, -1)]
+        for v in cands:
+            t = "v%d.%d.%d" % v
+            if lean_has(t) and mathlib_has(t):
+                chosen, note = t, f"Mathlib has no release for {latest} yet"
+                break
+    if chosen:
+        try:
+            cf.parent.mkdir(parents=True, exist_ok=True)
+            cf.write_text(json.dumps({"t": dt.datetime.now().timestamp(), "latest": latest, "chosen": chosen,
+                                      "note": note}))
+        except OSError:
+            pass
+    return latest, chosen, note or "Mathlib has a release for it"
+
+
+def toolchain(a):
+    tcf = Path("lean-toolchain")
+    cur = tcf.read_text().strip() if tcf.exists() else ""
+    cur_tag = cur.split(":")[-1] if cur else ""
+    problems = 0
+    if cur and UNSTABLE.search(cur_tag):
+        print(f"FLAG   lean-toolchain is {cur}: a release candidate or nightly. Use the newest stable release")
+        problems += 1
+    latest, chosen, note = (None, None, "--offline") if a.offline else choose_version()
+    if not chosen:
+        print(f"lean toolchain: the newest stable version could not be read ({note}). Do not write a version from "
+              "memory: open https://github.com/leanprover/lean4/releases (the newest release not marked "
+              "Pre-release) and https://github.com/leanprover-community/mathlib4/tags (a tag with the same name), "
+              "or ask the human." + (f" Current: {cur}." if cur else ""))
+        return 1 if problems else 3
+    print(f"newest stable Lean: {latest}; use: {chosen} ({note})")
+    print(f"lean-toolchain now: {cur or '(none)'}")
+    if cur_tag and _vt(cur_tag) and _vt(cur_tag) < _vt(chosen) and not a.set:
+        print(f"WARN   {cur_tag} is older than {chosen}: run `lean_audit.py toolchain --set` before the formal work "
+              "goes on (upgrading later means redoing work)")
+    if a.set:
+        tcf.write_text(f"leanprover/lean4:{chosen}\n")
+        for lf in (Path("lakefile.toml"), Path("lakefile.lean")):
+            if not lf.exists():
+                continue
+            t = lf.read_text(encoding="utf-8")
+            if lf.suffix == ".toml":
+                t2 = re.sub(r'(\[\[require\]\][^\[]*?name\s*=\s*"mathlib"[^\[]*?rev\s*=\s*")[^"]*(")',
+                            lambda m: m.group(1) + chosen + m.group(2), t, flags=re.S)
+            else:
+                t2 = re.sub(r'(require\s+(?:"[^"]*"\s*/\s*)?«?mathlib»?\s+from\s+git\s+"[^"]*"\s*@\s*")[^"]*(")',
+                            lambda m: m.group(1) + chosen + m.group(2), t)
+            if t2 != t:
+                lf.write_text(t2, encoding="utf-8")
+                print(f"set the Mathlib tag in {lf} to {chosen}")
+            elif chosen not in t:
+                print(f"WARN   could not find the Mathlib require in {lf}: set its tag to \"{chosen}\" by hand")
+        print(f"wrote lean-toolchain: leanprover/lean4:{chosen}. Then `lake update mathlib`, `lake exe cache get`, "
+              "`lake build`, and record the change in plan/decisions.md")
+        return 0
+    return 1 if problems else 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -890,6 +1044,8 @@ def main(argv=None):
     x = sub.add_parser("axioms"); x.add_argument("file"); x.add_argument("names", nargs="+")
     v = sub.add_parser("verify"); v.add_argument("--report")
     sx = sub.add_parser("stats"); sx.add_argument("--json", action="store_true")
+    tc = sub.add_parser("toolchain"); tc.add_argument("--set", action="store_true")
+    tc.add_argument("--offline", action="store_true", help="do not read the release pages (only check what is set)")
     a = ap.parse_args(argv)
 
     if a.cmd == "scan":
@@ -918,6 +1074,8 @@ def main(argv=None):
         return verify(a.report)
     if a.cmd == "stats":
         return stats(a.json)
+    if a.cmd == "toolchain":
+        return toolchain(a)
 
 
 if __name__ == "__main__":

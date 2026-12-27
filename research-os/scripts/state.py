@@ -263,8 +263,10 @@ def tools_lines(root):
     new = sorted(p.name for p in src.glob("*.py") if p.name in TOOL_NAMES and not (here / p.name).exists())
     if not old and not new:
         return 0, ["ok   tools       match the installed skill"]
-    return 0, [f"ok   tools       {len(old) + len(new)} script(s) differ from the installed skill: between sessions run "
-               f"`python {skill}/scripts/rinit.py upgrade .` (keeps your edits and settings)"]
+    return 0, [f"WARN tools       {len(old) + len(new)} script(s) are older than the installed skill, so its newer limits "
+               "and checks (review budget, backups, Lean version) are not in force here. Between sessions run "
+               f"`python {skill}/scripts/rinit.py upgrade . --new-defaults` (keeps your edits; --new-defaults also "
+               "moves settings still at an old default to the new one)"]
 
 
 TOOL_NAMES = {"_store.py", "rlog.py", "ledger.py", "kb.py", "lean_audit.py", "bets.py", "goal.py", "generalize.py",

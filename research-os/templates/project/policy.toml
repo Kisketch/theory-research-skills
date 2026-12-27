@@ -144,10 +144,11 @@ max_fix_rounds = 1
 # Review budget (reviews.py). Review sessions recorded since the last progress (a step closed, a criterion met, a
 # claim promoted, the human's resume): at this number the hook refuses a new blue-team or red-team subagent and the
 # agent stops with `goal.py pause --reason review-budget --report FILE`. 0 = no limit.
-max_reviews_between_progress = 6
-# The same for the share of tokens used by review subagents since the last progress (usage.py; only where the
-# agent leaves session records, and only after min_tokens_for_share tokens). 0 = no limit.
-max_review_share = 0.4
+max_reviews_between_progress = 4
+# The same for the share of tokens used by review subagents and by the fixes they asked for (the main agent's work
+# between a report with open issues and the claim's next report: `usage.py split`) since the last progress. Only
+# where the agent leaves session records, and only after min_tokens_for_share tokens. 0 = no limit.
+max_review_share = 0.3
 min_tokens_for_share = 2000000
 # Lock a claim's statement once its proof starts (its first evidence, `ledger.py lock`, or a goal criterion that
 # names it). Changing a locked statement needs a red-team unlock review that classifies the change; a weaker

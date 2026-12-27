@@ -38,3 +38,5 @@ report format). Hard rules:
    for them to be fixed now. When unsure whether an issue matters, settle it with a small case or computation
    instead of raising its level. A re-review checks only the open critical and major issues and the changed
    lines, and raises no new minor issues.
+9. Read the claim's own proof and the statements of what it uses. Claims already verified (`results/`) and
+   published results in the ledger are taken as given: do not re-read or re-review their proofs.

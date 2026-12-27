@@ -240,6 +240,14 @@ Full rules: `references/roles.md` and `modules/redteam/GUIDE.md` in the research
    reviewer disagree after the re-review, do not argue in another round: record `ledger.py dispute` with the
    check that would settle it, or leave it to the human. When `reviews.py check` says the review budget is
    spent, start no review: write the review status and `goal.py pause --reason review-budget --report FILE`.
+   Fixing counts toward that budget: fix all listed critical and major issues in one pass, change only the
+   failing step, write no patch plan or fix report, and give the one re-review to the `recheck` subagent. Never
+   start a sweep over the whole project unless the human asks for one.
+10. Lean version: before any formal work run `python $R/lean_audit.py toolchain` (in `formal/`) and use the
+   version it gives, the newest stable Lean release that Mathlib has a release for, read from the release pages
+   now. MUST NOT write a Lean version from memory, and MUST NOT use a release candidate, a nightly or Mathlib's
+   master. `lean_audit.py toolchain --set` writes `lean-toolchain` and the Mathlib tag; `lean_audit.py deps`
+   fails on an unstable version. If the pages cannot be reached, ask the human.
 
 ## G2. Quota and cache (`references/budget.md` in the research-os skill)
 

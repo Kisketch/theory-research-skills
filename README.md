@@ -194,7 +194,10 @@ python $R/ledger.py calibration         # Brier score of the credences
   blue-team session per bundle (a theorem and the lemmas it uses), theorems with their separate independent
   review; minor issues are listed, not fixed; one re-review reads only the open critical and major issues,
   then the ledger records no further report and a disagreement goes to `ledger.py dispute`; `reviews.py`
-  stops new reviews once they pass a budget (6 sessions or 40% of the tokens since the last progress). On a sample project of 24 rounds this takes the review sessions from 58 to 28
+  stops new reviews once they pass a budget (4 sessions, or 30% of the tokens since the last progress spent on
+  reviews and the fixes they asked for: `usage.py split`); the one re-review goes to the narrow `recheck`
+  subagent. `lean_audit.py toolchain` picks the Lean version from the release pages: the newest stable release
+  that Mathlib has a release for, never a release candidate. On a sample project of 24 rounds this takes the review sessions from 58 to 28
   (`extras/research-os/examples/review-load/`), with every check the old flow made still made
   (`tests/research-os/test_review.py`).
 - Self-test: `python tests/research-os/test_tools.py` (104 checks), `python tests/research-os/test_keep.py`
@@ -204,7 +207,9 @@ python $R/ledger.py calibration         # Brier score of the credences
   goal, seeded-error trials: planting, sealed keys, scoring, misses that stop theorem promotion) and
   `python tests/research-os/test_lean_review.py` (one re-review, disputes and how they are settled, the review
   budget, its hook and pause) and `python tests/research-os/test_backup.py` (the backup store, restore, the
-  copy before an overwrite, cited files that are gone, salvage, derivations and reports).
+  copy before an overwrite, cited files that are gone, salvage, derivations and reports) and
+  `python tests/research-os/test_lean_version.py` (the Lean version: newest stable release with a Mathlib
+  release, read from the release pages, never a release candidate, nothing written from memory offline).
 - Locked statements and seeded-error trials (`research-os/references/review.md` §8): a claim's statement is
   locked when its proof starts, and changing it needs a red-team unlock review that says whether the change is
   weaker; a weakened claim is stamped and does not meet the goal. Before a theorem is promoted, a copy of a proof
@@ -422,7 +427,7 @@ Issues and pull requests are welcome. Before you open a pull request:
 1. Run the tests of the parts you changed: `python tests/install/test_install.py` and
    `tests/install/test_rules_kept.py`; `python tests/research-os/test_tools.py`,
    `test_bets.py`, `test_goal.py`, `test_lock_seed.py`, `test_integrity.py`, `test_keep.py`, `test_state.py`, `test_review.py`,
-   `test_upgrade.py`, `test_usage.py`, `test_codex.py`, `test_literature.py`, `test_adapters.py`, `test_lean_review.py`, `test_backup.py`; `python tests/talk/test_talk_audit.py`; `python tests/benchmark/test_benchmark.py`; `python tests/paper/test_design_tools.py`,
+   `test_upgrade.py`, `test_usage.py`, `test_codex.py`, `test_literature.py`, `test_adapters.py`, `test_lean_review.py`, `test_backup.py`, `test_lean_version.py`; `python tests/talk/test_talk_audit.py`; `python tests/benchmark/test_benchmark.py`; `python tests/paper/test_design_tools.py`,
    `test_integrity_tools.py`, `test_pdf_audit.py`, `test_intro_audit.py`, `test_symbol_map.py`, `test_figure_text.py`, `test_operation_figures.py`, `test_emphasis.py`; `python tests/venue/test_style_match.py`;
    `python tests/model-paper/test_model_tools.py`; and, if you touched the
    Lean audit and have Lean installed, `python tests/research-os/lean_e2e.py`.

@@ -64,12 +64,13 @@ with tempfile.TemporaryDirectory() as tmp:
     expect("the PreToolUse matcher covers Codex's Bash and apply_patch",
            all(x in hooks["PreToolUse"][0]["matcher"] for x in ("Bash", "apply_patch")))
     agents = {f.stem: tomllib.loads(f.read_text()) for f in (p / ".codex/agents").glob("*.toml")}
-    expect("five Codex subagents, each with name, description and developer_instructions",
-           set(agents) == {"reader", "librarian", "red-team", "blue-team", "synthesizer"}
+    expect("six Codex subagents, each with name, description and developer_instructions",
+           set(agents) == {"reader", "librarian", "red-team", "blue-team", "synthesizer", "recheck"}
            and all(a.get("name") and a.get("description") and a.get("developer_instructions") for a in agents.values()))
     expect("tiers become reasoning effort, no model name is pinned",
            agents["reader"].get("model_reasoning_effort") == "low" and "model" not in agents["reader"]
-           and "model_reasoning_effort" not in agents["blue-team"])
+           and "model_reasoning_effort" not in agents["blue-team"]
+           and agents["recheck"].get("model_reasoning_effort") == "medium")
     ag = (p / "AGENTS.md").read_text()
     expect("AGENTS.md has the Codex notes ($research-os, /hooks, .codex/agents)",
            "$research-os" in ag and "/hooks" in ag and ".codex/agents" in ag)
