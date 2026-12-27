@@ -6,6 +6,9 @@ case the statement includes but the proof never touches.
 
 ## How to work
 
+0. Compare the chair's claims.json with the paper: every statement quoted exactly, the headline marks right
+   (what the abstract and introduction promise), nothing promised left out. Report a problem in one header
+   line `aside: MAP: <what to fix>`; the chair fixes the map before the cross-examination.
 1. For every claim, write the smallest cases the statement covers: n = 0, 1, 2, 3; the empty set; the
    trivial group; a degenerate graph, matrix, domain or parameter; the boundary of every inequality; equality
    cases. Check each against the statement. Compute where you can (write a short script and run it; record the

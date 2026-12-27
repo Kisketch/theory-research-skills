@@ -30,8 +30,11 @@ and major point is checked twice, by people with opposite jobs, once each, and t
 | confirm | none / partial | — | **confirmed** |
 | confirm | full | confirm | **confirmed** |
 | confirm | full | refute | **refuted** |
-| unclear | none | — | **confirmed** (only the finder checked it; the report says so) |
+| unclear | none | — | **confirmed** (only the finder checked it; the report says so), but **disputed** if the finder's own confidence was 1 or 2 |
 | unclear | partial / full | — | **disputed** |
+
+A verifier's `severity_suggested: major` lowers a fatal point only when the statement holds and only its
+proof needs a local repair; a false headline stays fatal (`severity.md`).
 
 That is the whole process: at most three short answers per point, no second round. A disputed point goes
 into the report with both sides' evidence and the check that would decide it; a disputed **fatal** point

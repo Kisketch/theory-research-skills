@@ -11,6 +11,11 @@
 | soundness | 1 fatal, 0 major, 0 disputed |
 | design | 已跳过：理论先不成立，排版和图稿此时不值得审。 |
 
+## 按刊会评审表: Top mathematics journal (`math-top`)
+
+- Recommendation: Reject
+- Criteria: referee-panel/references/venues.md, section `math-top`
+
 ## 致命问题（理论不成立）
 
 ### proof-F1: Lemma 2 makes one swap safe, on a chain of the current colouring. After the first swap, K_5 is no longer a (2,3)-chain of the colouring being changed, so Lemma 2 says nothing about the second swap. The two swaps together can create a monochromatic edge: a colour-4 vertex of K_2 and a colour-3 vertex of K_5 that are adjacent both become 2. If the second chain is instead recomputed after the first swap, it can contain v_3, and then colour 2 is not freed.

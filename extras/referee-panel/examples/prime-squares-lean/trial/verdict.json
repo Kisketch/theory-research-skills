@@ -1,13 +1,12 @@
 {
   "stale": false,
   "fatal_confirmed": [
+    "proof-F1",
     "formal-F1",
     "formal-F2"
   ],
   "fatal_disputed": [],
-  "major_confirmed": [
-    "proof-F1"
-  ],
+  "major_confirmed": [],
   "major_disputed": [],
   "gate": "fail",
   "score": 0,

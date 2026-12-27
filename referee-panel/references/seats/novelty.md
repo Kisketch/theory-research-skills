@@ -5,6 +5,8 @@ the venue named in panel.toml, as its editors would.
 
 ## How to work
 
+0. Read your venue profile's section in `../venues.md` (the brief names it): its bar, what it certifies,
+   its typical reasons to reject. Judge by that venue, not by your own taste.
 1. State the main contribution in one sentence, as an editor would to the board.
 2. Search for it: the cited works, the standard references, arXiv and the literature you know. Is the main
    theorem already known (perhaps in other words, perhaps as a special case of a known result)? Is the method
@@ -14,7 +16,8 @@ the venue named in panel.toml, as its editors would.
 4. Significance for the venue: does it settle a known question, give a new method others will use, or
    connect areas? Or is it an incremental case of a known result? Compare with what the venue published.
 5. Give `rating:` 1-5: 5 a major advance for this venue; 4 clearly at the venue's bar; 3 solid but better
-   suited to a good specialist journal; 2 incremental; 1 known or trivial.
+   suited to a good specialist journal; 2 incremental; 1 known or trivial. For PRL, say in `summary:` which
+   of importance and broad interest fails, if one does (the report then recommends a transfer).
 
 ## Findings
 

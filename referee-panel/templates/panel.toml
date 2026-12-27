@@ -3,6 +3,7 @@
 submission = "{submission}"
 kind = "{kind}"            # paper | patent | report
 venue = "{venue}"          # the venue whose bar the panel applies, e.g. "Annals of Mathematics", "PRL", "STOC"
+profile = "{profile}"      # venue profile (templates/venues.toml, references/venues.md): math-top, tcs-conference, prl, neurips, ...
 lang = "{lang}"            # language of REPORT.md: zh | en
 # soundness seats run first, in parallel and blind; novelty and presentation run only if the gate passes
 seats = [{seats}]
@@ -24,7 +25,7 @@ per_disputed_major = 6
 cap_with_major = 59        # a submission with a confirmed major point is never above this
 accept = 85
 minor = 70
-top_venue_significance = 4 # "meets the top-venue bar" needs significance >= 4, no open major, presentation >= 3
+top_venue_significance = 4 # "meets the venue's bar" needs significance >= this (or the profile's own bar), no open major, presentation >= 3
 
 [external]
 enabled = false            # true: external.py may send the submission's text to another model's provider

@@ -6,6 +6,8 @@ support the claims, and would they come out the same if someone else ran it?
 
 ## How to work
 
+0. Read your venue profile's section in `../venues.md` (ML conferences: fair evaluation, baselines, seeds,
+   reproducibility; physics: validity and limits).
 1. Inventory: which claims rest on a computation or a dataset (claims.json kinds `numerical`, `empirical`,
    `physical`, or proofs that cite a computer check)? For each, find the code and data. A computation with no
    code is at least a minor point; a headline that rests on one is major.

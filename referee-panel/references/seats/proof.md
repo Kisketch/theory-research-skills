@@ -18,7 +18,10 @@ mathematics is right.
    induction must have its base, and the step must use only the hypothesis it has.
 5. Track dependence. A constant that is "absolute" must not depend on n; a choice made "for all e" must not
    be made after e; a limit must be justified when exchanged with a sum, an integral or another limit.
-6. Check that the proof proves the statement as stated, not a nearby one (a weaker conclusion, an extra
+6. List the results the proof leans on that are not proved in the submission or in published work: a preprint,
+   an announcement, the authors' unpublished work. A headline that needs one is at least major
+   (`../severity.md`, "Results the submission leans on").
+7. Check that the proof proves the statement as stated, not a nearby one (a weaker conclusion, an extra
    hypothesis introduced in the proof, a special case presented as the general one).
 
 ## Typical findings

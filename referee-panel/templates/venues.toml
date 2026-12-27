@@ -1,0 +1,73 @@
+# Venue profiles: how each kind of venue scores and decides. Read by rp.py (venue form in REPORT.md);
+# what each venue looks for is in references/venues.md. `match` picks the profile from --venue text.
+# Scales are copied from the venues' own reviewer pages (sources in references/venues.md); where a venue
+# publishes no scale, the decision words are the usual editorial ones.
+
+[generic]
+label = "Journal (generic)"
+match = []
+kind = "journal"
+decisions = { reject = "Reject", major = "Major revision", minor = "Minor revision", accept = "Accept" }
+
+[math-top]
+label = "Top mathematics journal"
+match = ["annals", "inventiones", "jams", "journal of the ams", "j. amer. math", "acta math", "publ. math. ihes", "ihes", "duke", "crelle", "compositio", "forum of math"]
+kind = "journal"
+significance_bar = 5
+decisions = { reject = "Reject", major = "Major revision", minor = "Minor revision", accept = "Accept" }
+
+[math-journal]
+label = "Mathematics journal"
+match = ["math", "journal de l'école", "mathematics magazine", "monthly", "combinatorics", "algebra", "geometry", "number theory", "analysis", "topology", "probability"]
+kind = "journal"
+decisions = { reject = "Reject", major = "Major revision", minor = "Minor revision", accept = "Accept" }
+
+[tcs-conference]
+label = "Theory of computing conference (STOC / FOCS / SODA / CCC / ICALP)"
+match = ["stoc", "focs", "soda", "ccc", "icalp", "itcs", "theory of computing"]
+kind = "conference"
+decisions = { reject = "Reject", major = "Reject", minor = "Accept", accept = "Accept" }
+
+[prl]
+label = "Physical Review Letters"
+match = ["prl", "physical review letters", "phys. rev. lett"]
+kind = "journal"
+significance_bar = 4
+decisions = { reject = "Reject", major = "Major revision", minor = "Minor revision", accept = "Accept", transfer = "Not for PRL: transfer to a Physical Review journal" }
+
+[physrev]
+label = "Physical Review journals"
+match = ["physical review", "phys. rev.", "prx", "pra", "prb", "prc", "prd", "pre"]
+kind = "journal"
+significance_bar = 3
+decisions = { reject = "Reject", major = "Major revision", minor = "Minor revision", accept = "Accept" }
+
+[neurips]
+label = "NeurIPS"
+match = ["neurips", "nips"]
+kind = "ml"
+axes = ["Quality", "Clarity", "Significance", "Originality"]     # each 1-4
+overall = { 1 = "Strong Reject", 2 = "Reject", 3 = "Borderline Reject", 4 = "Borderline Accept", 5 = "Accept", 6 = "Strong Accept" }
+map = { known = 1, fatal = 2, major = 3, minor = 4, accept = 5, top = 6 }
+
+[icml]
+label = "ICML"
+match = ["icml"]
+kind = "ml"
+axes = []                                                         # main track has no numeric sub-scores
+overall = { 1 = "Reject", 2 = "Weak reject", 3 = "Weak accept", 4 = "Accept", 5 = "Strong accept" }
+map = { known = 1, fatal = 1, major = 2, minor = 3, accept = 4, top = 5 }
+
+[iclr]
+label = "ICLR"
+match = ["iclr"]
+kind = "ml"
+axes = ["Soundness", "Presentation", "Contribution"]              # each 1-4
+overall = { 1 = "1", 3 = "3", 5 = "5", 6 = "6", 8 = "8", 10 = "10" }
+map = { known = 1, fatal = 1, major = 3, minor = 5, accept = 8, top = 10 }
+
+[patent]
+label = "Patent application"
+match = ["patent", "uspto", "epo", "cnipa"]
+kind = "patent"
+decisions = { reject = "Not ready to file", major = "Needs substantial rework", minor = "Ready after small fixes", accept = "Ready to file" }

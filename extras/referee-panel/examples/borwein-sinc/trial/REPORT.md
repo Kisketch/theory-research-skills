@@ -11,6 +11,11 @@
 | soundness | 2 fatal, 0 major, 0 disputed |
 | design | 已跳过：理论先不成立，排版和图稿此时不值得审。 |
 
+## 按刊会评审表: Top mathematics journal (`math-top`)
+
+- Recommendation: Reject
+- Criteria: referee-panel/references/venues.md, section `math-top`
+
 ## 致命问题（理论不成立）
 
 ### proof-F1: The inference "terms decrease to 0, hence partial sums stay below 1" is invalid, and its conclusion is false: sum_{k=1}^7 1/(2k+1) = 1/3+1/5+...+1/15 = 1.0218 > 1 (the series diverges like (1/2) log n), so Lemma 2 does not apply for any n >= 7, and Theorem 3 is false for every n >= 7.

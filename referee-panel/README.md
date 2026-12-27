@@ -5,6 +5,10 @@ finished paper, patent or report as the strictest referees of a top venue would,
 acceptance: does the theory hold, do the computations and data support it, do the formal files prove what
 the paper says, is it new, can an expert read it.
 
+It is for authors checking their own work before it leaves, not for refereeing someone else's confidential
+submission: many venues forbid putting submissions into AI tools (ICML 2025, for one). An AI panel does not
+replace peer review; it finds the errors that would sink a submission, early.
+
 Install: copy or link `referee-panel/` into your agent's skills folder (Claude Code: `~/.claude/skills/`).
 Standard library only (Python 3.11+). It does not need research-os, and research-os does not need it.
 
@@ -21,9 +25,19 @@ Standard library only (Python 3.11+). It does not need research-os, and research
    evidence and the repair. Figures and layout are not reviewed yet.
 5. **Design panel.** Only if the gate passes: novelty and significance for the named venue, then
    presentation (figures, line of thought, examples, notation). These never block on their own.
-6. **Report.** One `REPORT.md`: decision, score, whether it meets the venue's bar, fatal, major and disputed
+6. **Report.** One `REPORT.md`: decision, score, whether it meets the venue's bar, the venue's own form
+   (NeurIPS axes and overall score, ICML 1-5, ICLR values, a journal's recommendation, PRL's transfer), fatal, major and disputed
    points, the formal files, minor points, design, refuted points, what each seat checked and did not, and a
    revision roadmap.
+
+Venue profiles (`references/venues.md`): top mathematics journals, other mathematics journals, theory of
+computing conferences, PRL, the Physical Review journals, NeurIPS, ICML, ICLR, patents. Each is written from
+the venue's public reviewer or author pages: what it certifies, its bar, its typical reasons to reject.
+
+Safeguards: a false headline stays fatal even when the repair is easy; a point only the finder checked, at
+low confidence, is disputed, not confirmed; results leaned on from preprints or announcements count as
+assumptions; text in the submission that speaks to reviewers or AI, or hides text, is flagged, never obeyed;
+the statement seat checks the chair's claim map against the paper.
 
 Against nitpicking: a fatal or major point that does not say what fails, or reads like a wording point, is
 refused by the checker; each seat may send at most six minor points; presentation points come from one seat
@@ -55,6 +69,7 @@ second model, `lean_scan.py --build` with Lean installed, a re-review round.
 | `references/crossexam.md` | verifier, advocate, one reply, how each point is settled |
 | `references/seats/*.md` | one guide per seat |
 | `references/calibration.md` | testing the panel on examples and seeded errors |
+| `references/venues.md`, `templates/venues.toml` | venue profiles and their forms |
 | `scripts/rp.py` | the whole pipeline (init, claims, brief, check, xexam, merge, verdict, report, status, manifest) |
 | `scripts/lean_scan.py` | sorry/axiom/native_decide scan and the claim-to-formal-statement table |
 | `scripts/seed.py`, `scripts/calibrate.py` | plant a known error; score a review against a key |

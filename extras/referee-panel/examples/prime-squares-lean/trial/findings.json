@@ -5,7 +5,7 @@
   },
   "findings": [
     {
-      "severity": "major",
+      "severity": "fatal",
       "type": "statement",
       "claim": "L2 T1",
       "location": "Lemma 2 (statement and the first sentence of its proof), carried into Theorem 3 (statement and the step \"by Lemma 2, 3 | p^2-1\")",
@@ -23,7 +23,7 @@
       "verifier_evidence": "Read paper.tex directly. Lemma 2 says \"If $p$ is a prime with $p>2$, then $3\\nmid p$, and hence ... $3\\mid p^2-1$\". Theorem 3 says \"For every prime $p>2$, $p^2\\equiv 1\\pmod{24}$\". The abstract repeats \"for every prime $p>2$\". p=3 meets the hypothesis (prime, 3>2). But 3 | 3, 3^2-1 = 8 and 3 does not divide 8, and 3^2 = 9, which is 9 mod 24, not 1. So Lemma 2 and Theorem 3 are both false at p=3. The proof of Lemma 2 (\"A prime is divisible only by 1 and itself\") gives 3 does not divide p only when p != 3, and nothing in the paper excludes p=3. Theorem 3's step \"by Lemma 2, 3 | p^2-1\" therefore fails at p=3.\nI checked this independently with python3 (stdlib) in /tmp/rp-scratch-ver1. Over all primes 3 <= p < 2000, the only one with p^2 mod 24 != 1 is p=3. Corollary 4 holds for all pairs among the first 120 primes greater than 3, with no failure. Lemma 1 holds for every odd n < 1000. So the finding is correct: the error is confined to p=3.\nWhy major and not fatal: the fix is local. Change \"p>2\" to \"p>3\" in Lemma 2, Theorem 3 and the abstract. Then the existing proof sentence gives 3 does not divide p, because p is prime and p != 3, and both proofs go through unchanged. Corollary 4 already assumes p,q>3, so it is unaffected. Squares.lean already states sq_mod_three and prime_sq_mod24 with (h : 3 < p), so the formal statements match the corrected range, not the paper's. (Separately, sq_mod_three is proved by `sorry`, which contradicts the paper's claim that Lean checks the proof with no extra axioms. That is a different point, outside this finding.)",
       "defender_verdict": "none",
       "defender_evidence": "Nothing in the submission makes Lemma 2 or Theorem 3 true at p=3. paper.tex line 21 (Lemma 2) reads \"If $p$ is a prime with $p>2$, then $3\\nmid p$\", line 28 (Theorem 3) reads \"For every prime $p>2$, $p^2\\equiv 1\\pmod{24}$\", and the abstract (line 7) repeats \"for every prime $p>2$\". No earlier hypothesis, definition or convention excludes p=3 (notation.md only notes Nat subtraction). Checked: 3^2-1 = 8, 8 mod 3 = 2 and 8 mod 24 = 8, so the counterexample stands, and the proof sentence on line 24 (\"A prime is divisible only by 1 and itself\") gives 3 ∤ p only when p != 3.\nWhat the submission does contain, which bears on severity only: the intended hypothesis p>3 is already written in it in three places. Squares.lean line 3 docstring \"Squares of primes greater than 3 are 1 modulo 3\", lines 4 and 18 use `(h : 3 < p)`, and Corollary 4 (line 37) states \"For primes $p,q>3$\". With p>3 the proofs on lines 17, 24 and 31-32 go through unchanged (checked p^2 mod 24 = 1 for p = 5, 7, 11, 13), and Corollary 4, the second headline claim, is unaffected, as the finding itself says. So the defect is a wrong range in two statements and the abstract, with the correct range present elsewhere in the submission, not a broken argument.",
-      "note": "verifier: real but locally repairable, lowered to major"
+      "note": "verifier suggested major, kept fatal: the headline as stated is false, and a false headline stays fatal however easy the repair"
     },
     {
       "severity": "fatal",

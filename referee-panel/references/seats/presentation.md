@@ -5,6 +5,9 @@ of thought and find what they need, and does it look like a paper of this venue?
 `presentation` (or `minor` where a missing definition or example costs the reader real effort). None is
 fatal or major.
 
+Read your venue profile's section in `../venues.md` first: a theory conference judges the first ten pages
+alone, PRL wants a paper the broad readership can follow, an ML conference wants enough detail to reproduce.
+
 ## What to look at, in this order
 
 1. The first page: does the abstract say what is proved, in words a non-specialist in the subfield can

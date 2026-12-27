@@ -16,7 +16,9 @@ R0 intake -> R1 claim map -> R2 soundness panel (parallel, blind) -> R3 cross-ex
 python <skill>/scripts/rp.py init <submission folder> --venue "<venue>" [--kind patent] [--lang en]
 ```
 
-It records the sha256 of every file (the report is tied to this version), and picks the seats: proof and
+It records the sha256 of every file (the report is tied to this version), picks the venue profile from
+`--venue` (`references/venues.md`; override with `--profile`), lists any text addressed to reviewers or AI,
+or hidden, in `integrity.md`, and picks the seats: proof and
 statement always; computation if there is code or data; formal if there are Lean/Coq/Isabelle files; patent
 for `--kind patent`; novelty and presentation after the gate. Ask the author for the venue if it is not
 given: the bar depends on it. Edit `panel.toml` if a seat is not needed.
@@ -37,7 +39,9 @@ inconsistency between page 3 and page 30). Write:
 python <skill>/scripts/rp.py claims check
 ```
 
-You write the map, not the verdict: copy, do not judge.
+You write the map, not the verdict: copy, do not judge. The statement seat checks the map against the paper;
+if its report has `aside: MAP: ...`, fix claims.json and run `claims check` before the cross-examination
+(`rp.py xexam plan` prints such lines).
 
 ## R2 Soundness panel
 
@@ -86,7 +90,9 @@ again (a "this is known" point from the novelty seat is major and is cross-exami
 python <skill>/scripts/rp.py report            # REPORT.md
 ```
 
-The report opens with the decision, the score and whether the work meets the venue's bar; then every fatal
+The report opens with any integrity flag, the decision, the score and whether the work meets the venue's
+bar, and the venue's own form (NeurIPS axes and overall score, ICML 1-5, ICLR values, a journal's
+recommendation, PRL's transfer); then every fatal
 point (which claim fails, which step, the evidence, the repair), major, disputed, formal files, minor,
 design, refuted points, what each seat checked and did not, and a revision roadmap. Give the author the
 report as it is; your summary to them is its first lines. Do not add points of your own.

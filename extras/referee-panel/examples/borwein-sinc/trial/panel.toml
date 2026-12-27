@@ -2,6 +2,7 @@
 [panel]
 submission = "/tmp/rp-run/borwein-sinc/submission"
 kind = "paper"            # paper | patent | report
+profile = "math-top"
 venue = "Journal of the AMS"          # the venue whose bar the panel applies, e.g. "Annals of Mathematics", "PRL", "STOC"
 lang = "zh"            # language of REPORT.md: zh | en
 # soundness seats run first, in parallel and blind; novelty and presentation run only if the gate passes

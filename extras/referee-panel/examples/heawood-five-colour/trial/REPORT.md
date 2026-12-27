@@ -10,6 +10,11 @@
 | significance | 5/25 |
 | presentation | 8/20 |
 
+## 按刊会评审表: Mathematics journal (`math-journal`)
+
+- Recommendation: Major revision
+- Criteria: referee-panel/references/venues.md, section `math-journal`
+
 ## 致命问题（理论不成立）
 
 无

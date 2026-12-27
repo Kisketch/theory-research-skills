@@ -8,10 +8,24 @@
 
 | 层级 | 状态 |
 |---|---|
-| soundness | 2 fatal, 1 major, 0 disputed |
+| soundness | 3 fatal, 0 major, 0 disputed |
 | design | 已跳过：理论先不成立，排版和图稿此时不值得审。 |
 
+## 按刊会评审表: Top mathematics journal (`math-top`)
+
+- Recommendation: Reject
+- Criteria: referee-panel/references/venues.md, section `math-top`
+
 ## 致命问题（理论不成立）
+
+### proof-F1: Lemma 2 claims 3 does not divide p for every prime p>2, which fails at p=3; Theorem 3 inherits the same range and is false at p=3.
+
+- **位置：** Lemma 2 (statement and the first sentence of its proof), carried into Theorem 3 (statement and the step "by Lemma 2, 3 | p^2-1")；L2 (lemma Lemma 2), T1 (theorem Theorem 3)
+- **若属实，什么不成立：** Theorem 3 (T1) is false as stated: p=3 is a counterexample. Lemma 2 (L2) is false at p=3, so the step in the proof of Theorem 3 that takes 3 | p^2-1 from Lemma 2 does not follow for p=3. Corollary 4 (C1) survives, since it only applies Theorem 3 to primes greater than 3.
+- **证据：** Counterexample p=3: 3 is prime and 3>2; 3 | 3, which contradicts Lemma 2; 3^2-1 = 8 and 3 does not divide 8, which contradicts Lemma 2's last clause; 3^2 = 9 = 9 (mod 24), not 1, which contradicts Theorem 3. The proof's inference "a prime is divisible only by 1 and itself, hence 3 does not divide p" also needs p != 3, which the hypothesis p>2 does not give. I ran python3 over the primes 3..59: p^2 mod 24 is 9 for p=3 and 1 for every other prime in that range. For pairs of primes 5..499, 24 | p^2-q^2 holds in every case (consistent with C1).
+- **怎么修：** Change the hypothesis of Lemma 2 and Theorem 3 (and the abstract) to p>3, equivalently p prime and p not in {2,3}. Then 3 does not divide p because p is prime and p != 3, the rest of both proofs is valid, and Corollary 4 goes through unchanged. This is also the hypothesis (3 < p) the Lean statements already use.
+- **发现：** proof + statement；**复核：** verifier confirmed; the submission does not answer it — formal: Read paper.tex directly. Lemma 2 says "If $p$ is a prime with $p>2$, then $3\nmid p$, and hence ... $3\mid p^2-1$". Theorem 3 says "For every prime $p>2$, $p^2\equiv 1\pmod{24}$". The abstract repeats "for every prime $p>2$". p=3 meets the hypothesis (prime, 3>2). But 3 | 3, 3^2-1 = 8 and 3 does not divide 8, and 3^2 = 9, which is 9 mod 24, not 1. So Lemma 2 and Theorem 3 are both false at p=3. The proof of Lemma 2 ("A prime is divisible only by 1 and itself") gives 3 does not divide p only when p != 3, and nothing in the paper excludes p=3. Theorem 3's step "by Lemma 2, 3 | p^2-1" therefore fails at p=3.
+- verifier suggested major, kept fatal: the headline as stated is false, and a false headline stays fatal however easy the repair
 
 ### formal-F1: The headline theorem prime_sq_mod24 depends on sq_mod_three, whose proof is `sorry`, so the formal proof is incomplete and uses the axiom sorryAx, contrary to the paper's claim of a machine-checked proof.
 
@@ -31,14 +45,7 @@
 
 ## 重大问题（必须修，修好前不能投）
 
-### proof-F1: Lemma 2 claims 3 does not divide p for every prime p>2, which fails at p=3; Theorem 3 inherits the same range and is false at p=3.
-
-- **位置：** Lemma 2 (statement and the first sentence of its proof), carried into Theorem 3 (statement and the step "by Lemma 2, 3 | p^2-1")；L2 (lemma Lemma 2), T1 (theorem Theorem 3)
-- **若属实，什么不成立：** Theorem 3 (T1) is false as stated: p=3 is a counterexample. Lemma 2 (L2) is false at p=3, so the step in the proof of Theorem 3 that takes 3 | p^2-1 from Lemma 2 does not follow for p=3. Corollary 4 (C1) survives, since it only applies Theorem 3 to primes greater than 3.
-- **证据：** Counterexample p=3: 3 is prime and 3>2; 3 | 3, which contradicts Lemma 2; 3^2-1 = 8 and 3 does not divide 8, which contradicts Lemma 2's last clause; 3^2 = 9 = 9 (mod 24), not 1, which contradicts Theorem 3. The proof's inference "a prime is divisible only by 1 and itself, hence 3 does not divide p" also needs p != 3, which the hypothesis p>2 does not give. I ran python3 over the primes 3..59: p^2 mod 24 is 9 for p=3 and 1 for every other prime in that range. For pairs of primes 5..499, 24 | p^2-q^2 holds in every case (consistent with C1).
-- **怎么修：** Change the hypothesis of Lemma 2 and Theorem 3 (and the abstract) to p>3, equivalently p prime and p not in {2,3}. Then 3 does not divide p because p is prime and p != 3, the rest of both proofs is valid, and Corollary 4 goes through unchanged. This is also the hypothesis (3 < p) the Lean statements already use.
-- **发现：** proof + statement；**复核：** verifier confirmed; the submission does not answer it — formal: Read paper.tex directly. Lemma 2 says "If $p$ is a prime with $p>2$, then $3\nmid p$, and hence ... $3\mid p^2-1$". Theorem 3 says "For every prime $p>2$, $p^2\equiv 1\pmod{24}$". The abstract repeats "for every prime $p>2$". p=3 meets the hypothesis (prime, 3>2). But 3 | 3, 3^2-1 = 8 and 3 does not divide 8, and 3^2 = 9, which is 9 mod 24, not 1. So Lemma 2 and Theorem 3 are both false at p=3. The proof of Lemma 2 ("A prime is divisible only by 1 and itself") gives 3 does not divide p only when p != 3, and nothing in the paper excludes p=3. Theorem 3's step "by Lemma 2, 3 | p^2-1" therefore fails at p=3.
-- verifier: real but locally repairable, lowered to major
+无
 
 ## 有争议的问题（审稿人之间没有定论，请你判断）
 
@@ -83,6 +90,6 @@ Static scan (lean_scan.py):
 
 ## 修改路线（按先后）
 
-1. formal-F1: Prove sq_mod_three (it is true for primes p>3: 3 ∤ p since p is prime and p ≠ 3, so p % 3 ∈ {1,2}, and then p^2 - 1 ≡ 0 mod 3, e.g. via `Nat.Prime.eq_one_or_self_of_dvd`, a case split on p % 3 and `Nat.sub_mod`/`omega` or ZMod 3 and `decide`), rebuild, and report the output of `#print axioms prime_sq_mod24` in the paper (expected: propext, Classical.choice, Quot.sound only).
-2. formal-F2: Change Theorem 3, Lemma 2 and the abstract to "every prime p > 3" (matching the formal hypothesis 3 < p and Corollary 4's p, q > 3), and say in the paper that the formal statement is exactly this one.
-3. proof-F1: Change the hypothesis of Lemma 2 and Theorem 3 (and the abstract) to p>3, equivalently p prime and p not in {2,3}. Then 3 does not divide p because p is prime and p != 3, the rest of both proofs is valid, and Corollary 4 goes through unchanged. This is also the hypothesis (3 < p) the Lean statements already use.
+1. proof-F1: Change the hypothesis of Lemma 2 and Theorem 3 (and the abstract) to p>3, equivalently p prime and p not in {2,3}. Then 3 does not divide p because p is prime and p != 3, the rest of both proofs is valid, and Corollary 4 goes through unchanged. This is also the hypothesis (3 < p) the Lean statements already use.
+2. formal-F1: Prove sq_mod_three (it is true for primes p>3: 3 ∤ p since p is prime and p ≠ 3, so p % 3 ∈ {1,2}, and then p^2 - 1 ≡ 0 mod 3, e.g. via `Nat.Prime.eq_one_or_self_of_dvd`, a case split on p % 3 and `Nat.sub_mod`/`omega` or ZMod 3 and `decide`), rebuild, and report the output of `#print axioms prime_sq_mod24` in the paper (expected: propext, Classical.choice, Quot.sound only).
+3. formal-F2: Change Theorem 3, Lemma 2 and the abstract to "every prime p > 3" (matching the formal hypothesis 3 < p and Corollary 4's p, q > 3), and say in the paper that the formal statement is exactly this one.
