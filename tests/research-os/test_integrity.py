@@ -89,6 +89,9 @@ with tempfile.TemporaryDirectory() as tmp:
            rc == 2 and "--assumes" in out, out)
     run(p, L, "add", "C4", "--type", "theorem", "--author", "A", "--assumes", "C2", "--statement", "If C2 then Y")
     prove("C4")
+    ks_ = [run(p, T / "kb.py", "add", "search", "--query", q_, "--where", "arXiv, zbMATH", "--found", "nothing")[1].split()[0]
+           for q_ in ("C4 first wording", "C4 second wording")]
+    run(p, T / "survey.py", "novelty", "C4", "--searched", ",".join(ks_), "--verdict", "new")
     rc, out = run(p, L, "promote", "C4")
     res = (p / "results/C4.md").read_text() if (p / "results/C4.md").exists() else ""
     expect("--assumes an announced result: promoted and stamped CONDITIONAL", rc == 0 and "CONDITIONAL on C2" in res, out + res)
@@ -159,6 +162,7 @@ All 69 branches are closed. % count: python tools/research-os/ledger.py count --
     expect("candidates finds the family C10, C11, C12 and leaves C13 out",
            "FAMILY C10, C11, C12" in out and "C13" not in out.split("FAMILY")[1].split("\n")[0], out)
     run(p, R, "step", "open", "S01", "--title", "t", "--goal", "g")
+    run(p, R.parent / "survey.py", "step", "S01", "--not-needed", "test fixture")
     for i in range(1, 7):
         run(p, R, "round", "open", "S01", "--goal", f"case {i}")
         for j in range(2):

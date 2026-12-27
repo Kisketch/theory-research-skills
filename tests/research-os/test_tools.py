@@ -27,6 +27,7 @@ with tempfile.TemporaryDirectory() as tmp:
     R, L, G = p / "tools/research-os/rlog.py", p / "tools/research-os/ledger.py", p / "tools/research-os/guard_writes.py"
     (p / "scratch/a.txt").write_text("a")
     run(p, R, "step", "open", "S01", "--title", "t", "--goal", "g")
+    run(p, R.parent / "survey.py", "step", "S01", "--not-needed", "test fixture")
     run(p, R, "round", "open", "S01", "--goal", "g")
     rc, out = run(p, R, "attempt", "S01.R01", "--method", "m", "--result", "failed"); expect("failed needs why/lesson", rc != 0, out)
     rc, out = run(p, R, "attempt", "S01.R01", "--method", "m", "--result", "worked"); expect("worked needs evidence", rc != 0, out)

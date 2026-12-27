@@ -107,6 +107,9 @@ with tempfile.TemporaryDirectory() as tmp:
     rc, out = run(p, P, "score", "S001", "--report", "blueteam/BT009-T1.md", "--found", "--quote",
                   "the inequality on line 3 is reversed")
     expect("a caught trial is scored and the key revealed", rc == 0 and "caught" in out and "line 3" in out, out)
+    ks_ = [run(p, T / "kb.py", "add", "search", "--query", q_, "--where", "arXiv, zbMATH", "--found", "nothing")[1].split()[0]
+           for q_ in ("T1 first wording", "T1 second wording")]
+    run(p, T / "survey.py", "novelty", "T1", "--searched", ",".join(ks_), "--verdict", "new")
     rc, out = run(p, L, "promote", "T1")
     expect("after a caught trial the theorem can be promoted", rc == 0 and "PROMOTED" in out, out)
 

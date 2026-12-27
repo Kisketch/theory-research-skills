@@ -82,6 +82,7 @@ with tempfile.TemporaryDirectory() as tmp:
     expect("needs-human pause needs a question", rc != 0 and "--question" in out, out)
 
     run(p, R, "step", "open", "S01", "--title", "t", "--goal", "g")
+    run(p, R.parent / "survey.py", "step", "S01", "--not-needed", "test fixture")
     run(p, R, "round", "open", "S01", "--goal", "g")
     for i in (1, 2):
         run(p, R, "attempt", "S01.R01", "--method", f"route {i}", "--result", "failed",
@@ -172,6 +173,7 @@ with tempfile.TemporaryDirectory() as tmp:
     Gq, Rq = q / "tools/research-os/goal.py", q / "tools/research-os/rlog.py"
     run(q, Gq, "set", "--goal", "close every row", "--source", "user msg", "--done-when", "file:results/all.md")
     run(q, Rq, "step", "open", "S01", "--title", "t", "--goal", "g")
+    run(q, Rq.parent / "survey.py", "step", "S01", "--not-needed", "test fixture")
     for i in range(3):
         rc, out = run(q, Rq, "round", "open", "S01", "--goal", f"variant {i}")
         rid = out.splitlines()[0].strip()

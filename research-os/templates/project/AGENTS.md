@@ -13,6 +13,9 @@ move it to another model or redo it yourself. Never try variants without a reaso
 attempt failed and why the next one avoids that cause; after many rounds with no step closed, write a plain
 status report and let the human decide (`goal.py pause --reason step-back`). Ask agents for research records (what was tried, the result,
 the evidence, the cause of failure), never for their thinking, a context dump or a session transcript.
+The second most often broken: working before looking. Before a step's first round, search what is already known
+and record it (`survey.py step`); take over known results and methods first; an unrefereed, unchecked preprint is
+a lead, not a basis.
 
 The second, repeated too: never delete project files. Lean files and everything in `formal/` except
 `formal/.lake/`, figures, simulation runs, code, evidence, the paper, scratch drafts and notes are kept, not

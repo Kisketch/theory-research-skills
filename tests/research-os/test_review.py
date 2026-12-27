@@ -82,6 +82,9 @@ with tempfile.TemporaryDirectory() as tmp:
     (p / "blueteam/IR001-C3.md").write_text("# IR001: C3 read line by line\n")
     run(p, L, "evidence", "C3", "--kind", "independent-review", "--by", "ir-1", "--artifact", "blueteam/IR001-C3.md")
     rc, out = run(p, L, "promote", "C2")
+    ks_ = [run(p, T / "kb.py", "add", "search", "--query", q_, "--where", "arXiv, zbMATH", "--found", "nothing")[1].split()[0]
+           for q_ in ("C3 first wording", "C3 second wording")]
+    run(p, T / "survey.py", "novelty", "C3", "--searched", ",".join(ks_), "--verdict", "new")
     rc, out = run(p, L, "promote", "C3")
     expect("with the second session the theorem promotes", rc == 0, out)
 
@@ -128,6 +131,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     # ---- synthesis review only when there is something to generalize
     run(p, R, "step", "open", "S01", "--title", "t", "--goal", "g")
+    run(p, R.parent / "survey.py", "step", "S01", "--not-needed", "test fixture")
     out = ""
     methods = ["Gaussian elimination", "Groebner basis", "flattening ranks", "substitution method",
                "border degeneration", "random search"]

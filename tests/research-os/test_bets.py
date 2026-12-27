@@ -67,6 +67,7 @@ with tempfile.TemporaryDirectory() as tmp:
         return rc, out
 
     run(p, R, "step", "open", "S01", "--title", "t", "--goal", "g")
+    run(p, R.parent / "survey.py", "step", "S01", "--not-needed", "test fixture")
     base = ["open", "B01", "--title", "Flag algebra bound", "--plan", "SDP on flags", "--deliver", "bound < 0.28",
             "--upside", "beats 0.30", "--budget", "4", "--milestone", "bound < 0.30 at n = 6"]
     rc, out = run(p, B, *base, "--p", "0.3", "--kill-if", "no bound below 0.30 at n = 6")
@@ -202,6 +203,7 @@ with tempfile.TemporaryDirectory() as tmp:
     q = new_project(tmp, "proj2", "max_rounds_per_bet = 3\nexploration_window = 3")
     Bq, Rq = q / "tools/research-os/bets.py", q / "tools/research-os/rlog.py"
     run(q, Rq, "step", "open", "S01", "--title", "t", "--goal", "g")
+    run(q, Rq.parent / "survey.py", "step", "S01", "--not-needed", "test fixture")
     run(q, Bq, "open", "B01", "--title", "t", "--plan", "p", "--deliver", "d", "--upside", "u", "--p", "0.5",
         "--budget", "10", "--kill-if", "k", "--milestone", "m", *MECH)
     run(q, Rq, "round", "open", "S01", "--goal", "g", "--bet", "B01")
@@ -225,6 +227,7 @@ with tempfile.TemporaryDirectory() as tmp:
     z = new_project(tmp, "proj3")
     Rz = z / "tools/research-os/rlog.py"
     run(z, Rz, "step", "open", "S01", "--title", "t", "--goal", "g")
+    run(z, Rz.parent / "survey.py", "step", "S01", "--not-needed", "test fixture")
     outs = []
     for i in range(5):
         rc, out = run(z, Rz, "round", "open", "S01", "--goal", f"variant {i}")
@@ -239,6 +242,7 @@ with tempfile.TemporaryDirectory() as tmp:
     z2 = new_project(tmp, "proj4")
     Rz2 = z2 / "tools/research-os/rlog.py"
     run(z2, Rz2, "step", "open", "S01", "--title", "t", "--goal", "g")
+    run(z2, Rz2.parent / "survey.py", "step", "S01", "--not-needed", "test fixture")
     rcs = []
     for i in range(6):
         rc, out = run(z2, Rz2, "round", "open", "S01", "--goal", f"case {i}")

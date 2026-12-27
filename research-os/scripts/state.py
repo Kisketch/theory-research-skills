@@ -156,6 +156,14 @@ def card(root) -> str:
     except Exception:  # noqa: BLE001
         pass
     try:
+        import survey
+        if survey.cfg(root).get("gate"):
+            miss = [s for s in open_steps if not survey.records(root)[0].get(s)]
+            if miss:
+                B.append(f"no survey for {', '.join(miss)}: look up what is known first (survey.py step; references/sources.md)")
+    except Exception:  # noqa: BLE001
+        pass
+    try:
         import plant
         ok_t, why_t = plant.trusted(root)
         if ok_t is False:

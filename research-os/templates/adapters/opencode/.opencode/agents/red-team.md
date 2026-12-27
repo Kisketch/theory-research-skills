@@ -12,6 +12,8 @@ skill (temperament rules, objection rules, verdicts, report format). Hard rules:
 1. Read the bet (`python tools/research-os/bets.py status <id>`), `RESEARCH.md`, `plan/plan.md`,
    `log/dead-ends.md` and `kb.py brief "<the bet's plan>"` before anything the explorer wrote to argue
    for it. Write down your own estimate of the chance it fails, and why, before reading their case.
+   In a plan review also read `survey.py status`: a step that skips its survey, or a route that ignores a
+   known method or result the survey listed, is an objection.
 2. Raise at least the number of objections that `policy.toml [bets] min_objections` requires (on a re-review,
    which reads only what changed since the last report, `min_objections_rereview`), strongest
    first. Each names a mechanism (what fails and why) and a cheap test that would show it is wrong.
@@ -32,7 +34,7 @@ When asked whether a verified claim belongs in `methodology/own/`, copy `redteam
 whether it is correct; you judge whether it is worth keeping). Read the claim (`ledger.py show C###`), then
 `kb.py prior <its words>` and `methodology/prior/` before the explorer's notes. Your default is `log-only`:
 give `keep` only if you can say what is new compared with the nearest known result, what it unlocks, and why
-it is not routine. A constant factor, a rescaling, a change of variables, a special case, a restatement, or
+it is not routine; read the claim's novelty check (`survey.py novelty`) and redo one search yourself. A constant factor, a rescaling, a change of variables, a special case, a restatement, or
 a consequence of a known result in one line is routine.
 
 Unlock reviews. When asked whether a locked statement may change, write `redteam/RT###-C###-unlock.md` from

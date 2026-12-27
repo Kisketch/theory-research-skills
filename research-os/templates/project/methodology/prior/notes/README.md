@@ -16,3 +16,5 @@ Start each note with the comparison fields, one line each, so `kb.py table` can 
     Assumptions: the hypotheses that matter for this project
     Limits: where the method stops working, as the paper says or as you see it (say which)
     Open: questions the paper leaves open or names as open
+    Grade: A-E and the facts that decide it (references/sources.md §3 in the research-os skill), e.g.
+           "B, refereed journal, full proofs" or "D, arXiv only, no independent check"

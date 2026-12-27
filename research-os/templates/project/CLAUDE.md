@@ -49,6 +49,11 @@ named in `tools/research-os/SKILL_PATH`.
 1. Work is organized as step S03 → round S03.R02 → attempt S03.R02.A1. Open a round with
    `rlog.py round open S03 --goal "..." --hypothesis "..."`; it prints the matching pitfalls, dead ends,
    methods, theorems and cases.
+1b. Look before you work. Before a step's first round, find out what is already known about it: search in at
+   least two wordings, at least once outside the project, record each search (`kb.py add search`), grade the
+   sources, and record `survey.py step S03 --searched ... --verdict ... --reuse "..."`. Take over first the
+   known result itself, then its method, then its partial results; a new route only where they do not reach.
+   `rlog.py round open` refuses a step without a survey. Details: `references/sources.md` in the research-os skill.
 2. Record each attempt with `rlog.py attempt` as soon as it ends, before starting the next one.
 3. A `failed`, `partial`, `inconclusive` or `abandoned` attempt MUST have `--why` (the root cause: the
    mechanism, not the symptom) and `--lesson` (what it teaches about the problem). A `worked` attempt MUST
@@ -127,8 +132,11 @@ Full rules: `references/roles.md` and `modules/redteam/GUIDE.md` in the research
 ## D4. Cite and claim honestly
 
 1. A result from the literature is a `literature` claim with `--source` (theorem number), `--ref-id` (DOI,
-   arXiv id, ISBN or URL), `--standing` (peer-reviewed, formalized, preprint, announced) and a `--spot`
-   check for every formula you copied, using a value the source itself states.
+   arXiv id, ISBN or URL), `--standing` (grade A-E: formalized with `--formal-ref`, peer-reviewed, checked
+   with `--checked-by`, preprint or announced, dubious) and a `--spot` check for every formula you copied,
+   using a value the source itself states. An unrefereed, unchecked preprint is a lead, not a basis; a dubious
+   one is not even an assumption.
+1b. Before promoting an own theorem, check that it is not already known: `survey.py novelty C### ...`.
 2. MUST NOT cite an announced or preprint result as proved. Use it with `--assumes`; the result is then
    CONDITIONAL and the paper says "assuming ...".
 3. A script given as evidence MUST assert the property it claims (for example `assert gcd(p, q) == 1`).

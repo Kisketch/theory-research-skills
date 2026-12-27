@@ -63,8 +63,16 @@ min_level = "L"
 [literature]
 # Only results with these standings can be promoted and used with --depends. A result that is announced or
 # only in a preprint may still be used, as an assumption (--assumes): the result is stamped CONDITIONAL and
-# the paper must say "assuming ..." where it is used.
-accept_standing = ["peer-reviewed", "formalized"]
+# the paper must say "assuming ..." where it is used. Grades A-E (references/sources.md): formalized (A, with
+# --formal-ref), peer-reviewed (B), checked (C, re-checked independently, with --checked-by), preprint and
+# announced (D, assumption only), dubious (E, never a basis).
+accept_standing = ["formalized", "peer-reviewed", "checked"]
+
+[survey]
+# Before the first round of a step: what is already known (survey.py step, references/sources.md).
+gate = true
+min_searches = 2               # recorded searches in different words, at least one outside the project
+novelty_types = ["theorem"]    # own claims of these types need `survey.py novelty` before promotion
 
 [lean]
 # Libraries a Lean proof may depend on (lean_audit.py deps). Always allowed: Lean core, Mathlib and the

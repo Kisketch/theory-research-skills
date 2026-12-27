@@ -13,6 +13,7 @@ The target folder must not exist yet. When the run ends, read `/tmp/strassen-dem
 | Feature | In the demo |
 |---|---|
 | Steps and rounds | S01 (upper bound): one round; S02 (lower bound): two rounds |
+| Survey before each step | Two recorded searches per step (KS001-KS004); both steps are found `known` (Strassen 1969; Winograd 1971, Hopcroft-Kerr 1971), and each round opens only because `--still` says why the demo works on them anyway |
 | Successful attempts and a method record | Noncommutative symbolic expansion + an independent entrywise tensor comparison; recorded as method M001 |
 | Gate refusal: no blue team | The first `promote` of C001 is refused |
 | Gate refusal: the author as their own blue team | `--by agent-A` is rejected outright by the ledger |
@@ -42,8 +43,8 @@ When the third round closes, `rlog.py` prints a reminder: 3 rounds closed since 
    independently of how it was found). It is recorded as having worked in two attempts.
 5. The verified C002 itself is refused as an own theorem: the red team's review RT001 says `log-only`,
    because R(⟨2,2,2⟩) ≤ 7 is Strassen's 1969 result, reproduced. It goes into prior work instead (KT012,
-   `--lit "Strassen 1969" --read-source cited`), next to Winograd's lower bound (KT011), which the demo found
-   with one recorded search (KS001) and a note in `methodology/prior/notes/`; a second `kb.py prior` finds
+   `--lit "Strassen 1969" --read-source cited`), next to Winograd's lower bound (KT011), which the survey of S02
+   found (KS003, KS004) before any search was run, and a note in `methodology/prior/notes/`; a second `kb.py prior` finds
    both without searching again.
 6. `kb.py render` writes `methodology/HANDBOOK.md`, the prior and own pages, and `METHODOLOGY.md`.
 7. Finally, `kb.py brief "use local search to show that 3×3 has no rank-22 decomposition"` lists KP001 and KM013 (calibrate a search before trusting it) first, and this project's KC001 after them. This is exactly what the next problem (3×3) should see before work starts.

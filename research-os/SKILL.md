@@ -40,7 +40,7 @@ and figures stay; `--dry-run` first). `env_check.py` lists what to install for e
 | Phase | Must produce before moving on | Read on entering |
 |---|---|---|
 | P0 framing | Definitions, quantifiers, success criterion, scope in `RESEARCH.md`, agreed with the human; whether the venue allows AI help, and how to declare it; the goal recorded | `modules/methods/GUIDE.md` §1, `references/persistence.md` |
-| P1 literature | Every result to be used, hypotheses read in the original (`kb.py prior` first; record each search); sources side by side (`kb.py table`); questions back to the human answered | `references/knowledge.md` §1, §8, `modules/methods/GUIDE.md` §1b |
+| P1 literature | Every result to be used, hypotheses read in the original; sources graded A-E and side by side (`kb.py table`); questions back to the human answered; `survey.py step` before each step | `references/sources.md`, `references/knowledge.md` §1, §8, `modules/methods/GUIDE.md` §1b |
 | P2 plan | `plan/plan.md`, riskiest step first; a bet for each approach longer than two rounds; red-team plan review answered | `modules/methods/GUIDE.md` §2, `references/roles.md`, `modules/redteam/GUIDE.md` |
 | P3 exploration | Data, exploratory figures, candidate patterns; every attempt logged with `--origin`; runs through `keep.py run` | `references/exploration.md`, `references/computation.md`, `modules/math-check/GUIDE.md` |
 | P4 conjecture | Falsifiable statements in the ledger with credences, after a counterexample search | `modules/math-check/GUIDE.md` §3-5 |
@@ -81,7 +81,7 @@ python $R/rlog.py round close S03.R02 --summary "what changed, what surprised, i
 2. "The search found nothing" is not "it does not exist"; floating point is not a proof; an unformalised
    theorem is NOT FORMALISED; a Lean proof counts only after `lean_audit.py verify` prints PASS.
 3. Credences, analogies, figures and methodology entries are leads, never evidence.
-4. Literature is cited for what it proves; announced or preprint results are used only as assumptions.
+4. Look before you work (`survey.py`): known results and methods first; only sources graded A-C are a basis.
 5. The paper claims no more than the ledger holds (`paper_claims.py`, `ref_audit.py`, `package_check.py`).
 6. The user's goal is the only finish line: `goal.py check-stop` must pass before a turn ends.
 7. Nothing the project made is deleted: caches through `keep.py tidy`, files in the way through `keep.py archive`.

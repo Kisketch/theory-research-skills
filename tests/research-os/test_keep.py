@@ -37,6 +37,7 @@ with tempfile.TemporaryDirectory() as tmp:
     (p / "paper/main.tex").write_text("x"); (p / "paper/main.aux").write_text("x")
     (p / "code/__pycache__").mkdir(parents=True); (p / "code/__pycache__/a.pyc").write_bytes(b"x")
     run(p, R, "step", "open", "S01", "--title", "t", "--goal", "g")
+    run(p, R.parent / "survey.py", "step", "S01", "--not-needed", "test fixture")
     run(p, R, "round", "open", "S01", "--goal", "g")
     run(p, R, "attempt", "S01.R01", "--method", "m", "--result", "failed", "--why", "w", "--lesson", "l")
     rc, out = run(p, R, "round", "close", "S01.R01", "--summary", "s", "--next", "n")

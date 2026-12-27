@@ -30,6 +30,7 @@ $ python tools/research-os/keep.py run --name partial-sums --seed 1000 -- python
     log it: rlog.py attempt ... --artifact runs/RUN001-partial-sums/run.json
   run.json: command=['/usr/bin/python3', 'code/partial_sums.py'], seed=1000, exit_code=0, python=3.13.18
 $ python tools/research-os/rlog.py step open S01 --title Bound --goal "S_N < 2 for all N"
+$ python tools/research-os/survey.py step S01 --not-needed "a demo of the folder rules, not research"
 $ python tools/research-os/rlog.py round open S01 --goal "bound the partial sums"
 $ python tools/research-os/rlog.py attempt S01.R01 --method "telescoping: 1/n^2 < 1/(n-1) - 1/n" --result worked --evidence "S_N < 1 + (1 - 1/N) < 2" --artifact runs/RUN001-partial-sums/run.json
 $ python tools/research-os/rlog.py method --from S01.R01.A1 --name "Telescoping comparison" --when "a sum of a positive decreasing term" --steps "1) find f with a_n < f(n-1) - f(n) 2) sum: the middle cancels"

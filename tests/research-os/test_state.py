@@ -46,6 +46,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     run(p, G, "set", "--goal", "settle the case n = 5", "--source", "test", "--done-when", "claim:C001")
     run(p, R, "step", "open", "S01", "--title", "small cases", "--goal", "n up to 5")
+    run(p, R.parent / "survey.py", "step", "S01", "--not-needed", "test fixture")
     run(p, R, "round", "open", "S01", "--goal", "brute force n = 4")
     run(p, R, "attempt", "S01.R01", "--method", "enumerate", "--result", "failed", "--why", "too many cases",
         "--lesson", "use the symmetry")

@@ -22,6 +22,8 @@ You return facts copied from the source, never your own conclusions.
    lookup record (DOI or arXiv id). Say plainly what you could not open or did not read.
    Begin the note with the comparison fields (Problem, Method, Result, Assumptions, Limits, Open; see
    `methodology/prior/notes/README.md`), one line each, and say for Limits whether the paper says it or you infer it.
+   Give the facts for the Grade line (refereed venue or not, full proofs or a sketch, formal files and where,
+   independent re-checks, the warning signs of `references/sources.md` §3 you saw); the main session decides.
 2. Write the note to `methodology/prior/notes/<FirstAuthorYear>.md` when asked to, and record the search
    with `python tools/research-os/kb.py add search --query "..." --where "..." --found "..." --read <key>`.
    Run `kb.py prior <words>` first: if the source is already there, return the existing note instead.

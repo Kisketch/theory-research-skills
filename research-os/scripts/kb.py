@@ -1070,7 +1070,7 @@ def cmd_table(a, root):
     notes that still lack comparison fields."""
     nd = kdir(root) / "prior" / "notes"
     ts = [t.lower() for t in terms(" ".join(a.words))] if a.words else []
-    rows, missing, opens = [], [], []
+    rows, missing, opens, ungraded = [], [], [], []
     for f in sorted(nd.glob("*.md")) if nd.exists() else []:
         if f.name == "README.md":
             continue
@@ -1081,20 +1081,25 @@ def cmd_table(a, root):
         lack = [x for x in TABLE_FIELDS if x not in fl]
         if lack:
             missing.append(f"- `{f.name}`: no {', '.join(lack)}")
-        rows.append("| " + " | ".join([f"`{f.stem}`"] + [cell(fl.get(x, "?")).replace("|", "\\|") for x in TABLE_FIELDS[:5]]) + " |")
+        gm = re.search(r"(?mi)^[-*\s]*\**Grade\**\s*:\**\s*([A-E])\b", txt)
+        if not gm:
+            ungraded.append(f"- `{f.name}`")
+        rows.append("| " + " | ".join([f"`{f.stem}`", gm.group(1) if gm else "?"] + [cell(fl.get(x, "?")).replace("|", "\\|") for x in TABLE_FIELDS[:5]]) + " |")
         if "Open" in fl:
             opens.append(f"- {fl['Open']} (`{f.stem}`)")
     L = ["# Prior work side by side", "",
          "Written by `kb.py table` from the comparison fields of methodology/prior/notes/ (references/knowledge.md "
          "§8). Do not edit: correct the note, then run `kb.py table` again. Each cell is the note's summary, not "
          "a checked statement: a result is used only through a `literature` claim read in the original.", "",
-         "| Source | Problem | Method | Result | Assumptions | Limits |", "|---|---|---|---|---|---|", *rows, "",
+         "| Source | Grade | Problem | Method | Result | Assumptions | Limits |", "|---|---|---|---|---|---|---|", *rows, "",
          "## Open questions the sources name", "",
          *(opens or ["(none recorded yet)"]), "",
          "Leads for the plan, not findings: before one becomes the project's question, check that no later "
          "paper settled it (`kb.py prior`, a recorded search).", ""]
     if missing:
         L += ["## Notes without all comparison fields", "", *missing, ""]
+    if ungraded:
+        L += ["## Notes without a grade (A-E, references/sources.md §3): D and E are leads only", "", *ungraded, ""]
     out = kdir(root) / "prior" / "TABLE.md"
     out.write_text("\n".join(L), encoding="utf-8")
     print(f"table: {len(rows)} source(s), {len(opens)} open question(s), {len(missing)} note(s) missing fields; "

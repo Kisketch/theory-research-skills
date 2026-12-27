@@ -52,10 +52,16 @@ Only 2×2; this is the research-os demo project.
 At most 5 rounds per step.
 """, encoding="utf-8")
 py, R = sys.executable, "tools/research-os"
-LOG, LED, KB = [py, f"{R}/rlog.py"], [py, f"{R}/ledger.py"], [py, f"{R}/kb.py"]
+LOG, LED, KB, SV = [py, f"{R}/rlog.py"], [py, f"{R}/ledger.py"], [py, f"{R}/kb.py"], [py, f"{R}/survey.py"]
 
 # ---- S01: upper bound -------------------------------------------------------
 sh(*LOG, "step", "open", "S01", "--title", "Upper bound: seven multiplications", "--goal", "Verify the Strassen construction to obtain R ≤ 7")
+# look before you work: the survey of S01 (rounds are refused without one)
+ks = [sh(*KB, "add", "search", "--query", q, "--where", w, "--found", f).split()[0] for q, w, f in (
+    ("Strassen seven multiplications 2x2 construction", "Crossref", "Strassen 1969, Numer. Math. 13:354-356"),
+    ("rank 2x2 matrix multiplication tensor upper bound", "MathSciNet", "the same seven products; nothing lower"))]
+sh(*SV, "step", "S01", "--searched", ",".join(ks), "--verdict", "known", "--known-in", "Strassen 1969, Numer. Math. 13",
+   "--reuse", "the seven products as published", "--still", "the demo re-verifies the construction exactly")
 sh(*LOG, "round", "open", "S01", "--goal", "Verify the Strassen formulas exactly", "--hypothesis", "The formulas hold over noncommutative rings")
 sh(py, "code/strassen_symbolic.py")
 sh(*LOG, "attempt", "S01.R01", "--method", "SymPy noncommutative symbolic expansion (agent-A)", "--result", "worked",
@@ -90,6 +96,15 @@ sh(*LOG, "step", "close", "S01", "--outcome", "C002 promoted to results")
 
 # ---- S02: lower bound -------------------------------------------------------
 sh(*LOG, "step", "open", "S02", "--title", "Lower bound: can it be done with 6?", "--goal", "Decide whether R(⟨2,2,2⟩) ≥ 7 holds")
+# the survey of S02 finds the lower bound in the literature before any search is run
+ks = [sh(*KB, "add", "search", "--query", "lower bound rank 2x2 matrix multiplication seven", "--where", "Crossref, MathSciNet",
+         "--found", "Winograd 1971 (LAA 4) and Hopcroft-Kerr 1971 (SIAM J. Appl. Math. 20): seven are necessary",
+         "--read", "Winograd1971").split()[0],
+      sh(*KB, "add", "search", "--query", "Winograd Hopcroft Kerr 2x2 noncommutative multiplications", "--where", "Google Scholar",
+         "--found", "the same two papers; later work cites them as settling the 2x2 case").split()[0]]
+sh(*SV, "step", "S02", "--searched", ",".join(ks), "--verdict", "known", "--known-in", "Winograd 1971; Hopcroft-Kerr 1971",
+   "--reuse", "adopt R >= 7 as a literature claim (round 2)",
+   "--still", "the demo first shows why a search cannot stand in for the proof")
 sh(*LOG, "round", "open", "S02", "--goal", "Find a rank-6 decomposition over GF(2)", "--hypothesis", "If one exists, a random local search will find it")
 sh(*LOG, "search", "GF(2)")
 out6 = sh(py, "code/search_rank6_gf2.py", "--rank", "6", "--restarts", "50", "--steps", "2000", "--seed", "1")
@@ -115,11 +130,8 @@ sh(*LED, "promote", "C004", ok=(2,))   # refused: a search is not a proof
 sh(*LOG, "round", "close", "S02.R01", "--summary", "The search route carries no information; recorded as a dead end", "--next", "Switch to the literature: Winograd 1971 / Hopcroft–Kerr 1971")
 
 sh(*LOG, "round", "open", "S02", "--goal", "Obtain the lower bound from the literature", "--hypothesis", "Winograd (1971) proved that 7 multiplications are necessary")
-# prior work: look first, search once, record the search and a note on the source
-sh(*KB, "prior", "lower bound rank 2x2 matrix multiplication")          # nothing yet: search
-sh(*KB, "add", "search", "--query", "lower bound rank 2x2 matrix multiplication seven", "--where", "Crossref, MathSciNet",
-   "--found", "Winograd 1971 (LAA 4) and Hopcroft-Kerr 1971 (SIAM J. Appl. Math. 20): seven are necessary",
-   "--read", "Winograd1971")
+# prior work: the survey already searched; look it up and write a note on the source
+sh(*KB, "prior", "lower bound rank 2x2 matrix multiplication")          # found by the survey: no new search
 (dest / "methodology/prior/notes/Winograd1971.md").write_text(
     "# Winograd 1971\n\nS. Winograd, On multiplication of 2×2 matrices, Linear Algebra Appl. 4 (1971) 381–388, "
     "doi:10.1016/0024-3795(71)90009-7.\n\nRead so far: the bibliographic record only (Crossref). The theorem and its "

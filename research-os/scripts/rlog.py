@@ -122,6 +122,13 @@ def cmd_round(a, root):
             die("--goal is required")
         rec = {"kind": "round_open", "id": rid, "goal": a.goal, "hypothesis": a.hypothesis or ""}
         try:
+            import survey as _survey
+            ok_s, why_s = _survey.gate_step(root, step)
+        except ImportError:
+            ok_s, why_s = True, ""
+        if not ok_s:
+            die(f"no round: {why_s}")
+        try:
             import goal as _goal
             ok_p, why_p = _goal.progress_gate(root)
         except Exception:  # noqa: BLE001
@@ -154,6 +161,12 @@ def cmd_round(a, root):
         if budget and n > budget:
             print(f"warning: {step} is on round {n}, over the budget of {budget} rounds. Review the plan: "
                   "change approach, or close the step as abandoned with its reason.")
+        try:
+            line = _survey.step_line(root, step)
+            if line:
+                print(line)
+        except NameError:
+            pass
         _kb_brief(root, " ".join([steps[step]["open"]["goal"] if steps[step]["open"] else "", a.goal,
                                   a.hypothesis or ""]))
     else:

@@ -115,6 +115,9 @@ python $R/kb.py add theorem --claim C007 --review RT004 --name "..." --statement
 python $R/kb.py link KM003 worked-in S03.R01.A2
 python $R/kb.py prior "words"           # before a literature search: what was already found or searched
 python $R/kb.py add search --query "..." --where "arXiv" --found "..."   # record the search
+python $R/survey.py step S03 --searched KS004,KS005 --verdict partly-known --known-in "Ref, Thm 2" \
+       --reuse "their method first; adopt C012"   # before a step's first round: rounds are refused without it
+python $R/survey.py novelty C007 --searched KS006,KS007 --verdict new   # before an own theorem is promoted
 python $R/kb.py render                  # methodology/HANDBOOK.md, prior/ and own/ pages, METHODOLOGY.md (the map)
 
 # Every session: one command (a SessionStart hook runs it in Claude Code)
@@ -157,6 +160,11 @@ python $R/ledger.py calibration         # Brier score of the credences
   statement voids all earlier evidence; when a dependency is retracted, the claims that use it are suspended.
 - "The search found nothing" is never written as "it does not exist"; numerical evidence is always labelled
   "not a proof"; theorems that are not formalised are labelled NOT FORMALISED.
+- Look before you work: a step gets no round until a survey records what is already known (two searches in
+  different words, one outside the project) and what it takes over first: the known result, then its method.
+  An own theorem is promoted only after a novelty check. Sources are graded A-E: formal proof files public
+  (A), refereed (B), re-checked independently (C) are a basis; an unchecked preprint (D) is only an
+  assumption; a dubious one (E) is nothing (`references/sources.md`).
 - The project folder is the methodology. `methodology/prior/` holds prior work, collected once: results
   and methods copied with their source and whether the original was read, notes with statements copied word
   for word, and every literature search (`kb.py prior` before searching again). `methodology/own/` holds own
@@ -427,7 +435,7 @@ Issues and pull requests are welcome. Before you open a pull request:
 1. Run the tests of the parts you changed: `python tests/install/test_install.py` and
    `tests/install/test_rules_kept.py`; `python tests/research-os/test_tools.py`,
    `test_bets.py`, `test_goal.py`, `test_lock_seed.py`, `test_integrity.py`, `test_keep.py`, `test_state.py`, `test_review.py`,
-   `test_upgrade.py`, `test_usage.py`, `test_codex.py`, `test_literature.py`, `test_adapters.py`, `test_lean_review.py`, `test_backup.py`, `test_lean_version.py`; `python tests/talk/test_talk_audit.py`; `python tests/benchmark/test_benchmark.py`; `python tests/paper/test_design_tools.py`,
+   `test_upgrade.py`, `test_usage.py`, `test_codex.py`, `test_literature.py`, `test_adapters.py`, `test_lean_review.py`, `test_backup.py`, `test_lean_version.py`, `test_survey.py`; `python tests/talk/test_talk_audit.py`; `python tests/benchmark/test_benchmark.py`; `python tests/paper/test_design_tools.py`,
    `test_integrity_tools.py`, `test_pdf_audit.py`, `test_intro_audit.py`, `test_symbol_map.py`, `test_figure_text.py`, `test_operation_figures.py`, `test_emphasis.py`; `python tests/venue/test_style_match.py`;
    `python tests/model-paper/test_model_tools.py`; and, if you touched the
    Lean audit and have Lean installed, `python tests/research-os/lean_e2e.py`.

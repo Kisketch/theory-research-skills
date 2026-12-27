@@ -63,6 +63,7 @@ sh(*KEEP, "run", "--name", "partial-sums", "--seed", "1000", "--", py, "code/par
 print("  run.json: " + ", ".join(f"{k}={v}" for k, v in json.loads(
     (dest / "runs/RUN001-partial-sums/run.json").read_text()).items() if k in ("command", "seed", "exit_code", "python")))
 sh(*LOG, "step", "open", "S01", "--title", "Bound", "--goal", "S_N < 2 for all N", quiet=True)
+sh(py, T / "survey.py", "step", "S01", "--not-needed", "a demo of the folder rules, not research", quiet=True)
 sh(*LOG, "round", "open", "S01", "--goal", "bound the partial sums", quiet=True)
 sh(*LOG, "attempt", "S01.R01", "--method", "telescoping: 1/n^2 < 1/(n-1) - 1/n", "--result", "worked",
    "--evidence", "S_N < 1 + (1 - 1/N) < 2", "--artifact", "runs/RUN001-partial-sums/run.json", quiet=True)

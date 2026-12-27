@@ -35,6 +35,7 @@ for r in range(rounds):
         if step > 1:
             sh(T / "rlog.py", "step", "close", f"S{step - 1:02d}", "--outcome", "done")
         sh(T / "rlog.py", "step", "open", f"S{step:02d}", "--title", f"part {step}", "--goal", f"sub-goal {step}")
+        sh(T / "survey.py", "step", f"S{step:02d}", "--not-needed", "measurement fixture")
     sh(T / "rlog.py", "round", "open", f"S{step:02d}", "--goal", f"try route {r}")
     rid = f"S{step:02d}.R{r % 5 + 1:02d}"
     for k in range(3):

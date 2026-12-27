@@ -7,7 +7,8 @@
               [--instance-of C020]         # this claim is a special case of C020
     ledger.py add C009 --type literature --statement "..." --author agent-A \
               --source "Author Year, journal vol:pages, Theorem 2" --ref-id doi:10.xxxx/yyyy \
-              --standing peer-reviewed|formalized|preprint|announced [--ref-key bibkey] \
+              --standing formalized|peer-reviewed|checked|preprint|announced|dubious [--ref-key bibkey] \
+              [--formal-ref URL] [--checked-by "who re-checked it, where"] \
               [--spot "5/2*n**2 - 3*n @ n=3 == 19"]   # a value the source itself states; checked now and at promote
     ledger.py size C007 --size minor|moderate|significant|major --by red-team-x --why "compared with ..."
     ledger.py lock C007 [--why "..."]        # fix the statement before the proof starts (the first evidence,
@@ -50,7 +51,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _store as st  # noqa: E402
 
 LEVELS = ["V0", "V1", "V2", "V3", "V4", "V5"]
-STANDINGS = ("peer-reviewed", "formalized", "preprint", "announced")
+STANDINGS = ("formalized", "peer-reviewed", "checked", "preprint", "announced", "dubious")  # grades A-E: references/sources.md
 SIZES = ("minor", "moderate", "significant", "major")
 KIND_LEVEL = {"reference-check": "L", "self-check": "V1", "exact-check": "V2", "independent-method": "V2",
               "independent-implementation": "V2", "independent-review": "V2", "coverage-map": "V2",
@@ -350,12 +351,21 @@ def gate(root, C, cid):
             reasons.append(f"assumes unknown claim {d}")
         elif C[d]["status"] in ("refuted", "retracted"):
             reasons.append(f"assumes {d}, which is {C[d]['status']}")
+        elif C[d].get("standing") == "dubious":
+            reasons.append(f"assumes {d}, a dubious source: a lead at most, never an assumption (references/sources.md §3)")
     if pol.get("review", {}).get("lock_statements", True) and c.get("locked") and c["locked"]["shash"] != c["shash"]:
         reasons.append("the statement differs from the locked statement and no reviewed unlock explains it")
     if c.get("unlock"):
         reasons.append(f"an unlock ({c['unlock']['review']}) is open: restate the claim, or lock it again "
                        f"(`ledger.py lock {cid}`), before promoting")
     hard = [r for r in reasons if not r.startswith(("ignored evidence", "note:"))]
+    try:
+        import survey
+        nv = survey.novelty_reasons(root, c)
+        reasons += nv
+        hard += nv
+    except ImportError:
+        pass
     try:
         import plant
         hard_s, notes_s = plant.gate_reasons(root, c)
@@ -470,6 +480,8 @@ def main(argv=None):
     a.add_argument("--ref-id", help="literature: doi:..., arXiv:..., isbn:... or a publisher URL")
     a.add_argument("--ref-key", help="literature: the bibliography key the paper cites it with")
     a.add_argument("--spot", action="append", default=[], help="'EXPR @ n=3 == VALUE', a value the source states")
+    a.add_argument("--formal-ref", help="literature, formalized: where the formal proof files are")
+    a.add_argument("--checked-by", help="literature, checked: who re-checked it independently, where")
     z = sub.add_parser("size"); z.add_argument("id"); z.add_argument("--size", choices=SIZES, required=True)
     z.add_argument("--by", required=True); z.add_argument("--why", required=True)
     sd = sub.add_parser("standing"); sd.add_argument("id"); sd.add_argument("--standing", choices=STANDINGS, required=True)
@@ -532,7 +544,19 @@ def main(argv=None):
                 ok_, _, _, msg = spot_value(sp)
                 if not ok_:
                     die(f"spot check {sp!r} fails: {msg}")
+            if o.standing == "formalized" and not o.formal_ref:
+                die("--standing formalized needs --formal-ref: where the formal proof files are (repository URL "
+                    "and commit or tag); a paper that only says it was formalized is peer-reviewed or a preprint")
+            if o.standing == "checked" and not o.checked_by:
+                die("--standing checked needs --checked-by: who re-checked the result independently and where "
+                    "(a later paper, a reproduction, our own evidence id)")
+            if o.standing == "dubious":
+                print("note: a dubious source is never a basis: it can be promoted, assumed or depended on by "
+                      "nothing (references/sources.md §3); record it only to say why it was not used")
             rec.update(source=o.source, standing=o.standing, ref_id=o.ref_id, ref_key=o.ref_key, spots=o.spot)
+            for k in ("formal_ref", "checked_by"):
+                if getattr(o, k):
+                    rec[k] = getattr(o, k)
         if assumes:
             rec["assumes"] = assumes
         if gens:
