@@ -22,9 +22,10 @@
     rlog.py check                 # hash chain, missing fields, open rounds
     rlog.py calibration           # were the --expected predictions on attempts right?
 
-Attempts can carry --expected (the result you predicted before running it) and
---tag move:<name> (which approach it was: specialize, generalize, analogy ...);
-`kb.py stuck` uses both.
+Attempts can carry --expected (the result you predicted before running it),
+--tag move:<name> (which approach it was: specialize, generalize, analogy ...; `kb.py stuck` uses both) and
+--pattern "<short name of the reusable core>" (the same name each time the same method is used: at the
+third use an induction card is due, `generalize.py induce`, and the round cannot close without it).
 
 Source of truth: log/events.jsonl (hash-chained, never edited). The .md files
 are generated views; edit nothing by hand.
@@ -180,6 +181,17 @@ def cmd_round(a, root):
             die(f"{rid} has no attempts: record what was tried (even 'abandoned') before closing")
         if not a.summary or not a.next:
             die("--summary and --next are both required")
+        try:
+            import generalize
+            due = [(n, ids) for n, ids in generalize.induction_due(root) if any(x in mine for x in ids)]
+        except Exception:  # noqa: BLE001  never block a close because the check itself broke
+            due = []
+        if due:
+            n, ids = due[0]
+            die(f"{rid} used '{n}' {len(ids)} times ({', '.join(ids[:6])}) and no induction card covers it. "
+                f"Record one first (a few lines): `generalize.py induce --members {','.join(ids)} --name ... "
+                "--common ... --varies ... --general ... --known ... --check ... --result ...`, or "
+                "`--skip \"why they share no useful common form\"` (references/generalization.md §1)")
         st.append(log_path(root), {"kind": "round_close", "id": rid, "summary": a.summary, "next": a.next})
         _keep_snapshot(root)
         _state_card(root)
@@ -280,8 +292,17 @@ def cmd_attempt(a, root):
            "artifacts": _artifacts(root, a.artifact)}
     if a.origin:
         rec["origin"] = a.origin
+    if a.pattern:
+        rec["pattern"] = a.pattern
     st.append(log_path(root), rec)
     print(aid)
+    try:
+        import generalize
+        note = generalize.attempt_note(root, aid)
+        if note:
+            print(note)
+    except Exception as e:  # noqa: BLE001  the log must never fail because the check did
+        print(f"(induction check skipped: {e})")
     if not a.origin:
         print("hint: say where this idea came from next time with --origin (the paper's motivation remarks are built from it)")
     if a.result == "worked":
@@ -474,6 +495,7 @@ def main(argv=None):
     t.add_argument("--evidence"); t.add_argument("--revive-if"); t.add_argument("--artifact", action="append")
     t.add_argument("--tag", action="append"); t.add_argument("--expected", help="the result you predicted beforehand")
     t.add_argument("--origin", help="where the idea came from (analogy, special case, figure, failed attempt, reference)")
+    t.add_argument("--pattern", help="short name of the reusable core of the method, the same each time it is used")
     l = sub.add_parser("lesson"); l.add_argument("--from", dest="src", required=True); l.add_argument("--text", required=True)
     m = sub.add_parser("method"); m.add_argument("--from", dest="src", required=True); m.add_argument("--name", required=True)
     m.add_argument("--when", required=True); m.add_argument("--steps", required=True); m.add_argument("--limits")

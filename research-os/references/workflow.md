@@ -136,6 +136,9 @@ the `redteam` module (red team).
   (`goal.py pause --reason step-back`) and the human decides (`persistence.md` §3b).
 - **Time is capped.** `rlog.py` refuses rounds the bet has not been granted. A kill criterion that fires
   ends the bet the same round (`bets.py kill`). No bet passes `max_rounds_per_bet` (12) without the human.
+- **Repeats are induced at once.** The third use of one method, or three claims of one shape, makes a short
+  induction card due before the round can close (`generalization.md` §1): the common step, the parameter,
+  the general form, the closest known theorem, a cheap check.
 - **The synthesizer generalizes.** A third role, the methodology and command team (`synthesizer` subagent,
   `generalization.md`), does no small proofs. Every `review_every` rounds it reads all results,
   finds families of similar claims and repeated methods (`generalize.py candidates`), states the general

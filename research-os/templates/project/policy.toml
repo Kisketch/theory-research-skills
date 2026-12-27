@@ -132,7 +132,9 @@ max_rounds_without_progress = 8      # closed rounds with no step closed and no 
 review_every = 6        # rounds closed between synthesis reviews, and only if generalize.py finds a family or a repeat
 min_family = 3          # this many claims of the same shape form a family worth generalizing
 similarity = 0.5        # how alike two statements must be (shared words, parameters ignored)
-repeat_method = 3       # the same method used this many times (in more than one round) should become a lemma or tool
+repeat_method = 3       # the same method used this many times should become a lemma or tool (synthesis)
+induce_at = 3           # the use of one method (same --pattern or similar --method) that makes an induction card due
+method_similarity = 0.6 # how alike two --method texts must be to count as one method (parameters ignored)
 
 [review]
 # When fresh-context reviews run (references/review.md). The gate above is unchanged: every kind it requires

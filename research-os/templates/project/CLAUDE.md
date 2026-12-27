@@ -119,15 +119,17 @@ Full rules: `references/roles.md` and `modules/redteam/GUIDE.md` in the research
 9. Before the plan is adopted (P2) and before a draft is shared (P8), ask the red team for a review
    (`redteam/RT###-plan.md`, `redteam/RT###-paper.md`) and answer each objection.
 
-## D3. Generalize: the synthesizer's job
+## D3. Generalize: induction at the third use, synthesis at milestones
 
-1. When `rlog.py` says a synthesis review is due, or `generalize.py candidates` lists a family of similar
-   results or a repeated method, hand the work to the `synthesizer` subagent (`.claude/agents/synthesizer.md`).
-   The agents doing proofs do not stop to generalize; the synthesizer does.
-2. A general claim is added with `ledger.py add ... --generalizes C###,C###` and proved like any claim. Once
-   it is verified, prove the instances from it (`--instance-of C###`) and cite it instead of re-proving cases.
-3. MUST NOT run the same laborious method a third time on a new case without first checking
-   `generalize.py candidates` and the methods in `methodology/HANDBOOK.md`.
+1. Give each attempt `--pattern "<short name of its reusable core>"`, the same name each time. When
+   `rlog.py` says INDUCTION due (a method used three times, or three claims of one shape), stop and record
+   one card before the next use: `generalize.py induce` (common step, what varies, the general form, the
+   closest known theorem or the search, a cheap check). A few lines, no subagent (`references/generalization.md` §1).
+2. A general statement from a card is an open claim (`ledger.py add ... --generalizes C###,C###`), checked
+   cheaply first, then proved like any claim. Once verified, prove the instances from it (`--instance-of C###`)
+   and cite it instead of re-proving cases. A general method goes in as a template (`--when`, `--steps`).
+3. When `rlog.py` says a synthesis review is due, hand the work to the `synthesizer` subagent
+   (`.claude/agents/synthesizer.md`).
 
 ## D4. Cite and claim honestly
 

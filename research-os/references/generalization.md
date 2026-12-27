@@ -4,17 +4,41 @@
 
 ## The failure this prevents
 
-An agent proving things one instance at a time reaches a local result (call it a second-level conclusion:
-true, checked, and too narrow to reuse) and stops there. The next step needs the same fact for a slightly
-different case, and the agent proves it again from scratch, with the most laborious method, because
-nothing general was ever written down. After twenty rounds the project holds twenty special cases and no
-lemma.
+An agent is good at running the same derivation again and again, and that is exactly what goes wrong: it
+proves the case n = 3, then n = 4, then characteristic 2, each from scratch with the most laborious method,
+and never asks what the cases have in common. After twenty rounds the project holds twenty special cases,
+no lemma, and possibly a general theorem nobody noticed. Two mechanisms stop this, one small and immediate,
+one at milestones.
 
-Generalizing is a separate job, done by a separate role: the **synthesizer** (the methodology and
-command team). The agents doing proofs keep proving; the synthesizer reads across all of their results
-and lifts them.
+## 1. Induction: done by the agent at the third use (cheap, triggered, not a loop)
 
-## The loop
+**Trigger.** `rlog.py attempt` counts uses of one method: the same `--pattern` name, or `--method` texts
+that match once numbers and one-letter names are erased (policy `[generalize]` `method_similarity`), in
+one round or several. Use 2 prints one line: write in `--lesson` what differs. Use 3 (`induce_at`), or three
+ledger claims of the same shape, makes an induction card due: `state.py start` lists it and `round close`
+refuses the round until the card exists. Nothing else triggers it, so it costs one card per method, not one
+per step. Once a card covers a method, later uses reuse it and are not counted again.
+
+**The card** (`generalize.py induce`, a few lines, no subagent, no review):
+
+| Field | Write |
+|---|---|
+| `--common` | What every member actually does, in one sentence: the step that repeats, not the topic |
+| `--varies` | What changes from member to member: that is the parameter |
+| `--general` | The statement or procedure with the varying part as an explicit parameter and range. If the members produce numbers or formulas, put them side by side as a function of the parameter: one closed form across all members is a candidate theorem |
+| `--known` | Is it already known? The closest known general theorem with its source, or the search that found none (`kb.py prior`, a literature query). If a known theorem gives the family, cite it: the members are corollaries and the method stops being re-derived |
+| `--check`, `--result` | A cheap test of the general form before any proof: the next value of the parameter outside the family, small cases, a random search (pass, fail, untested). A fail narrows the statement; record a new card |
+| `--claim` | For a general statement: an open ledger claim (`ledger.py add C### --type lemma --generalizes ...`). `generalize.py status` lists these universal candidates with their checks until they are proved or broken |
+| `--when`, `--steps` | For a general method: a reusable template, filed in `log/methods.md`; the librarian distils it into the methodology through the usual write chain |
+
+`--skip` with a reason of 8 words or more closes a card when the members really share no useful common
+form. The card goes in `ideas/induction/I###.md`; `kb.py search` finds it.
+
+## 2. Synthesis: the milestone pass
+
+Generalizing across all results is a separate job, done by a separate role: the **synthesizer** (the
+methodology and command team), every `review_every` closed rounds and only when there is something to lift.
+It reads the cards, the families and the results together and lifts them. Its loop:
 
 1. **Find families.** `generalize.py candidates` groups claims whose statements have the same shape once
    numbers and one-letter parameters are erased, and attempts that ran the same method in more than one
@@ -43,6 +67,7 @@ and lifts them.
 
 ## Cadence and enforcement
 
+- `rlog.py attempt` and `round close` enforce the induction card (§1).
 - `rlog.py` reminds you when `review_every` rounds (policy.toml `[generalize]`, default 6) have closed
   since the last synthesis review and `generalize.py` finds an uncovered family or a repeated method; with
   nothing to generalize no review is due. Hand the work to the `synthesizer` subagent.

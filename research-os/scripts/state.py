@@ -183,6 +183,8 @@ def card(root) -> str:
         due, n = generalize.due(root)
         if due:
             B.append(f"synthesis review due ({n} rounds since the last): synthesizer subagent")
+        for name, ids in generalize.induction_due(root)[:3]:
+            B.append(f"induction due: '{name[:40]}' ({len(ids)} uses or claims, {', '.join(ids[:4])}): generalize.py induce")
     except Exception:  # noqa: BLE001
         pass
     try:

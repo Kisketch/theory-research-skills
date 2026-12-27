@@ -163,13 +163,58 @@ All 69 branches are closed. % count: python tools/research-os/ledger.py count --
            "FAMILY C10, C11, C12" in out and "C13" not in out.split("FAMILY")[1].split("\n")[0], out)
     run(p, R, "step", "open", "S01", "--title", "t", "--goal", "g")
     run(p, R.parent / "survey.py", "step", "S01", "--not-needed", "test fixture")
+    closes, notes = [], []
     for i in range(1, 7):
         run(p, R, "round", "open", "S01", "--goal", f"case {i}")
         for j in range(2):
-            run(p, R, "attempt", f"S01.R0{i}", "--method", f"Gaussian elimination over GF({i+j}) on the 9x9 system",
-                "--result", "failed", "--why", "rank too high for this field", "--lesson", "the field matters")
+            notes.append(run(p, R, "attempt", f"S01.R0{i}", "--method", f"Gaussian elimination over GF({i+j}) on the 9x9 system",
+                             "--result", "failed", "--why", "rank too high for this field", "--lesson", "the field matters")[1])
         rc, out = run(p, R, "round", "close", f"S01.R0{i}", "--summary", "s", "--next", "n")
+        closes.append((rc, out))
+        if i == 2:
+            expect("induction: the second use of a reworded method gets a one-line note", "note: same method as" in notes[1], notes[1])
+            expect("induction: the third use says a card is due", "INDUCTION due" in notes[2], notes[2])
+            expect("induction: round close waits for the card", rc != 0 and "generalize.py induce" in out, out)
+            ids = "S01.R01.A1,S01.R01.A2,S01.R02.A1,S01.R02.A2"
+            rc, out = run(p, G, "induce", "--members", ids, "--name", "elimination over GF(q)", "--common", "c",
+                          "--varies", "q", "--general", "g", "--known", "none", "--check", "c", "--result", "pass")
+            expect("induction: --known must name a theorem or the search", rc != 0 and "--known" in out, out)
+            rc, out = run(p, G, "induce", "--members", ids, "--skip", "too short")
+            expect("induction: --skip needs a reason", rc != 0 and "8 words" in out, out)
+            rc, out = run(p, G, "induce", "--members", ids, "--name", "elimination over GF(q)",
+                          "--common", "the same 9x9 linear system reduced over a prime field",
+                          "--varies", "the field size q", "--general", "rank of the 9x9 system over GF(q) for all q",
+                          "--known", "searched kb.py prior 'rank over finite fields': nothing general",
+                          "--check", "q = 2..13 by script", "--result", "pass",
+                          "--when", "a linear system is solved field by field", "--steps", "parametrise q; reduce once")
+            expect("induction: a card is recorded with a method template", rc == 0 and "I001" in out
+                   and (p / "ideas/induction/I001.md").exists(), out)
+            rc, out = run(p, R, "round", "close", "S01.R02", "--summary", "s", "--next", "n")
+            expect("induction: after the card the round closes", rc == 0, out)
+    expect("induction: later uses of an inducted method are not nagged",
+           all(rc == 0 for rc, _ in closes[2:]) and "INDUCTION" not in "".join(notes[4:]), "".join(notes[4:]))
+    out = closes[-1][1]
     expect("rlog reminds about a synthesis review after 6 closed rounds when there is a family", "synthesis:" in out, out)
+    run(p, R, "render")
+    expect("induction: the method template lands in log/methods.md", "elimination over GF(q)" in (p / "log/methods.md").read_text())
+    rc, out = run(p, R, "round", "open", "S01", "--goal", "same round twice")
+    for k in range(3):
+        rc, out = run(p, R, "attempt", "S01.R07", "--method", f"blow up at point {k}", "--pattern", "Blow-up at a point",
+                      "--result", "failed", "--why", "w", "--lesson", "l")
+    expect("induction: three uses of one --pattern inside one round count", "INDUCTION due: 'blow up at a point'" in out, out)
+    rc, out = run(p, T / "state.py", "start")
+    expect("induction: state.py start lists the due card", "induction due" in out, out)
+    run(p, L, "add", "C30", "--type", "lemma", "--author", "A", "--statement", "blow-ups at any point keep the rank")
+    run(p, G, "induce", "--members", "S01.R07.A1,S01.R07.A2,S01.R07.A3", "--name", "blow-up at a point",
+        "--common", "each attempt blows up one point and recomputes", "--varies", "the point", "--general", "C30",
+        "--known", "none found: kb.py prior blow-up rank", "--check", "five random points", "--result", "untested",
+        "--claim", "C30")
+    rc, out = run(p, G, "status")
+    expect("induction: status lists the universal candidate and its check", "universal candidate C30" in out and "untested" in out, out)
+    rc, out = run(p, T / "kb.py", "search", "blow")
+    expect("induction: kb search finds the card", "I002" in out, out)
+    rc, out = run(p, R, "round", "close", "S01.R07", "--summary", "s", "--next", "n")
+    expect("induction: the round closes once the pattern has a card", rc == 0, out)
     rc, out = run(p, G, "candidates")
     expect("candidates reports a method repeated across rounds", "REPEATED METHOD" in out, out)
     rc, out = run(p, L, "add", "C20", "--type", "lemma", "--author", "synthesizer-1", "--generalizes", "C10,C11,C99",

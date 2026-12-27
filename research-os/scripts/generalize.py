@@ -3,9 +3,10 @@
 
 The agents that prove things tend to stop at the instance in front of them: one lemma for n = 3, another
 for n = 4, a third for characteristic 2, each proved again from scratch with the most laborious method.
-This script finds those families and keeps a record of the synthesis work that lifts them into one
-statement. The synthesis is done by the synthesizer (the methodology team, `.claude/agents/synthesizer.md`),
-not by the agents doing the small proofs.
+This script finds those families and keeps two records. Induction is done by the agent doing the work, at
+once: when one method (same --pattern, or a similar --method text, in one round or several) is used a third
+time, `rlog.py` asks for one short induction card and `round close` waits for it. Synthesis is the milestone
+pass of the synthesizer (`.claude/agents/synthesizer.md`) across all results.
 
     generalize.py candidates [--min 3]     # families of similar claims with no general claim covering them,
                                            # and methods that were run again and again
@@ -13,6 +14,11 @@ not by the agents doing the small proofs.
     generalize.py review --by synthesizer-<session> --report ideas/synthesis/SR003.md \
                          --proposed C020,C021 [--none-because "..."]   # record a synthesis review
     generalize.py due                      # exit 0 and print a reminder when a review is due
+    generalize.py induce --members S03.R01.A2,S03.R02.A1,S04.R01.A3 --name "rank drop under restriction" \
+        --common "..." --varies "..." --general "..." --known "closest known general theorem, or the search" \
+        --check "cheap test of the general form" --result pass|fail|untested [--claim C020] \
+        [--when "..." --steps "..."]       # one induction card; --steps also files a method template
+    generalize.py induce --members ... --skip "why these share no useful common form (8 words or more)"
 
 A general claim is an ordinary ledger claim added with `ledger.py add ... --generalizes C003,C007,C012`;
 an instance proved from it is added with `--instance-of C020`. The gate is unchanged: a generalization is a
@@ -28,7 +34,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _store as st  # noqa: E402
 
-DEFAULTS = {"review_every": 4, "min_family": 3, "similarity": 0.5, "repeat_method": 3}
+DEFAULTS = {"review_every": 6, "min_family": 3, "similarity": 0.5, "repeat_method": 3,
+            "induce_at": 3, "method_similarity": 0.6, "min_method_words": 3}
 STOP = set("a an the of for and or in on to is are be with that this each every all any by as at from it its "
            "if then there exists has have no not over under than".split())
 
@@ -92,13 +99,76 @@ def load(root):
     return ledger.claims(root), st.read(root / "log" / "events.jsonl")
 
 
-def method_repeats(events, n):
-    by = {}
-    for e in events:
-        if e["kind"] == "attempt":
-            key = " ".join(shape(e.get("method", ""))[:12])
-            by.setdefault(key, []).append(e["id"])
-    return [(k, v) for k, v in by.items() if k and len(v) >= n and len({i.rsplit(".", 1)[0] for i in v}) >= 2]
+def _pattern(e):
+    return " ".join(re.findall(r"\w+", (e.get("pattern") or "").lower()))
+
+
+def method_groups(events, pol):
+    """Attempts that used one method: the same --pattern, or --method texts alike once parameters are erased
+    (Jaccard >= method_similarity on at least min_method_words words). Inside one round counts too."""
+    att = [e for e in events if e["kind"] == "attempt"]
+    named, loose = {}, []
+    for e in att:
+        if _pattern(e):
+            named.setdefault(_pattern(e), []).append(e["id"])
+        elif len(set(shape(e.get("method", "")))) >= pol["min_method_words"]:
+            loose.append((e["id"], shape(e["method"])))
+    groups = [(k, v) for k, v in named.items()]
+    for f in families(loose, pol["method_similarity"], 2):
+        groups.append((" ".join(dict(loose)[f[0]][:8]), f))
+    return groups
+
+
+def inductions(events):
+    return [e for e in events if e["kind"] == "induction"]
+
+
+def induction_due(root, events=None, claims=None):
+    """[(name, ids)] for every method used induce_at times, and every family of claims of one shape, that no
+    induction card (or general claim) covers yet. Once a card covers some members, later uses reuse it."""
+    pol = policy(root)
+    if events is None or claims is None:
+        claims, events = load(root)
+    done = {x for e in inductions(events) for x in e.get("members", [])}
+    names = {_pattern({"pattern": e.get("name")}) for e in inductions(events)}
+    out = []
+    for name, ids in method_groups(events, pol):
+        if name in names or any(x in done for x in ids):   # inducted once: later uses reuse its card
+            continue
+        if len(ids) >= pol["induce_at"]:
+            out.append((name, ids))
+    cov = covered(claims)
+    pool = [(c["id"], shape(c["statement"])) for c in claims.values()
+            if c["type"] not in ("literature", "numerical") and c["status"] not in ("refuted", "retracted")
+            and not c.get("generalizes")]
+    for f in families(pool, pol["similarity"], pol["min_family"]):
+        left = [x for x in f if x not in cov]
+        if len(left) >= pol["min_family"] and not any(x in done for x in f):
+            out.append(("claims " + ",".join(f[:3]), left))
+    return out
+
+
+def method_repeats(events, n, pol=None):
+    pol = {**DEFAULTS, **(pol or {})}
+    return [(k, v) for k, v in method_groups(events, pol) if len(v) >= n]
+
+
+def attempt_note(root, aid):
+    """One line after `rlog.py attempt`: the second use of a method, or an induction that is now due."""
+    pol = policy(root)
+    C, events = load(root)
+    for name, left in induction_due(root, events, C):
+        if aid in left:
+            return (f"INDUCTION due: '{name}' used {len(left)} times ({', '.join(left[:6])}). Before the next use, "
+                    "one short card: `generalize.py induce --members " + ",".join(left) + " --name ... --common ... "
+                    "--varies ... --general ... --known ... --check ... --result ...` (or --skip with a reason). "
+                    "references/generalization.md §1. `round close` waits for it.")
+    for name, ids in method_groups(events, pol):
+        if aid in ids and len(ids) == pol["induce_at"] - 1:
+            other = [x for x in ids if x != aid]
+            return (f"note: same method as {', '.join(other)}. Write in --lesson what differs between them; "
+                    f"use #{pol['induce_at']} asks for an induction card.")
+    return ""
 
 
 def cmd_candidates(a, root):
@@ -116,7 +186,9 @@ def cmd_candidates(a, root):
             print(f"    {x} [{C[x]['status']}] {C[x]['statement'][:90]}")
         print("    try: state the common pattern with the varying part as a parameter, then "
               f"`ledger.py add C### --type lemma --generalizes {','.join(f)} --statement ...`")
-    reps = method_repeats(events, pol["repeat_method"])
+    reps = method_repeats(events, pol["repeat_method"], pol)
+    for name, left in induction_due(root, events, C):
+        print(f"INDUCTION due: '{name}' ({', '.join(left[:6])}): `generalize.py induce --members {','.join(left)} ...`")
     for k, ids in reps:
         print(f"REPEATED METHOD in {len(ids)} attempts ({', '.join(ids[:6])}{'...' if len(ids) > 6 else ''}): "
               f"'{k}'. Write it once as a lemma or a tool (kb.py add method) and cite it")
@@ -140,6 +212,15 @@ def cmd_status(a, root):
     inst = [c for c in C.values() if c.get("instance_of")]
     for c in inst:
         print(f"{c['id']} is an instance of {c['instance_of']}")
+    _, events = load(root)
+    for e in inductions(events):
+        if e.get("skip"):
+            continue
+        c = C.get(e.get("claim") or "")
+        tail = f" -> {c['id']} [{c['status']}]" if c else (" -> method template" if e.get("method") else "")
+        print(f"{e['id']} {e['name']}: check {e['result']}{tail}; known: {e['known'][:70]}")
+        if c and c["status"] not in ("verified", "refuted", "retracted"):
+            print(f"    universal candidate {c['id']}: prove it, or break it just outside {', '.join(e['members'][:3])}")
     return 0
 
 
@@ -172,6 +253,56 @@ def cmd_review(a, root):
     return 0
 
 
+def cmd_induce(a, root):
+    C, events = load(root)
+    ids = {e.get("id") for e in events if e.get("id")} | set(C)
+    mem = [x for x in a.members.split(",") if x]
+    bad = [x for x in mem if x not in ids]
+    if len(mem) < 2 or bad:
+        sys.exit(f"generalize: --members needs two or more attempt or claim ids ({', '.join(bad) or 'too few'})")
+    n = 1 + len(inductions(events))
+    rec = {"kind": "induction", "id": f"I{n:03d}", "members": mem, "name": a.name or ""}
+    if a.skip:
+        if len(a.skip.split()) < 8:
+            sys.exit("generalize: --skip needs a reason of 8 words or more: why these share no useful common form")
+        rec["skip"] = a.skip
+    else:
+        miss = [f"--{k}" for k in ("name", "common", "varies", "general", "known", "check", "result") if not getattr(a, k)]
+        if miss:
+            sys.exit("generalize: an induction card needs " + ", ".join(miss))
+        if len(a.known.split()) < 4:
+            sys.exit("generalize: --known: name the closest known general theorem with its source, or the search "
+                     "that found none (kb.py prior, a literature query). A known theorem makes the family a corollary")
+        if a.claim and a.claim not in C:
+            sys.exit(f"generalize: {a.claim} is not in the ledger: `ledger.py add {a.claim} --type lemma "
+                     f"--generalizes ...` first")
+        if bool(a.when) != bool(a.steps):
+            sys.exit("generalize: a method template needs both --when and --steps")
+        rec.update(common=a.common, varies=a.varies, general=a.general, known=a.known, check=a.check,
+                   result=a.result, claim=a.claim or "", method=bool(a.steps))
+    st.append(root / "log" / "events.jsonl", rec)
+    if a.steps:
+        m = 1 + sum(1 for e in events if e["kind"] == "method")
+        st.append(root / "log" / "events.jsonl", {"kind": "method", "id": f"M{m:03d}", "from": rec["id"],
+                                                  "name": a.name, "when": a.when, "steps": a.steps,
+                                                  "limits": a.limits or ""})
+    card = root / "ideas" / "induction" / f"{rec['id']}.md"
+    card.parent.mkdir(parents=True, exist_ok=True)
+    body = [f"# {rec['id']} {rec['name']}", "", "Members: " + ", ".join(mem), ""]
+    body += [f"Skipped: {a.skip}"] if a.skip else [
+        f"- Common: {a.common}", f"- Varies: {a.varies}", f"- General form: {a.general}", f"- Known: {a.known}",
+        f"- Check ({a.result}): {a.check}"] + ([f"- Claim: {a.claim}"] if a.claim else []) + (
+        [f"- Method: when {a.when}; steps {a.steps}"] if a.steps else [])
+    card.write_text("\n".join(body) + "\n", encoding="utf-8")
+    print(f"{rec['id']} recorded ({card.relative_to(root)})")
+    if not a.skip and a.result == "fail":
+        print("the general form failed its check: narrow it (the failure says how) and record a new card")
+    if not a.skip and not a.claim and not a.steps:
+        print("hint: a general statement goes into the ledger (`ledger.py add C### --type lemma --generalizes ...`),"
+              " a general method into a template (--when, --steps)")
+    return 0
+
+
 def found(root):
     """(uncovered families, repeated methods): what a synthesis review would have to work on."""
     pol = policy(root)
@@ -181,7 +312,7 @@ def found(root):
             if c["type"] not in ("literature", "numerical") and c["status"] not in ("refuted", "retracted")
             and not c.get("generalizes")]
     fams = [f for f in families(pool, pol["similarity"], pol["min_family"]) if not all(x in cov for x in f)]
-    return fams, method_repeats(events, pol["repeat_method"])
+    return fams, method_repeats(events, pol["repeat_method"], pol)
 
 
 def due(root):
@@ -216,9 +347,14 @@ def main(argv=None):
     r = sub.add_parser("review"); r.add_argument("--by", required=True); r.add_argument("--report", required=True)
     r.add_argument("--proposed"); r.add_argument("--none-because")
     sub.add_parser("due")
+    i = sub.add_parser("induce"); i.add_argument("--members", required=True); i.add_argument("--name")
+    for k in ("common", "varies", "general", "known", "check", "claim", "when", "steps", "limits", "skip"):
+        i.add_argument(f"--{k}")
+    i.add_argument("--result", choices=["pass", "fail", "untested"])
     a = ap.parse_args(argv)
     root = Path(a.root).resolve() if a.root else st.find_root()
-    return {"candidates": cmd_candidates, "status": cmd_status, "review": cmd_review, "due": cmd_due}[a.cmd](a, root)
+    return {"candidates": cmd_candidates, "status": cmd_status, "review": cmd_review, "due": cmd_due,
+            "induce": cmd_induce}[a.cmd](a, root)
 
 
 if __name__ == "__main__":

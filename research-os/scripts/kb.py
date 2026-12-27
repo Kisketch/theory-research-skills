@@ -375,6 +375,9 @@ def _docs(root, include_library=False):
             docs.append(("log", ev["id"], f"attempt:{ev['result']}", ev["method"],
                          " ".join([ev["method"], ev.get("why", ""), ev.get("lesson", ""), ev.get("revive_if", ""),
                                    ev.get("evidence", ""), " ".join(ev.get("tags", []))])))
+        elif ev["kind"] == "induction" and not ev.get("skip"):
+            docs.append(("log", ev["id"], "induction", ev.get("name"),
+                         " ".join(str(ev.get(k, "")) for k in ("name", "common", "varies", "general", "known"))))
         elif ev["kind"] in ("method", "lesson"):
             docs.append(("log", ev["id"], ev["kind"], ev.get("name") or ev.get("text"),
                          " ".join(str(ev.get(k, "")) for k in ("name", "when", "steps", "limits", "text"))))
@@ -518,6 +521,8 @@ def pending(root):
             continue
         if ev["kind"] == "attempt" and ev["result"] != "inconclusive":
             items.append((i, f"attempt [{ev['result']}]", ev["method"]))
+        elif ev["kind"] == "induction" and not ev.get("skip"):
+            items.append((i, "induction", f"{ev.get('name')}: {ev.get('general', '')}"))
         elif ev["kind"] in ("method", "lesson"):
             items.append((i, ev["kind"], ev.get("name") or ev.get("text")))
     for c in ledger_claims(root).values():

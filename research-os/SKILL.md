@@ -69,7 +69,7 @@ Phases are not a line: when P6 finds a problem, go back to P3-P5. New papers: `w
 ```bash
 python $R/rlog.py round open S03 --goal "..." --hypothesis "mode + why this route"   # prints a brief
 python $R/rlog.py attempt S03.R02 --method "..." --expected worked --origin "..." \
-       --result failed --why "root cause" --lesson "what this teaches"
+       --result failed --why "root cause" --lesson "what this teaches" --pattern "core"
 python $R/rlog.py round close S03.R02 --summary "what changed, what surprised, is the plan right" --next "..."
 ```
 
