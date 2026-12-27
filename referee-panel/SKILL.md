@@ -53,6 +53,7 @@ python $P/rp.py status               # where the review is, at any time
 | `statement` | always | the statements themselves: small and edge cases, counterexamples, abstract vs theorem |
 | `computation` | code or data in the submission | numbers, tables, code, statistics, experiments, units and limits in physics |
 | `formal` | Lean / Coq / Isabelle files | whether the formal statement is the paper's statement, and is really proved (`lean_scan.py`) |
+| `artifact` | code, data or formal files | layout and reproduction: each key piece found from the README, one documented command, pinned versions, an archived copy (`artifact_check.py`, rating 1-5) |
 | `patent` | `--kind patent` | support, enablement, definiteness, novelty of the claims, whether the mechanism works |
 | `novelty` | after the gate | is it new, is it at the venue's bar (rating 1-5) |
 | `presentation` | after the gate | figures, line of thought, examples, notation, layout (rating 1-5) |

@@ -20,6 +20,7 @@ soundness = 40
 formal = 15                # only when the submission has formal files
 significance = 25          # novelty seat rating 1-5
 presentation = 20          # presentation seat rating 1-5
+artifact = 10              # artifact seat rating 1-5 (only when the submission has code, data or formal files)
 per_major = 12             # taken off soundness for each confirmed major point
 per_disputed_major = 6
 cap_with_major = 59        # a submission with a confirmed major point is never above this

@@ -35,10 +35,11 @@ HERE = Path(__file__).resolve().parent
 SKILL = HERE.parent
 SEVERITIES = ("fatal", "major", "minor", "presentation")
 TYPES = ("logic", "statement", "computation", "data", "physics", "experiment", "formal", "citation",
-         "novelty", "patent", "presentation")
+         "novelty", "patent", "artifact", "presentation")
 # types that are about how the work reads, never about whether it holds
 READING_TYPES = ("presentation",)
-SOUNDNESS_SEATS = ("proof", "statement", "computation", "formal", "patent")
+SOUNDNESS_SEATS = ("proof", "statement", "computation", "formal", "artifact", "patent")
+RATED_SEATS = ("artifact", "novelty", "presentation")   # seats that give `rating: 1-5`
 DESIGN_SEATS = ("novelty", "presentation")
 ALL_SEATS = SOUNDNESS_SEATS + DESIGN_SEATS
 # who checks whose fatal and major findings (first competent seat that is in the panel and is not the finder)
@@ -48,6 +49,7 @@ VERIFIER_ORDER = {
     "computation": ("statement", "proof"),
     "formal": ("proof", "statement"),
     "patent": ("proof", "statement", "computation"),
+    "artifact": ("computation", "formal", "proof"),
     "novelty": ("statement", "proof"),
     "presentation": ("proof",),
 }
@@ -216,8 +218,8 @@ def check_report(d: Path, seat: str, cfg: dict) -> tuple[list[str], dict, list[d
     conf = head.get("confidence", "")
     if conf and not re.fullmatch(r"[1-5]", conf.split()[0] if conf else ""):
         errs.append(f"{seat}: confidence must be 1-5")
-    if seat in DESIGN_SEATS and not re.fullmatch(r"[1-5]", (head.get("rating") or "x").split()[0]):
-        errs.append(f"{seat}: a design seat gives `rating: 1-5`")
+    if seat in RATED_SEATS and not re.fullmatch(r"[1-5]", (head.get("rating") or "x").split()[0]):
+        errs.append(f"{seat}: this seat gives `rating: 1-5`")
     counts = {s: 0 for s in SEVERITIES}
     for f in finds:
         fid = f"{seat}-{f['_id']}"
@@ -251,6 +253,9 @@ def check_report(d: Path, seat: str, cfg: dict) -> tuple[list[str], dict, list[d
                 errs.append(f"{fid}: reads like a wording point; a {sev} finding is about whether a claim holds "
                             "(if the wording makes the statement mean something false, say so in "
                             "`meaning_changes:`)")
+        if sev == "fatal" and (seat == "artifact" or typ == "artifact"):
+            errs.append(f"{fid}: a materials point is at most major; if running the materials shows a result is "
+                        "wrong, that is a fatal point for the computation or formal seat (say so in `aside:`)")
         if sev == "fatal":
             hl = headline_ids(d)
             used = {c for c in re.split(r"[,\s]+", cl) if c}
@@ -278,8 +283,11 @@ def detect_seats(files: list[Path], kind: str) -> list[str]:
     exts = {p.suffix for p in files}
     if exts & CODE_EXT or any(p.suffix in DATA_EXT and p.name not in ("README.txt",) for p in files):
         seats.append("computation")
-    if ".lean" in exts or any(p.suffix in (".v", ".thy", ".agda") for p in files):
+    formal = ".lean" in exts or any(p.suffix in (".v", ".thy", ".agda") for p in files)
+    if formal:
         seats.append("formal")
+    if "computation" in seats or formal:
+        seats.append("artifact")
     if kind == "patent":
         seats.append("patent")
     return seats + ["novelty", "presentation"]
@@ -452,6 +460,8 @@ def cmd_brief(a) -> None:
     if seat == "statement":
         lines.append("First compare claims.json with the paper: a misquoted statement, a wrong headline mark or a "
                      "promised result missing from the map goes in one header line `aside: MAP: <what to fix>`.")
+    if seat == "artifact":
+        lines.append(f"Start with: python {HERE / 'artifact_check.py'} --dir {d}   (layout, claim map, pins, one command)")
     if seat == "formal":
         lines.append(f"Start with: python {HERE / 'lean_scan.py'} --dir {d}   (static scan and claim-to-Lean table)")
     if seat == "presentation":
@@ -777,6 +787,10 @@ def cmd_verdict(a) -> None:
             parts["significance"] = [round(w_n * rn / 5), w_n]
         if rpz is not None:
             parts["presentation"] = [round(w_p * rpz / 5), w_p]
+        ra = rating(d, "artifact")
+        if "artifact" in seats and ra is not None:
+            w_a = sc.get("artifact", 10)
+            parts["materials"] = [round(w_a * ra / 5), w_a]
         got, out_of = sum(x[0] for x in parts.values()), sum(x[1] for x in parts.values())
         score = round(100 * got / out_of) if out_of else None
         design_done = rn is not None and rpz is not None
@@ -828,6 +842,7 @@ L = {
                          "major-revision": "大修", "minor-revision": "小修", "accept": "接收",
                          "pending-design-panel": "理论通过，待设计评审",
                          "transfer": "理论成立，但不够 PRL 的广泛兴趣标准：建议转投 Physical Review 子刊"},
+           "artifact": "材料与复现（文件放置、能否一条命令复现）",
            "yes": "是", "no": "否", "na": "未评", "integrity": "诚信提示：投稿里有对审稿人或 AI 说话、或隐藏的文字",
            "vform": "按刊会评审表"},
     "en": {"title": "Referee report", "verdict": "Verdict", "score": "Score", "decision": "Decision",
@@ -845,6 +860,7 @@ L = {
                          "major-revision": "major revision", "minor-revision": "minor revision", "accept": "accept",
                          "pending-design-panel": "theory passes; design panel pending",
                          "transfer": "sound, but not of PRL's broad interest: transfer to a Physical Review journal"},
+           "artifact": "Materials and reproduction (layout, one-command reproduction)",
            "yes": "yes", "no": "no", "na": "not rated",
            "integrity": "Integrity flag: the submission contains text addressed to reviewers or AI, or hidden text",
            "vform": "Venue form"},
@@ -982,6 +998,18 @@ def cmd_report(a) -> None:
         out += [f"- {f['id']} [{f['severity']}, {f.get('status')}]: {first_line(f.get('issue') or f.get('breaks'))}"
                 for f in fr] or [t["none"]]
         out += [""]
+    if "artifact" in cfg["panel"]["seats"]:
+        out += [f"## {t['artifact']}", ""]
+        ra = rating(d, "artifact")
+        if ra is not None:
+            h_, _ = parse_blocks(seat_report(d, "artifact").read_text(encoding="utf-8"))
+            out += [f"**artifact** rating {ra}/5 — {first_line(h_.get('summary'))}", ""]
+        scan_ = d / "artifact_scan.md"
+        if scan_.exists():
+            out += [scan_.read_text(encoding="utf-8").strip(), ""]
+        ar = [f for f in F if f["seat"] == "artifact" and f.get("status") in ("confirmed", "disputed", "listed")]
+        out += [f"- {f['id']} [{f['severity']}, {f.get('status')}] ({f.get('location', '')}): "
+                f"{first_line(f.get('issue') or f.get('breaks'))}" for f in ar] + [""]
     mins = [f for f in F if f.get("status") == "listed" and f["severity"] == "minor"]
     out += [f"## {t['minor']}", ""]
     out += [f"- {f['id']} ({f.get('location', '')}): {first_line(f.get('issue'))}" for f in mins] or [t["none"]]

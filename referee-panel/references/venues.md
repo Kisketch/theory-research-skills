@@ -66,7 +66,8 @@ Validity and the logic of the conclusions as for PRL; the bar is a sound, useful
 - A good review is specific, substantiated and actionable, says what would change the score, and does not
   fixate on minor issues; open discussion of limitations is not penalised.
 - Computation seat: claims supported by theory or experiments; evaluation fair (baselines, tuning budget,
-  seeds); enough detail for an expert to reproduce.
+  seeds); enough detail for an expert to reproduce. Artifact seat: the 2025 call encourages code and data in
+  the supplementary ZIP (anonymised, up to 100 MB) and asks for a paper checklist on reproducibility.
 
 ## icml
 
@@ -99,7 +100,7 @@ charter). If the venue requires authors to disclose AI assistance, follow its ru
 
 ## Sources (read 2026-12)
 
-- NeurIPS 2025 Reviewer Guidelines (neurips.cc/Conferences/2025/ReviewerGuidelines)
+- NeurIPS 2025 Reviewer Guidelines (neurips.cc/Conferences/2025/ReviewerGuidelines); NeurIPS 2025 Call for Papers
 - ICML 2025 Reviewer Instructions (icml.cc/Conferences/2025/ReviewerInstructions)
 - ICLR 2025 Reviewer Guide (iclr.cc/Conferences/2025/ReviewerGuide); score ranges from ICLR 2025 public reviews
 - STOC 2025 Call for Papers (acm-stoc.org/stoc2025/cfp-stoc2025.html); FOCS 2025 Call for Papers

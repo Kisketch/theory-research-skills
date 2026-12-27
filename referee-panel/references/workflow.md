@@ -19,7 +19,8 @@ python <skill>/scripts/rp.py init <submission folder> --venue "<venue>" [--kind 
 It records the sha256 of every file (the report is tied to this version), picks the venue profile from
 `--venue` (`references/venues.md`; override with `--profile`), lists any text addressed to reviewers or AI,
 or hidden, in `integrity.md`, and picks the seats: proof and
-statement always; computation if there is code or data; formal if there are Lean/Coq/Isabelle files; patent
+statement always; computation if there is code or data; formal if there are Lean/Coq/Isabelle files; artifact (materials and
+reproduction) with either; patent
 for `--kind patent`; novelty and presentation after the gate. Ask the author for the venue if it is not
 given: the bar depends on it. Edit `panel.toml` if a seat is not needed.
 

@@ -257,6 +257,7 @@ with tempfile.TemporaryDirectory() as tmp:
     report(d6, "proof", stmt + gap)
     report(d6, "statement", "")
     report(d6, "formal", "")
+    report(d6, "artifact", "", "rating: 2\n")
     run(P / "rp.py", "--dir", d6, "xexam", "plan")
     for fid in ("proof-F1", "proof-F2"):
         answer(d6, fid, "verifier", "confirm", "severity_suggested: major\n")
@@ -293,6 +294,43 @@ with tempfile.TemporaryDirectory() as tmp:
     v8 = json.loads((d8 / "verdict.json").read_text())
     expect("PRL: sound, significance below its bar -> transfer to a Physical Review journal",
            v8["decision"] == "transfer" and "transfer to a Physical Review journal" in (d8 / "REPORT.md").read_text(), v8)
+
+    # --- materials and reproduction: the artifact seat and its scan
+    expect("a submission with code, data or formal files gets the artifact seat",
+           "artifact" in json.dumps(rp.detect_seats([Path("a.lean")], "paper")), rp.detect_seats([Path("a.lean")], "paper"))
+    rc, out = run(P / "artifact_check.py", "--dir", d3)
+    expect("artifact_check finds what the Lean example lacks: README, toolchain, manifest, lakefile",
+           all(x in out for x in ("MISSING A1 top-level README", "MISSING A4 Lean toolchain pinned",
+                                  "MISSING A4 Mathlib and dependencies pinned", "MISSING A4 Lean project file")), out)
+    good = Path(tmp) / "good"
+    (good / "formal" / "Mantel").mkdir(parents=True)
+    (good / "code").mkdir(); (good / "results").mkdir()
+    (good / "formal" / "lean-toolchain").write_text("leanprover/lean4:v4.37.1\n")
+    (good / "formal" / "lakefile.toml").write_text('name = "Mantel"\n')
+    (good / "formal" / "lake-manifest.json").write_text("{}\n")
+    (good / "formal" / "Mantel" / "Main.lean").write_text("theorem edges_le : True := trivial\n")
+    (good / "code" / "count.py").write_text("print(1)\n")
+    (good / "code" / "requirements.txt").write_text("networkx==3.4\n")
+    (good / "results" / "table2.csv").write_text("n,count\n")
+    (good / "reproduce.sh").write_text("lake build && python code/count.py\n")
+    (good / "LICENSE").write_text("Apache-2.0\n")
+    (good / "README.md").write_text("# Claims\n| Thm 3.2 | `Mantel.edges_le` | formal/Mantel/Main.lean |\n"
+                                    "## Install\nRequirements in code/requirements.txt.\n## Reproduce\n`./reproduce.sh` "
+                                    "(takes about 3 minutes; expected output in results/).\n## Soundness\n"
+                                    "`#print axioms Mantel.edges_le` shows no sorry.\nArchived at doi.org/10.5281/zenodo.1\n")
+    rc, out = run(P / "artifact_check.py", "--path", good)
+    expect("a well-laid-out package passes every materials check", "MISSING" not in out and "WARN" not in out, out)
+    (good / "code" / "count.py").write_text("open('/home/me/data.csv')\n")
+    (good / "formal" / "lean-toolchain").write_text("leanprover/lean4:v4.38.0-rc1\n")
+    rc, out = run(P / "artifact_check.py", "--path", good)
+    expect("machine-specific paths and a release-candidate toolchain are reported",
+           "absolute paths: code/count.py:1" in out and "release candidate" in out, out)
+    rc, out = check("### F1\nseverity: fatal\ntype: artifact\nclaim: T1\nlocation: README\nissue: no build\n"
+                    "breaks: if true, Theorem 4 cannot be checked: the build fails\nevidence: lake build fails\n"
+                    "repair: add lakefile\n", seat="artifact", rating="rating: 2\n")
+    expect("a materials point can never be fatal", rc == 1 and "at most major" in out, out)
+    rc, out = check("", seat="artifact")
+    expect("the artifact seat must give a rating", rc == 1 and "rating: 1-5" in out, out)
 
     # --- the four trial runs, against their keys
     for name in ("kempe-four-colour", "heawood-five-colour", "prime-squares-lean", "borwein-sinc"):

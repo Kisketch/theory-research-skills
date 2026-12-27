@@ -303,6 +303,8 @@ mathematics as an unguided first draft (63 language hits, 12 design findings) an
 - Claims: state each contribution by comparison with what was known, at the size the red team gave it. In a
   research-os project, mark claim sentences `% claim: C###` and counts `% count: <command>` and run
   `python ../tools/research-os/paper_claims.py paper.tex` (`../../references/integrity.md`).
+- Materials (code, data, Lean): lay them out as in `references/artifacts.md` (a claims table from each paper
+  result to its Lean declaration or script and file, one `reproduce.sh`, pinned versions, an archived DOI).
 - The package: build the archive you will submit or post, then check it unpacked in a clean folder:
   `python scripts/package_check.py paper-package.tar.gz --build` (missing imports, sorry, internal code
   names, private links, broken characters, two version numbers in one file, chapters out of order,

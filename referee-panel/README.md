@@ -16,7 +16,8 @@ Standard library only (Python 3.11+). It does not need research-os, and research
 
 1. **Claim map.** The chair (the agent running the skill) lists every load-bearing claim verbatim, marks the
    headline ones, and collects the notation. Every point a referee raises must name one of these claims.
-2. **Soundness panel.** Proof, statement (the counterexample hunter), computation, formal and patent seats,
+2. **Soundness panel.** Proof, statement (the counterexample hunter), computation, formal, artifact (can every
+   key piece be found from the README and the results reproduced with one command?) and patent seats,
    as the submission needs, review in parallel without seeing each other.
 3. **Cross-examination.** Each fatal or major point is checked once by another seat and once by an author's
    advocate who looks for what in the paper answers it. A point found independently by two seats needs no
@@ -71,6 +72,7 @@ second model, `lean_scan.py --build` with Lean installed, a re-review round.
 | `references/calibration.md` | testing the panel on examples and seeded errors |
 | `references/venues.md`, `templates/venues.toml` | venue profiles and their forms |
 | `scripts/rp.py` | the whole pipeline (init, claims, brief, check, xexam, merge, verdict, report, status, manifest) |
+| `scripts/artifact_check.py` | layout scan: README parts, claim-to-material map, one command, pinned versions, paths, archive (also on any folder with `--path`) |
 | `scripts/lean_scan.py` | sorry/axiom/native_decide scan and the claim-to-formal-statement table |
 | `scripts/seed.py`, `scripts/calibrate.py` | plant a known error; score a review against a key |
 | `scripts/external.py` | a seat run by another model family (Codex, Gemini, Claude CLI), only with the author's yes |
