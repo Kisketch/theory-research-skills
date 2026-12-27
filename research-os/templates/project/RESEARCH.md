@@ -20,8 +20,7 @@ What counts as a result (a proof, a counterexample, a new bound, a certified com
 What this project will not attempt.
 
 ## Budget and stop-loss
-Compute and time; the number of rounds per step after which the plan MUST be reviewed (keep it equal to
-`rounds_per_step` under `[budget]` in policy.toml).
+Compute and time; anything the human wants stopped early.
 
 ## Where the work will go, and its rules on AI use
 The venue, course or contest the result is meant for (or "none yet"), and what its rules say about AI help:

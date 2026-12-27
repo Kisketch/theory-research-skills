@@ -21,6 +21,10 @@ py = sys.executable
 subprocess.run([py, SKILL / "scripts/rinit.py", "new", dest, "--title", "A long project"], check=True,
                capture_output=True)
 T = dest / "tools/research-os"
+# a made-up history of failed probes; the limits on such a history are not what is measured here
+pol = dest / "policy.toml"
+pol.write_text(pol.read_text().replace("max_probes_per_step = 4", "max_probes_per_step = 0")
+               .replace("max_rounds_without_progress = 8", "max_rounds_without_progress = 0"))
 
 
 def sh(*a):
@@ -40,7 +44,7 @@ for r in range(rounds):
     rid = f"S{step:02d}.R{r % 5 + 1:02d}"
     for k in range(3):
         sh(T / "rlog.py", "attempt", rid, "--method", f"method {r}.{k}: reduce to the case {k} and bound it",
-           "--result", "failed", "--why", f"the bound in case {k} loses a factor that the next case needs",
+           "--pattern", f"route {r} variant {k}", "--result", "failed", "--why", f"the bound in case {k} loses a factor that the next case needs",
            "--lesson", f"keep the factor from case {k}; the reduction is fine")
     sh(T / "rlog.py", "round", "close", rid, "--summary", f"route {r} fails at the same factor; credence down",
        "--next", f"try route {r + 1} that keeps the factor")

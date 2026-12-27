@@ -3,7 +3,7 @@
 A referee that finds nothing on a wrong paper is useless; one that fails every paper is just as useless,
 and one that sends forty small points is noise. Test all three before trusting the panel on your own work.
 
-## Worked examples with an answer key (repository only: `extras/referee-panel/examples/`)
+## Worked examples with an answer key (in the repository, not in the installed skill)
 
 Each has a `submission/` folder (what the seats see), a `KEY.json` (never shown to a seat), the chair's
 claim map in `chair/`, and the panel's trial run in `trial/`. They are kept outside the installed skill so
@@ -19,7 +19,7 @@ that no seat can open a key:
 Run the panel on an example, then:
 
 ```bash
-python <skill>/scripts/calibrate.py --dir <review folder> --key <repository>/extras/referee-panel/examples/<name>/KEY.json
+python <skill>/scripts/calibrate.py --dir <review folder> --key <examples>/<name>/KEY.json
 ```
 
 It prints the real errors caught and missed, false alarms on true claims, whether the gate decision is right,

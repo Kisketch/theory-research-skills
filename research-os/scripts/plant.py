@@ -6,16 +6,19 @@ and then (before a main theorem is promoted, at a milestone review that runs any
 one known error is put in the reviewer's batch as an ordinary re-check item. The reviewer is not told which
 item, or whether any, holds an error. Its report is then scored against a sealed key.
 
-    plant.py make --claim C007 --source evidence/C007/proof.md --auto sign|number|quantifier|drop-step
+    plant.py make --claim C007 --builtin [--control]    # a short known proof with one error (or none), from the skill
+    plant.py make --claim C007 --source evidence/C002/proof.md --auto sign|number|quantifier|drop-step
                   [--seed N] [--reviewer blue-team] [--by planter-<session>]
-    plant.py make --claim C007 --source evidence/C007/proof.md --from scratch/C007-seeded.md \
+    plant.py make --claim C007 --source evidence/C002/proof.md --from scratch/C002-seeded.md \
                   --what "Step 3 uses |x| <= 1 where only |x| <= 2 holds"        (a subtle error written by hand)
-    plant.py make --claim C007 --source evidence/C007/proof.md --control         (an unchanged copy: false alarms)
+    plant.py make --claim C007 --source evidence/C002/proof.md --control         (an unchanged copy: false alarms)
     plant.py score S001 --report blueteam/BT012.md --found --quote "the words of the report that name the error"
     plant.py score S001 --report blueteam/BT012.md --missed
     plant.py status          # per reviewer: trials, caught, missed, false alarms, miss rate, trusted or not
     plant.py due C007        # does promoting C007 need a trial first? (exit 0 no, 2 yes)
 
+--claim is the claim whose review the trial rides in. --source is the proof of a claim that is already verified:
+a copy of the proof under review would show its error by comparison. With no verified proof yet, use --builtin.
 The copy goes to review/S###/ under the source's file name. The key (what was changed, where) is written
 outside the project, under [seeds] key_dir (default ~/.research-os/seeds/<project>/), and its SHA-256 is
 recorded in log/seeded.jsonl at once, so the key cannot be changed after the review. Reviewers MUST NOT
@@ -117,10 +120,21 @@ def mutate(text, kind, rng):
     return "\n".join(out) + ("\n" if text.endswith("\n") else ""), i + 1, before, new or "(line removed)"
 
 
+def builtin_trials():
+    """The skill's short proofs with a known error. They stay in the skill folder: a project holds no answers."""
+    here = Path(__file__).resolve().parent
+    dirs = [here / "seeds"]
+    sp = here / "SKILL_PATH"
+    if sp.exists():
+        dirs.append(Path(sp.read_text(encoding="utf-8").strip()) / "scripts" / "seeds")
+    for d in dirs:
+        if (d / "trials.json").is_file():
+            return json.loads((d / "trials.json").read_text(encoding="utf-8"))
+    die("the built-in proofs are not found: the research-os skill recorded in tools/research-os/SKILL_PATH is gone "
+        "(`rinit.py upgrade` records it again), or use --source with a verified claim's proof")
+
+
 def cmd_make(a, root):
-    src = (root / a.source)
-    if not src.is_file():
-        die(f"source not found: {a.source}")
     try:
         import ledger
         C = ledger.claims(root)
@@ -130,11 +144,31 @@ def cmd_make(a, root):
         die(f"no claim {a.claim} in the ledger")
     trials = load(root)
     sid = f"S{len(trials) + 1:03d}"
-    text = src.read_text(encoding="utf-8", errors="replace")
+    if a.builtin:
+        used = {t.get("copy", "").split("/")[-1] for t in trials.values()}
+        pool = [t for t in builtin_trials() if t["name"] + ".md" not in used] or builtin_trials()
+        t = random.Random(a.seed).choice(pool)
+        src, text = Path(t["name"] + ".md"), t["good"]
+        a.source = f"builtin:{t['name']}"
+    elif a.source:
+        src = (root / a.source)
+        if not src.is_file():
+            die(f"source not found: {a.source}")
+        rel = str(src.resolve().relative_to(root))
+        own = [c["id"] for c in C.values() if c["status"] != "verified" and rel in ledger.proof_files(root, c)]
+        if own and a.reviewer == "blue-team":
+            die(f"{rel} is the proof of {', '.join(own)}, which is still to be reviewed: the reviewer would find the error "
+                "by comparing the two texts. Use --builtin, or the proof of a verified claim")
+        text = src.read_text(encoding="utf-8", errors="replace")
+    else:
+        die("give --builtin, or --source with the proof of a verified claim")
     key = {"id": sid, "claim": a.claim, "source": a.source, "reviewer": a.reviewer, "control": bool(a.control)}
     if a.control:
         new = text
         key.update(kind="control", what="no error: an unchanged copy, to count false alarms")
+    elif a.builtin:
+        new = t["bad"]
+        key.update(kind="builtin", what=t["what"])
     elif a.auto:
         seed = a.seed if a.seed is not None else int.from_bytes(os.urandom(4), "big")
         got = mutate(text, a.auto, random.Random(seed))
@@ -155,7 +189,7 @@ def cmd_make(a, root):
         diff = [i + 1 for i, (x, y) in enumerate(zip(text.splitlines(), new.splitlines())) if x != y]
         key.update(kind="manual", what=a.what, lines=diff[:20])
     else:
-        die("give --auto KIND, --from FILE --what ..., or --control")
+        die("give --builtin, --auto KIND, --from FILE --what ..., or --control")
     out = root / "review" / sid / src.name
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(new, encoding="utf-8")
@@ -167,8 +201,8 @@ def cmd_make(a, root):
                             "copy": str(out.relative_to(root)), "commit": hashlib.sha256(blob.encode()).hexdigest(),
                             "control": bool(a.control), "by": a.by})
     print(f"{sid}: review copy {out.relative_to(root)}; key sealed outside the project")
-    print(f"next: put {out.relative_to(root)} in the next milestone review batch of the {a.reviewer} as a re-check "
-          f"of {a.claim}, reviewed in full like every item. Do not say whether it holds an error. Then score it: "
+    print(f"next: put {out.relative_to(root)} in the milestone review batch of {a.claim} ({a.reviewer}) as one more item, "
+          f"reviewed in full like every item. Do not say whether it holds an error. Then score it: "
           f"`plant.py score {sid} --report <the report> --found --quote \"...\"` or `--missed`.")
 
 
@@ -238,8 +272,8 @@ def gate_reasons(root, c):
         return [], []
     ok, why = trusted(root)
     if ok is None:
-        return [f"no seeded-error trial of the blue team yet: plant one in the next milestone review "
-                f"(`plant.py make --claim ... --auto sign`) and score it before promoting a {c['type']}"], []
+        return [f"no seeded-error trial of the blue team yet: plant one in the milestone review "
+                f"(`plant.py make --claim {c['id']} --builtin`) and score it before promoting a {c['type']}"], []
     if not ok:
         return [f"review not trusted: {why}. Run a new trial and have it caught before promoting a {c['type']}"], []
     r = summary(root)["blue-team"]
@@ -303,7 +337,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    m = sub.add_parser("make"); m.add_argument("--claim", required=True); m.add_argument("--source", required=True)
+    m = sub.add_parser("make"); m.add_argument("--claim", required=True); m.add_argument("--source")
+    m.add_argument("--builtin", action="store_true", help="a short proof with a known error that ships with the skill")
     m.add_argument("--auto", choices=["sign", "number", "quantifier", "drop-step"])
     m.add_argument("--from", dest="from_file"); m.add_argument("--what"); m.add_argument("--control", action="store_true")
     m.add_argument("--seed", type=int); m.add_argument("--reviewer", default="blue-team")

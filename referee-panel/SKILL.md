@@ -18,7 +18,8 @@ license: Apache-2.0 (see LICENSE)
 
 You are the **chair**. You do not review: you set up the review, give each seat its brief, run the
 cross-examination and assemble the report. Each seat is a fresh subagent (or another model through
-`scripts/external.py`) that sees only its brief. Read `references/workflow.md` once before the first review.
+`scripts/external.py`) that sees only its brief. The commands are here; `references/workflow.md` says how to do each
+step.
 
 ## The flow
 
@@ -36,10 +37,11 @@ cd <submission folder>/referee
 python $P/rp.py claims check
 python $P/rp.py brief proof          # R2: one brief per seat in panel.toml; run the seats in parallel
 python $P/rp.py check                # every report follows the rules
-python $P/rp.py xexam plan           # R3: each fatal/major point, its verifier; merge duplicates first
-python $P/rp.py xexam brief <finding> verifier   # and `defender`; all in parallel
-python $P/rp.py xexam close
-python $P/rp.py verdict              # R4: the gate
+python $P/rp.py xexam plan           # R3: each fatal/major point, its verifier, likely duplicates
+python $P/rp.py merge <later> <earlier>          # when two seats found the same problem
+python $P/rp.py xexam brief          # one brief per session (up to 4 points each); run them in parallel
+python $P/rp.py xexam close          # says if a verifier must reply once: `xexam brief <finding> reply`
+python $P/rp.py verdict              # R4: the gate; a confirmed fatal point goes straight to `report`
 python $P/rp.py brief novelty        # R5, only if the gate passed; also `presentation`; then plan/close/verdict
 python $P/rp.py report               # R6: REPORT.md
 python $P/rp.py status               # where the review is, at any time
@@ -89,9 +91,8 @@ a journal's recommendation, PRL's transfer). Soundness is judged the same way at
 
 ## Testing the panel (`references/calibration.md`)
 
-`calibrate.py` scores a finished review against a known answer: the worked examples
-(repository folder `extras/referee-panel/examples/`: four papers with answer keys and the panel's own trial reports, kept out of the installed skill so no seat can read a key), or an error planted in a copy
-of your own paper with `seed.py`.
+`calibrate.py` scores a finished review against a known answer: the four worked examples in the repository (kept out of
+the installed skill, so that no seat can read a key), or an error planted in a copy of your own paper with `seed.py`.
 
 If research-os is installed, it can hand its paper (P8) to this panel; its `lean_audit.py verify` is the
 stronger check for the formal seat.

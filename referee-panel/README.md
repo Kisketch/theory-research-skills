@@ -46,8 +46,8 @@ only and only after the gate; minor points are never cross-examined.
 
 ## Trial run (2026-12-26)
 
-The panel was run on the four worked examples in `extras/referee-panel/examples/` (each seat a fresh subagent that never saw the
-answer key; every report, cross-examination answer and final report is in `extras/referee-panel/examples/<name>/trial/`):
+The panel was run on the four worked examples (each seat a fresh subagent that never saw the answer key; every report,
+cross-examination answer and final report is in the repository, in each example's `trial/` folder):
 
 | Example | Real problem | Panel result |
 |---|---|---|
@@ -65,7 +65,7 @@ second model, `lean_scan.py --build` with Lean installed, a re-review round.
 | Path | What |
 |---|---|
 | `SKILL.md` | the router |
-| `references/workflow.md` | the chair's steps R0-R6, re-review, cost, when to ask the author |
+| `references/workflow.md` | how to do each step R0-R6, re-review, when to ask the author |
 | `references/severity.md` | severities, the "if true, what fails" test, what no seat reports |
 | `references/crossexam.md` | verifier, advocate, one reply, how each point is settled |
 | `references/seats/*.md` | one guide per seat |
@@ -77,4 +77,4 @@ second model, `lean_scan.py --build` with Lean installed, a re-review round.
 | `scripts/seed.py`, `scripts/calibrate.py` | plant a known error; score a review against a key |
 | `scripts/external.py` | a seat run by another model family (Codex, Gemini, Claude CLI), only with the author's yes |
 | `templates/` | `panel.toml` (seats, limits, scoring), the seat report template, the notation table |
-| `../extras/referee-panel/examples/` | four papers with answer keys, the chair's claim maps and the trial reports (repository only) |
+| the worked examples (repository only, not installed) | four papers with answer keys, the chair's claim maps and the trial reports |

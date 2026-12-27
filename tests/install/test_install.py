@@ -18,7 +18,7 @@ sys.path.insert(0, str(HERE))
 import linkcheck  # noqa: E402
 
 fails = 0
-MAX_BYTES = 1_745_000   # 1.26 MB at the single-skill merge; Codex, adapters, locks, trials, operation figures, the D11 emphasis check, the review budget, backups, the Lean version check and induction cards since
+MAX_BYTES = 1_700_000   # lowered from 1_745_000 on 2026-12-27: the full workflow text and the upstream list are no longer installed
 
 
 def expect(name, cond, out=""):

@@ -24,8 +24,7 @@ def expect(name, cond, out=""):
 
 # the router stays short and points only at files that exist
 sk = (SKILL / "SKILL.md").read_text()
-expect("SKILL.md is a short router (under 9 KB) and the full text moved to references/workflow.md",
-       len(sk.encode()) < 9000 and (SKILL / "references/workflow.md").exists() and "state.py start" in sk)
+expect("SKILL.md is a short router (under 7.5 KB)", len(sk.encode()) < 7500 and "state.py start" in sk, str(len(sk.encode())))
 missing = [p for p in re.findall(r"`((?:\.\./[a-z-]+|references)/[A-Za-z0-9_./-]+\.md)", sk)
            if not (SKILL / p).exists()]
 expect("every file the router names exists", not missing, ", ".join(missing))

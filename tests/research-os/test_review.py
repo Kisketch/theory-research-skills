@@ -109,8 +109,8 @@ with tempfile.TemporaryDirectory() as tmp:
     (p / "blueteam/BT003-C6.md").write_text("# BT003\n")
     rc, out = run(p, L, "evidence", "C6", "--kind", "blue-team", "--by", "bt-3", "--artifact", "blueteam/BT003-C6.md",
                   "--open-critical", "0", "--open-major", "1", "--also", "independent-review")
-    expect("--also with an open major records no independent review", evidence_count(p, "C6", "independent-review") == 0
-           and "does not count" in out, out)
+    expect("--also with an open major: the independent review does not count until a re-review leaves nothing open",
+           evidence_count(p, "C6", "independent-review") == 1 and "does not count until" in out, out)
     rc, out = run(p, L, "promote", "C6")
     expect("and the gate refuses the claim, as before", rc == 2, out)
 

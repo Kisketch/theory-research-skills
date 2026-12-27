@@ -12,7 +12,9 @@ A long research project fills its folder with Lean files, figures, simulation ru
     keep.py list                      # what is kept, by kind
     keep.py backup [PATH ...]         # copy files into the backup store now (snapshot and the hooks do it too)
     keep.py history PATH              # every version the store has of a file
-    keep.py restore PATH [--version N] [--to DEST]     # bring a version back (never overwrites another file)
+    keep.py restore PATH [--version N] [--to DEST]     # bring a version back (never overwrites another file; a
+                                      # frozen file that was changed goes back to its recorded text, and the
+                                      # changed text stays in the store)
     keep.py restore --missing         # bring back every file KEEP.lock has that is gone
     keep.py refs [--ack W13 --why "..."]   # files the project cites (W13, "see notes/W13.md") that are gone
     keep.py salvage SRC --lines 40-95 [--lines 130-150] --to NAME --why "..."   # copy the part of a round that
@@ -41,7 +43,8 @@ only a check, which cannot stand in for the derivation (K7). Nothing in the stor
 Kept (never deleted by an agent; `guard_writes.py` blocks rm, git clean and the like on them):
     formal/        Lean sources, lakefile, toolchain, manifest, STATEMENTS.lock (not formal/.lake/: a cache)
     runs/          simulation and modelling runs: command, seed, versions, output, hashes (frozen)
-    code/          production code          evidence/   evidence for claims (frozen once cited)
+    code/          production code          evidence/   evidence for claims (frozen once the claim is verified;
+                                                       until then a proof is fixed in place)
     data/raw/      raw data (frozen)        archive/    everything archived (frozen)
     paper/         the paper source and paper/figures/
     scratch/       drafts and exploratory figures: they record where ideas came from
@@ -76,7 +79,7 @@ from pathlib import Path
 KEPT = ("formal/", "runs/", "code/", "evidence/", "data/raw/", "archive/", "paper/", "scratch/", "ideas/", "plan/",
         "methodology/", "redteam/", "blueteam/", "results/", "log/", "ledger/", "literature/", "knowledge/",
         "salvage/", "derivations/")
-FROZEN = ("runs/", "evidence/", "data/raw/", "archive/", "redteam/", "blueteam/")
+FROZEN = ("runs/", "data/raw/", "archive/", "redteam/", "blueteam/")     # and the evidence of verified claims
 CACHE_DIRS = ("formal/.lake/build/", "formal/build/", "__pycache__/", ".pytest_cache/")
 DEEP_CACHE_DIRS = ("formal/.lake/",)
 CACHE_FILES = ("*.pyc", "methodology/.index.sqlite", "knowledge/.index.sqlite", "log/.stopgate.json",
@@ -395,15 +398,38 @@ def report_problems(root: Path, have=None):
     return out
 
 
+def verified_evidence(root) -> dict:
+    """{path: hash at promotion, or None} for the evidence of verified claims. Before promotion a proof may be
+    corrected in place: the ledger drops the reviews of the earlier text by itself, and the store has every version."""
+    try:
+        import ledger
+        out = {}
+        for c in ledger.claims(root).values():
+            if c["status"] == "verified":
+                files = c["promoted"].get("files") or {f["path"]: None for e in ledger.current_evidence(c)
+                                                       for f in ledger.seen_files(e)}
+                out.update({k: v for k, v in files.items() if k.startswith("evidence/")})
+        return out
+    except (Exception, SystemExit):  # noqa: BLE001
+        return {}
+
+
+def recorded(root, lock) -> dict:
+    """{path: hash} of the frozen files: what each must still be."""
+    out = {rel: h for rel, h in lock["files"].items() if rel.startswith(FROZEN)
+           and rel.split("/", 1)[1] != "README.md"}            # the folder's own README: rinit.py upgrade renews it
+    for rel, h in verified_evidence(root).items():
+        if rel in lock["files"]:
+            out[rel] = h or lock["files"][rel]
+    return out
+
+
 def problems(root, lock=None):
     lock = lock or load_lock(root)
     have = covered_files(root)
-    missing, changed = [], []
-    for rel, h in lock["files"].items():
-        if rel not in have:
-            missing.append(rel)
-        elif rel.startswith(FROZEN) and sha256(have[rel]) != h:
-            changed.append(rel)
+    want = recorded(root, lock)
+    missing = [rel for rel in lock["files"] if rel not in have]
+    changed = [rel for rel, h in want.items() if rel in have and sha256(have[rel]) != h]
     return missing, changed, have
 
 
@@ -416,7 +442,8 @@ def snapshot(root, accept_missing=False, quiet=False):
         print(f"keep snapshot: refused, {len(missing)} kept file(s) missing. Restore them (git checkout, the "
               "archive) or, if a human deleted them on purpose, the human runs `keep.py snapshot --accept-missing`.")
         return 1
-    files = {rel: (lock["files"][rel] if rel in changed else sha256(p)) for rel, p in have.items()}
+    want = recorded(root, lock)
+    files = {rel: (want[rel] if rel in changed else sha256(p)) for rel, p in have.items()}
     for rel in missing:
         lock.setdefault("forgotten", []).append({"path": rel, "at": dt.date.today().isoformat()})
     added = sorted(set(files) - set(lock["files"]))
@@ -462,8 +489,8 @@ def cmd_check(a, root):
         how = "`keep.py restore " + m + "`" if store and restorable(store, m) else "git, the archive"
         print(f"FLAG [K1] kept file missing: {m}  (restore it: {how}; to remove a file use `keep.py archive`)")
     for c in changed:
-        print(f"FLAG [K2] frozen file changed: {c}  (runs, evidence, raw data, reviews and the archive are "
-              "written once: restore it and write a new file instead)")
+        print(f"FLAG [K2] frozen file changed: {c}  (runs, raw data, reviews, the archive and the evidence of verified "
+              f"claims are written once: copy your change to a new file, then `keep.py restore {c}`)")
     for rel in shrunk(root, lock, have):
         print(f"note [K3] {rel} shrank from {lock['sizes'][rel]} to {have[rel].stat().st_size} bytes since the last "
               f"snapshot. If it was replaced by a summary, bring the full text back (`keep.py history {rel}`) and "
@@ -563,6 +590,16 @@ def cmd_restore(a, root):
         return 1 if lost else 0
     if not a.path:
         sys.exit("keep: give PATH or --missing")
+    if a.version is None and not a.to and a.path in problems(root, lock)[1]:      # a frozen file, edited by mistake
+        want = recorded(root, lock)[a.path]
+        if not _obj(store, want).exists():
+            sys.exit(f"keep: the recorded text of {a.path} is not in the store (`keep.py history {a.path}`); try git")
+        backup_paths(root, [a.path], "before-restore", lock)
+        kept_as = len(versions(store, a.path))
+        _write_restored(root, store, {"path": a.path, "sha256": want}, root / a.path)
+        print(f"restored the recorded text of {a.path}; the changed text is version {kept_as} in the store "
+              f"(`keep.py restore {a.path} --version {kept_as} --to NEWFILE`)")
+        return 0
     vs = [e for e in versions(store, a.path) if e.get("copied") and _obj(store, e["sha256"]).exists()]
     if not vs:
         sys.exit(f"keep: no copy of {a.path} in the backup store (`keep.py history {a.path}`)")

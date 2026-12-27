@@ -99,7 +99,7 @@ honestly if the origin was recorded at the time.
   "standard technique" and "it seemed natural" are not origins.
 - If you do not know where an idea came from, omit `--origin`. Never fill it in afterwards with a
   plausible story; `log/provenance.md` marks the gap as "(not recorded)" and the paper must not invent one.
-- `rlog.py render` writes `log/provenance.md`: one row per attempt with its result, method, origin and
+- Closing a round writes `log/provenance.md`: one row per attempt with its result, method, origin and
   figures. P8 uses it directly (`../modules/paper/references/writing/exposition.md`).
 
 ## 5. Write the uncertainty down
@@ -137,10 +137,10 @@ sentence in the round's `--hypothesis` saying why you chose it over the others, 
 
 Whatever `kb.py stuck` ranks first, write two or three candidate approaches before choosing, each with the
 mechanism by which it could work and the quickest observation that would show it cannot. Do not add an
-option for its payoff alone. Anything you commit more than one round to becomes a bet with that reason
+option for its payoff alone. Anything you commit more than two rounds to becomes a bet with that reason
 (`--why-it-could-work`), a budget and kill criteria, reviewed by the red team: `roles.md`. When the
 step has gone `max_rounds_without_progress` rounds without closing, do not pick another option: step back
-and report to the human (`persistence.md` §3b).
+and report to the human (`persistence.md` §3).
 
 ## 7. When to widen and when to narrow the scope
 
@@ -170,5 +170,5 @@ Before closing a round, answer these four questions in `--summary`:
   **not** claims. `results/` is still written only through `ledger.py promote` and the gate.
 - A theorem found through an analogy is a lead: before using it, it MUST be verified in this project or be
   a literature claim read in the original.
-- Autonomy does not mean never asking: the last row of §7 and the "stop and ask" list in `SKILL.md` still
+- Autonomy does not mean never asking: the last row of §7 and the "stop and ask" list in `CLAUDE.md` still
   apply.

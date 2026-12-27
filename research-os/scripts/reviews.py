@@ -11,11 +11,13 @@ with `goal.py pause --reason review-budget --report FILE`.
     reviews.py status           # counts, share, limits, and what is disputed or deferred
     reviews.py check            # exit 0 if another review may start, 2 if the budget is spent (prints why)
     reviews.py hook             # PreToolUse hook for Task/Agent: refuses a blue-team or red-team subagent
-                                # while the budget is spent (exit 2, reason on stderr); never blocks on its own error
+                                # while the budget is spent (exit 2, reason on stderr); never blocks on its own error.
+                                # The narrow `recheck` of a fix always runs: the ledger allows one per statement, and
+                                # without it the review already paid for could not lead to a promotion
 
 What counts as one review: one blue-team report (a bundle report recorded for several claims counts once), one
-separate independent review, one red-team review of a bet, one red-team unlock review. Seeded-error trials ride
-in a review that runs anyway and add nothing.
+separate independent review, one red-team review of a bet, one red-team unlock review. A re-review after a fix
+and a seeded-error trial add nothing.
 
 Limits ([review]): max_reviews_between_progress (default 4), max_review_share (default 0.3: review subagents plus
 the fixes they asked for, usage.py split, of all tokens since
@@ -36,7 +38,7 @@ import _store as st  # noqa: E402
 DEFAULTS = {"max_reviews_between_progress": 4, "max_review_share": 0.3, "min_tokens_for_share": 2_000_000}
 PROGRESS_LOG = ("step_close", "goal_meet", "goal_set", "goal_resume", "goal_done")
 PROGRESS_LEDGER = ("promote", "refute")
-REVIEW_AGENTS = ("blue-team", "red-team", "recheck")
+REVIEW_AGENTS = ("blue-team", "red-team")
 
 
 def find_root(start: Path) -> Path | None:
@@ -86,12 +88,17 @@ def _after(e, since, store):
 def reviews_since(root: Path, since: dict) -> list[str]:
     """One line per review session recorded after the last progress."""
     out, seen = [], set()
-    for e in st.read(root / "ledger" / "claims.jsonl"):
+    led = st.read(root / "ledger" / "claims.jsonl")
+    for e in led:
         if not _after(e, since, "ledger"):
             continue
         if e.get("kind") == "evidence" and e.get("ev_kind") in ("blue-team", "independent-review"):
             if "same fresh-context session" in (e.get("note") or ""):
                 continue                                   # --also: the blue-team session counted already
+            if e["ev_kind"] == "blue-team" and e.get("recheck") and any(
+                    x.get("kind") == "evidence" and x.get("id") == e.get("id") and x.get("shash") == e.get("shash")
+                    and x["seq"] < e["seq"] and (x.get("open_critical") or x.get("open_major")) for x in led):
+                continue                                   # the re-review of a fix: bounded by max_fix_rounds
             art = ",".join(a["path"] for a in e.get("artifacts") or []) or f"#{e.get('seq')}"
             key = (e["ev_kind"], art)
             if key in seen:
@@ -175,25 +182,33 @@ def cmd_check(a, root):
     return 0
 
 
+def refusal(root: Path, tool_input: dict) -> str:
+    """Why this subagent may not start now, or "". Used by the hook here and by guard_writes.py (other tools)."""
+    kind = str(tool_input.get("subagent_type") or tool_input.get("agent_type") or "")
+    if kind not in REVIEW_AGENTS:
+        return ""
+    b = budget(root)
+    return "review budget spent: " + "; ".join(b["why"]) + ". " + STOP if b["over"] else ""
+
+
 def cmd_hook(a, root_unused):
     import json
     import os
     try:
         data = json.load(sys.stdin)
         ti = data.get("tool_input") or {}
-        if data.get("tool_name") not in ("Task", "Agent") or \
-                str(ti.get("subagent_type") or ti.get("agent_type") or "") not in REVIEW_AGENTS:
+        if data.get("tool_name") not in ("Task", "Agent"):
             return 0
         start = Path(os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or ".").resolve()
         root = find_root(start)
         if root is None:
             return 0
-        b = budget(root)
+        why = refusal(root, ti)
     except Exception as ex:  # noqa: BLE001  a broken hook never locks the agent out
         print(f"reviews hook: skipped ({ex})", file=sys.stderr)
         return 0
-    if b["over"]:
-        print("review budget spent: " + "; ".join(b["why"]) + ". " + STOP, file=sys.stderr)
+    if why:
+        print(why, file=sys.stderr)
         return 2
     return 0
 

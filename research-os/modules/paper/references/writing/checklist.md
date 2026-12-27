@@ -1,6 +1,6 @@
 # Pre-submission checklist
 
-Tick an item only after checking it in the current manuscript file. In the lists, `scripts/…` and `templates/…` are relative to the `<this skill>/modules/paper/` skill folder, `<this skill>/modules/latex/scripts/texlint.py` is relative to the repository root, and bare reference names such as `layout.md` are files next to this one.
+First run `python scripts/paper_check.py paper.tex` (in this module): it runs every script named below at once, and an item that names a script is ticked from its output. The other items need a reader. Tick an item only after checking it in the current manuscript file. In the lists, `scripts/…` and `templates/…` are relative to the `<this skill>/modules/paper/` skill folder, `<this skill>/modules/latex/scripts/texlint.py` is relative to the repository root, and bare reference names such as `layout.md` are files next to this one.
 
 ## Structure
 - [ ] The one-sentence core claim appears in the title, the abstract, the final paragraph of the introduction and the first sentence of the conclusion, worded consistently.

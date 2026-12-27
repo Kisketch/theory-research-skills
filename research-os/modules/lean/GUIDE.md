@@ -7,7 +7,7 @@ bypasses Lean's kernel. Every rule below exists because AI provers have been see
 
 Proof technique (one tactic at a time, error order, hardest case first, common errors, minimal examples) is
 in `references/proving.md`; for reading goals and errors use `lean-lsp-mcp` when it is installed
-(`<this skill>/references/integrations.md`). The audit script is `<this skill>/scripts/lean_audit.py`; inside
+(`extras/upstream/integrations.md` in the repository). The audit script is `<this skill>/scripts/lean_audit.py`; inside
 a research-os project it is `tools/research-os/lean_audit.py`. Run it from the Lean project folder
 (`formal/`).
 

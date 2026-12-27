@@ -27,7 +27,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-MANIFEST = HERE.parent / "upstream.lock.json"
+MANIFEST = HERE / "upstream.lock.json"
 
 
 def run(cmd, cwd=None):
@@ -116,7 +116,7 @@ def main(argv=None):
                 f"Source:  https://github.com/{e['repo']}/tree/{e['commit']}/{e['path']}\n"
                 f"Licence: {e['license']}\nRole in research-os: {e['role']}\n"
                 + (f"Note: {e['note']}\n" if e.get("note") else "")
-                + "Installed by <this skill>/scripts/install_upstream.py. Third-party content: read it before relying on it.\n",
+                + "Installed by extras/upstream/install_upstream.py of the repository. Third-party content: read it before relying on it.\n",
                 encoding="utf-8")
             done.append(e["dest"])
             print(f"  ok   {e['dest']}")

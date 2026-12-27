@@ -4,6 +4,7 @@
 - Date:
 - Claim statement (copied from `ledger.py show`):
 - Statement hash (first 16 characters):
+- Files read:
 - Re-review: no / yes (previous report: BT###)
 
 ## 1. Expectations before reading the argument
@@ -36,15 +37,11 @@ such impact is minor (section 3b).
 
 - BT###-m1: (one line)
 
-## 4. Author's response (filled in by the author)
-
-| ID | Response type (fixed / rebutted / accepted as limitation) | Explanation and evidence |
-|---|---|---|
-
-A rebuttal the re-review does not accept is recorded once with `ledger.py dispute`; it is not argued again.
-
-## 5. Conclusion
+## 4. Conclusion
 
 - Open critical: N
 - Open major: N
 - One sentence:
+
+This report is not edited afterwards. The author answers each critical and major issue in
+`evidence/C###/response-BT###.md` (fixed: what changed / rebutted: the evidence / limitation: the narrower statement).

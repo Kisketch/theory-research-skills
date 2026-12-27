@@ -58,8 +58,8 @@ below keep their own licences. With thanks to:
 
 ## Upstream projects integrated and distilled by research-os (this repository contains none of their files; `install_upstream.py` installs them from the original repositories at pinned commits)
 
-Their methods are restated in our own words, with no text copied, in `research-os/references/methodology.md` and in the methods, math-check and lean modules (`modules/methods/GUIDE.md`, `modules/math-check/GUIDE.md`, `modules/lean/references/proving.md`).
-Checked on 2026-12-16. The full table (commit, purpose, installation method) is in `research-os/references/integrations.md`.
+Their methods are restated in our own words, with no text copied, in `extras/upstream/methodology.md` and in the methods, math-check and lean modules (`modules/methods/GUIDE.md`, `modules/math-check/GUIDE.md`, `modules/lean/references/proving.md`).
+Checked on 2026-12-16. The full table (commit, purpose, installation method) is in `extras/upstream/integrations.md`.
 - obra/superpowers (MIT) — verification before completion, root-cause debugging, brainstorming, writing plans, subagents
 - mattpocock/skills (MIT) — grilling: a one-question-at-a-time decision tree
 - multica-ai/andrej-karpathy-skills (no licence file: credited for the idea only; not redistributed and no longer installed) — coding guidelines

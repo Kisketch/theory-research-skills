@@ -51,25 +51,9 @@ Brief a subagent with the fixed part first and the variable part last: the same 
 what it reads, what it returns) every time, then the claim id or the paper. Subagents of one type then start
 from the same prefix.
 
-## 4. What it saves
+## 4. Measuring it
 
-`state.py cost` measures a project; `extras/research-os/examples/session-start/measure.py` (in the repository) builds one with a history (40
-rounds, 120 attempts, 20 claims) and runs it. What a session reads fresh before its first piece of work:
-
-| | Before | After |
-|---|---|---|
-| the research-os skill | `SKILL.md`, about 5,500 tokens | the router `SKILL.md`, about 2,200 tokens; `workflow.md` and the modules a section at a time |
-| the start routine | ten commands and six files, about 2,100 tokens | `state.py start`, about 400 tokens |
-| together | about 7,600 tokens | about 2,600 tokens (66% less) |
-| skill descriptions sent with every request | 33 installed skills, about 4,000 tokens | one skill, about 250 tokens |
-
-These are estimates from file sizes (four bytes per token). Measured use, from the agent's own session
-records: `python $R/usage.py rounds` prints input, cache reads and writes, output, the cache hit rate and the
-share spent on reviews for each round; where the agent keeps no such record it says so and prints no number.
-
-Reviews cost more than reading: `review.md` batches them (58 review sessions down to 28 on a sample project,
-`extras/research-os/examples/review-load/` in the repository).
-
-`CLAUDE.md` grew by about 500 tokens (the session start, the quota rules, the review rules); it is the cached prefix, so
-after the first turn it costs a fraction of that. The old routine also grows with the project (the handbook's
-quick reference, the results index, the methodology map); `STATE.md` keeps to a fixed number of lines.
+`state.py cost` prints what a session reads before its first piece of work, in bytes and estimated tokens (four bytes
+per token). Measured use comes from the agent's own session records: `usage.py rounds` prints input, cache reads and
+writes, output, the cache hit rate and the share spent on reviews for each round; `usage.py split` separates research,
+reviews and the fixes they asked for. Where the agent keeps no such record they say so and print no number.

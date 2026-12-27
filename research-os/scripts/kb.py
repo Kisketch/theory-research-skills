@@ -369,7 +369,7 @@ def _docs(root, include_library=False):
         if e["retired"]:
             continue
         body = " ".join(str(e.get(k, "")) if not isinstance(e.get(k), list) else " ".join(e[k]) for k in TEXT_FIELDS)
-        docs.append(("kb", e["id"], e["type"], e.get("title") or e.get("name"), body + " " + " ".join(e["tags"])))
+        docs.append(("kb", e["id"], e["type"], e.get("title") or e.get("name") or e.get("query"), body + " " + " ".join(e["tags"])))
     for ev in log_events(root):
         if ev["kind"] == "attempt":
             docs.append(("log", ev["id"], f"attempt:{ev['result']}", ev["method"],
@@ -455,9 +455,13 @@ def brief(root, goal, limit=8, include_library=True, out=print):
         return 0
     groups = {"pitfall": [], "dead": [], "method": [], "theorem": [], "case": [], "other": []}
     distilled = {x for e in E.values() if not e["retired"] for x in e["sources"]}
+    words = [w for w in terms(goal) if len(w) >= 4 or not w.isascii()]
     for sc, s, i, k, t, b in hits:
         if s == "log" and i in distilled:      # already summed up in a kb entry, which is shown instead
             continue
+        general = s == "library" or s == "kb" and E.get(i, {}).get("origin") == "seed"
+        if general and len(words) >= 3 and sum(w in f"{t} {b}".lower() for w in words) < 2:
+            continue                           # a general tip that shares one word with the goal is noise
         if s == "log" and k.startswith("attempt:") and not k.endswith("worked"):
             groups["dead"].append((s, i, k, t))
         elif k in groups:
@@ -467,7 +471,10 @@ def brief(root, goal, limit=8, include_library=True, out=print):
     labels = [("pitfall", "Pitfalls that match"), ("dead", "Dead ends already hit in this project"),
               ("method", "Methods to consider"), ("theorem", "Theorems and lemmas that may apply"),
               ("case", "Similar cases"), ("other", "Other related records")]
-    out(f"brief for: {goal}")
+    if not any(groups.values()):
+        out("brief: nothing in the knowledge base, log or ledger matches this goal yet.")
+        return 0
+    out("brief: what the project already has on this")
     shown = 0
     evs = {e.get("id"): e for e in log_events(root) if e.get("id")}
     for key, lab in labels:
@@ -494,8 +501,9 @@ def brief(root, goal, limit=8, include_library=True, out=print):
                     line += f"\n        revive if: {evs[i]['revive_if'][:120]}"
             out(line)
             shown += 1
-    out("  Before you start: say in the attempt how this differs from the dead ends above, "
-        "or why their revive-if condition now holds.")
+    if groups["dead"]:
+        out("  Before you start: say in the attempt how this differs from the dead ends above, "
+            "or why their revive-if condition now holds.")
     return shown
 
 
@@ -565,8 +573,9 @@ def record_of(root, iid):
 def cmd_pending(a, root):
     items = pending(root)
     total = len(items)
-    if a.limit:
-        items = items[:a.limit]
+    limit = a.limit or (int(policy(root).get("librarian_batch", 8)) if a.fields else 0)
+    if limit:
+        items = items[:limit]
     for i, k, t in items:
         print(f"{i:14} {k:22} {(t or '')[:90]}")
         if a.fields:
@@ -1135,7 +1144,7 @@ def main(argv=None):
     br = sub.add_parser("brief"); br.add_argument("goal", nargs="+"); br.add_argument("--limit", type=int, default=8)
     br.add_argument("--local", action="store_true", help="leave the cross-project library out")
     pe = sub.add_parser("pending", help="items not yet distilled; --fields prints each item's recorded fields")
-    pe.add_argument("--limit", type=int, help="show at most N items (one librarian batch)")
+    pe.add_argument("--limit", type=int, help="show at most N items (default with --fields: [knowledge] librarian_batch)")
     pe.add_argument("--fields", action="store_true", help="print the recorded fields of each item, so the log need not be read")
     sub.add_parser("render"); sub.add_parser("check")
     sh = sub.add_parser("show"); sh.add_argument("id")

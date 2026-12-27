@@ -264,7 +264,7 @@ Before drawing the first figure, copy `templates/design.toml` next to the manusc
 two or three figure widths, at most four colours each with one written meaning, the notation table, the
 heading depth, the page by which the main theorem is stated, and the longest stretch of prose without a
 display, statement or figure. `scripts/design_audit.py` checks the figures, the source and the compiled
-PDF against it (rules D1–D10).
+PDF against it (rules D1–D11).
 
 The body is black on white. No coloured backgrounds, coloured text or boxed paragraphs; a light grey box
 (or one in the paper's single accent colour) is kept for at most three statements in the whole paper,
@@ -279,18 +279,16 @@ mathematics as an unguided first draft (63 language hits, 12 design findings) an
 
 - Go through `references/writing/checklist.md` item by item (structure, exposition and layout, figures,
   references, data availability, AI-use statement, ethics).
-- Run the three checkers and fix every finding or justify it in a comment:
+- Run every checker with one command, and fix each finding or keep it with a one-line reason in a comment:
 
   ```bash
-  python ../latex/scripts/texlint.py --layout paper.tex        # typography and page layout
-  python ../latex/scripts/proselint.py paper.tex               # language rules L1-L15 and rates
-  python scripts/design_audit.py --brief design.toml --paper paper.pdf --tex paper.tex \
-         --figures figures/*.pdf                                     # design rules D1-D11
-  python scripts/intro_audit.py paper.tex                            # line of thought and figures I1-I21
-  python scripts/symbol_map.py check symbols.toml paper.tex          # symbol map agrees with the paper (M1-M4)
-  python scripts/figure_text_check.py paper.tex --labels figures/*.labels.json   # figure words match (T1-T3)
-  python scripts/figure_plan.py paper.tex                                        # enough figures, where (P1-P4)
+  python scripts/paper_check.py paper.tex --draft             # while writing: layout, language, reasoning, figures, design
+  python scripts/paper_check.py paper.tex [--family math-journal] [--package paper-package.tar.gz]     # before it leaves
   ```
+  It finds the PDF, `design.toml`, `symbols.toml`, the figures' label files and the research-os project by itself, runs
+  the checks in parallel, prints the first findings of each and writes the full output to `checks/`. A check listed as
+  NOT RUN (a missing library, no compiled PDF) is not a pass. Each check is also a script of its own; its `--help` lists
+  its rules.
 - References: every reference must exist and be cited for what it proves. Look each one up (Crossref,
   arXiv, OpenAlex, the publisher, a reference-lookup tool) and record what you found, then check:
 
@@ -315,7 +313,7 @@ mathematics as an unguided first draft (63 language hits, 12 design findings) an
   python scripts/pdf_audit.py record N --first-author Surname --title "..." --year 2024 --id doi:... --by crossref --records refs-verified.json
   python scripts/pdf_audit.py check paper.pdf --records refs-verified.json
   ```
-  A1-A16: references that disagree with their lookup (invented co-authors on a real DOI), blogs cited as
+  A1-A18: references that disagree with their lookup (invented co-authors on a real DOI), blogs cited as
   sources, build paths and tool names, overclaims, false precision, code pages, "%" for percentage points,
   bold everywhere, a dashboard of numbers on page 1, statistics the printed code never computes,
   overlapping labels, Type 3 fonts, an introduction with no figure, small case or idea, a method never

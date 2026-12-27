@@ -49,7 +49,7 @@ VERDICTS = ("go", "revise", "kill")
 ACTIONS = ("revise", "drop", "accept")      # "probe" (a rebuttal round after a KILL) was removed
 OUTCOMES = ("paid", "killed", "parked", "dropped")
 DEFAULTS = {"free_rounds": 2, "min_objections": 3, "min_objections_rereview": 1, "max_rounds_per_bet": 12,
-            "kills_before_park": 2, "exploration_window": 4, "max_probes_per_step": 4}
+            "kills_before_park": 2, "max_probes_per_step": 4}
 MIN_MECHANISM_WORDS = 12
 VAGUE = re.compile(r"^\s*(it'?s |this is |too )?(hard|difficult|risky|unlikely|ambitious|complicated|"
                    r"might not work|may not work|not promising)\.?\s*$", re.I)
@@ -318,17 +318,6 @@ def cmd_allow(a, root):
     return 0 if ok else 2
 
 
-def exploration_warning(root, pol):
-    rounds = [e for e in st.read(log_path(root)) if e["kind"] == "round_open"]
-    w = pol["exploration_window"]
-    last = rounds[-w:]
-    if len(last) == w and len({r.get("bet") or "" for r in last}) == 1 and last[0].get("bet"):
-        return (f"the last {w} rounds were all on {last[0]['bet']}. Before the next round, write in its --hypothesis "
-                "what these rounds established and why this line is still the best use of time. Switching to an "
-                "untried approach is not required; continuing without a reason is not allowed.")
-    return ""
-
-
 def probes_on_step(root, step):
     """Probes (rounds without --bet) on a step since the step opened or since an attempt on it last worked.
 
@@ -375,9 +364,6 @@ def cmd_status(a, root):
         print(f"    {why}" + (f"; next: {need}" if need else ""))
         if not b["close"]:
             print(f"    kill if: {' | '.join(b['kill_if'])}")
-    w = exploration_warning(root, pol)
-    if w:
-        print("warn ", w)
     return 0
 
 
@@ -428,9 +414,6 @@ def check(root):
         for e in b["events"]:
             if e["kind"] == "bet_review" and e.get("report") and not (root / e["report"]).exists():
                 errs.append(f"{bid}: red-team report {e['report']} is missing")
-    w = exploration_warning(root, pol)
-    if w:
-        warns.append(w)
     for e in errs:
         print("ERROR", e)
     for w in warns:

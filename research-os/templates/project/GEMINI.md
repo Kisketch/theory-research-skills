@@ -1,25 +1,20 @@
 # Rules for Gemini CLI in this project
 
-This project's rules are in `CLAUDE.md`. They apply to every agent (Codex, Gemini CLI, Cursor, Claude Code
-and any other), not only to Claude. Read it in full at the start of every session and follow it.
+The rules are in `CLAUDE.md`. They apply to every agent (Codex, Gemini CLI, Cursor, Claude Code and any other). Read
+it in full at the start of every session and follow it. The four most often broken, in one line each:
 
-The most often broken rule, repeated here: the user's goal (`tools/research-os/goal.py status`) is the only
-finish line. Finishing a sub-step, such as restating or formalizing the problem, writing a plan, proving
-one lemma or drafting one section, is not a reason to stop or to ask whether to continue. Before you end
-a turn, run `python tools/research-os/goal.py check-stop`. If it exits with code 2, do not end the turn:
-do what it prints. Stop only when it exits 0. A step stopped by a platform safety check or a denied permission is
-always a valid stop: record `goal.py pause --reason safety-stop`, tell the human, and do not retry, reword,
-move it to another model or redo it yourself. Never try variants without a reason: say why the last
-attempt failed and why the next one avoids that cause; after many rounds with no step closed, write a plain
-status report and let the human decide (`goal.py pause --reason step-back`). Ask agents for research records (what was tried, the result,
-the evidence, the cause of failure), never for their thinking, a context dump or a session transcript.
+1. The user's goal is the only finish line: before you end a turn, `python tools/research-os/goal.py check-stop`
+   must exit 0; if it exits 2, do what it prints. A platform safety check or a denied permission is always a valid
+   stop: record `goal.py pause --reason safety-stop`, tell the human, and do not retry, reword or redo the step.
+2. Look before you work: before a step's first round, search what is known and record it (`survey.py step`).
+3. Nothing the project made is deleted: caches go with `keep.py tidy`, files in the way with `keep.py archive`. Never
+   run `git clean`, `git reset --hard` or `rm` on project files. Derivations go to their own file first (`keep.py draft`).
+4. The Lean version comes from `lean_audit.py toolchain` (the newest stable release), never from memory.
 
-The second, repeated too: never delete project files. Lean files and everything in `formal/` except
-`formal/.lake/`, figures, simulation runs, code, evidence, the paper, scratch drafts and notes are kept, not
-caches. Clear caches with `python tools/research-os/keep.py tidy`; move a file out of the way with
-`python tools/research-os/keep.py archive PATH --why "..."`. Never run `git clean`, `git reset --hard` or
-`rm` on them. `python tools/research-os/keep.py check` must pass before you end a session. A lost or emptied
-file comes back with `keep.py restore`. Write each case split or derivation to `derivations/` first (`keep.py
-draft`), never replace a file with a summary of it, and copy what worked in a round with `keep.py salvage`.
-Before formal work, take the Lean version from `python tools/research-os/lean_audit.py toolchain` (the newest
-stable release Mathlib has a release for), never from memory, and never a release candidate or nightly.
+Where a hook does not run, the rules still hold and are yours to follow: run `python tools/research-os/state.py start`
+at the start of a session, `goal.py check-stop` before you end a turn, `reviews.py check` before you start a review,
+and never write `results/`, the log, the ledger or `STATE.md` by hand. A red-team or blue-team review always comes
+from a fresh context: a subagent, or, without subagents, a new session the human starts with the claim id.
+
+Hooks and subagents for Gemini CLI: `references/agents.md` in the skill folder (its path is in
+`tools/research-os/SKILL_PATH`).

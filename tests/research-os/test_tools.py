@@ -132,7 +132,7 @@ with tempfile.TemporaryDirectory() as tmp:
            and (p / "METHODOLOGY.md").exists(), out)
     pol = p / "policy.toml"; pol.write_text(pol.read_text().replace("consolidate_every = 6", "consolidate_every = 1"))
     rc, out = run(p, R, "round", "open", "S01", "--goal", "enumerate decompositions")
-    expect("round open prints the brief", "brief for" in out and "KC001" in out, out)
+    expect("round open prints the brief", "brief:" in out and "KC001" in out, out)
     run(p, R, "attempt", "S01.R02", "--method", "m2", "--result", "failed", "--why", "w2", "--lesson", "l2")
     rc, out = run(p, R, "round", "close", "S01.R02", "--summary", "s", "--next", "n")
     expect("round close asks for consolidation", "consolidate" in out, out)

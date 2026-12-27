@@ -104,6 +104,8 @@ def cmd_step(a, root):
         if not a.outcome:
             die("--outcome is required")
         r = st.append(log_path(root), {"kind": "step_close", "id": a.id, "outcome": a.outcome})
+        render(root, quiet=True)
+        _state_card(root)
         _kb_nudge(root)
     print(r["id"])
 
@@ -155,14 +157,6 @@ def cmd_round(a, root):
         if a.bet:
             print(f"{a.bet}: {why}")
         try:
-            import tomllib
-            budget = tomllib.loads((root / "policy.toml").read_text())["budget"]["rounds_per_step"]
-        except Exception:
-            budget = None
-        if budget and n > budget:
-            print(f"warning: {step} is on round {n}, over the budget of {budget} rounds. Review the plan: "
-                  "change approach, or close the step as abandoned with its reason.")
-        try:
             line = _survey.step_line(root, step)
             if line:
                 print(line)
@@ -193,6 +187,7 @@ def cmd_round(a, root):
                 "--common ... --varies ... --general ... --known ... --check ... --result ...`, or "
                 "`--skip \"why they share no useful common form\"` (references/generalization.md §1)")
         st.append(log_path(root), {"kind": "round_close", "id": rid, "summary": a.summary, "next": a.next})
+        render(root, quiet=True)
         _keep_snapshot(root)
         _state_card(root)
         print(rid)
@@ -303,10 +298,8 @@ def cmd_attempt(a, root):
             print(note)
     except Exception as e:  # noqa: BLE001  the log must never fail because the check did
         print(f"(induction check skipped: {e})")
-    if not a.origin:
-        print("hint: say where this idea came from next time with --origin (the paper's motivation remarks are built from it)")
-    if a.result == "worked":
-        print("hint: if this method is reusable, record it with `rlog.py method --from", aid, "...`")
+    if not a.origin and not any(x.get("origin") for x in attempts.values()):      # said until it is used once
+        print("hint: --origin says where the idea came from; the paper's motivation is written from it")
 
 
 def cmd_lesson(a, root):
@@ -354,7 +347,7 @@ def cmd_search(a, root):
                 print(f"    why: {e['why'][:160]}")
 
 
-def render(root):
+def render(root, quiet=False):
     evs = events(root)
     steps, rounds, attempts = state(evs)
     corr = {}
@@ -436,7 +429,8 @@ def render(root):
         P += ["", f"{missing} attempt(s) have no recorded origin. Do not invent one for the paper: "
               "write \"we found this by …\" only from a record, or leave the motivation out."]
     (root / "log" / "provenance.md").write_text("\n".join(P) + "\n", encoding="utf-8")
-    print("rendered log/LOG.md, dead-ends.md, methods.md, lessons.md, provenance.md")
+    if not quiet:
+        print("rendered log/LOG.md, dead-ends.md, methods.md, lessons.md, provenance.md")
 
 
 def calibration(root):
@@ -465,9 +459,6 @@ def check(root) -> int:
               for k, d in zip(("step", "round"), state(evs)[:2]) for i, v in d.items() if v["open"] is None]
     _, rounds, attempts = state(evs)
     warns = [f"round {r} is still open" for r, v in rounds.items() if v["close"] is None]
-    from_ids = {e["from"] for e in evs if e["kind"] == "method"}
-    warns += [f"{a} worked but has no method record (fine if it is not reusable)"
-              for a, v in attempts.items() if v["result"] == "worked" and a not in from_ids]
     for art_owner, at in attempts.items():
         for art in at["artifacts"]:
             p = root / art["path"]

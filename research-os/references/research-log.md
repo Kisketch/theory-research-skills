@@ -46,6 +46,7 @@ Optional flags on `attempt`:
 |---|---|
 | `--origin` | Where the idea for this attempt came from: analogy with X, special case of Y, pattern seen in figure F, failure of attempt A, literature [ref]. Name the concrete source (an attempt id, a figure path, a claim id, a reference), not "intuition". |
 | `--artifact` (repeatable) | Every file the attempt produced or relied on: scripts, outputs, and **figures produced while exploring** (plots, small-case drawings, exported GeoGebra or Desmos screenshots). Each path is hashed. |
+| `--pattern` | A short name for the reusable core of the method, the same each time it is used; the third use asks for an induction card (`generalization.md` §1). |
 | `--revive-if` | The condition under which this route is worth trying again. |
 | `--expected` | The result you predicted before running it (one of the five results above); `rlog.py calibration` scores these predictions. |
 | `--tag` (repeatable) | Search words; use `--tag move:<name>` for the approach (specialize, generalize, analogy, ...), see `exploration.md`. |
@@ -87,8 +88,7 @@ python tools/research-os/rlog.py method --from S03.R02.A2 --name "Symmetry reduc
 ```
 
 `--when` MUST describe the problem features that make the method applicable, so that a later search on a
-new problem finds it. `rlog.py check` warns about each `worked` attempt that has no method record; ignore
-the warning only when the attempt is genuinely not reusable.
+new problem finds it.
 
 A standalone lesson is recorded with `rlog.py lesson --from S03.R01.A2 --text "..."`.
 
@@ -112,9 +112,10 @@ chain, and `check` reports every changed, deleted or inserted line.
 
 ## 6. Render and check
 
-- `rlog.py render` writes `LOG.md` (read by step), `dead-ends.md` (a table), `methods.md` and `lessons.md`.
-- `rlog.py check` verifies the hash chain and reports open rounds, artifact files changed or missing since
-  they were logged, and `worked` attempts without a method record.
+- Closing a round or a step renders `LOG.md` (read by step), `dead-ends.md` (a table), `methods.md`, `lessons.md` and
+  `provenance.md`; `rlog.py render` does it by hand.
+- `rlog.py check` verifies the hash chain and reports open rounds and artifact files changed or missing since
+  they were logged.
 - `rlog.py calibration` compares `--expected` with the actual results.
 
 ## 7. A complete round (example)

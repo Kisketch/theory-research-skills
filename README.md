@@ -62,7 +62,7 @@ Worked examples with answer keys and the panel's trial reports: `extras/referee-
 
 | Part | What it does |
 |---|---|
-| [`research-os`](research-os/SKILL.md) | **The skill itself** (`SKILL.md` is a short router): the nine-phase research workflow, goal contract `goal.py` with a Stop hook (keeps working until the user's goal is met), research log `rlog.py` (with idea provenance `--origin` → `log/provenance.md`), claims ledger and promotion gate `ledger.py`, the methodology `kb.py` (prior work collected once with every search recorded, sources side by side with `kb.py table`, questions back to the human before the plan, a new-paper watch `watch.py`; own findings written only after a blue-team and a red-team review, and only if significant), nothing deleted `keep.py` (Lean files, figures, simulation runs kept; caches tidied; runs recorded with command, seed and hashes), a one-command session start `state.py start` (checks quietly, then a short state card `STATE.md`; run by a SessionStart hook) with rules that save quota and keep the prompt cache warm, write-guard hook, project setup `rinit.py` (Claude Code and Codex files), a second opinion from another model family `cross_review.py`, optional upstream skill installer `install_upstream.py`, batched reviews (`references/review.md`), rules, a demo project |
+| [`research-os`](research-os/SKILL.md) | **The skill itself** (`SKILL.md` is a short router): the nine-phase research workflow, goal contract `goal.py` with a Stop hook (keeps working until the user's goal is met), research log `rlog.py` (with idea provenance `--origin` → `log/provenance.md`), claims ledger and promotion gate `ledger.py`, the methodology `kb.py` (prior work collected once with every search recorded, sources side by side with `kb.py table`, questions back to the human before the plan, a new-paper watch `watch.py`; own findings written only after a blue-team and a red-team review, and only if significant), nothing deleted `keep.py` (Lean files, figures, simulation runs kept; caches tidied; runs recorded with command, seed and hashes), a one-command session start `state.py start` (checks quietly, then a short state card `STATE.md`; run by a SessionStart hook) with rules that save quota and keep the prompt cache warm, write-guard hook, project setup `rinit.py` (Claude Code and Codex files), a second opinion from another model family `cross_review.py`, batched reviews (`references/review.md`), rules, a demo project |
 | [module `redteam`](research-os/modules/redteam/GUIDE.md) | Red team: a deliberately pessimistic reviewer of plans, bets and a paper's framing; premortem and outside view, at least three testable objections, GO / REVISE / KILL verdicts (a KILL ends a line unless a new reason answers it), a demand for the mechanism behind every bet, budget extensions only when a milestone is met, and a calibration score for the red team itself |
 | [module `blueteam`](research-os/modules/blueteam/GUIDE.md) | Blue team: independence protocol, attack checklists by claim type (including the written paper), severities, report template, author response and re-review |
 | [module `lean`](research-os/modules/lean/GUIDE.md) | What makes a Lean 4 formalisation count: it is really compiled (`lean_audit.py verify`); nothing is faked (sorry, custom axioms, native_decide, statements that are `True` or have impossible hypotheses, tactic-redefining macros, local instances); the statement is reviewed, frozen and has a non-vacuity witness; only Lean core, Mathlib and the packages Mathlib pins are used |
@@ -198,19 +198,20 @@ python $R/ledger.py calibration         # Brier score of the credences
   from, how to choose when stuck, when to widen or narrow scope): `research-os/references/exploration.md`.
   These tools do not make the model cleverer. They lay out the steps of exploring, keep what was learned,
   and make self-assessment checkable.
-- Reviews (`research-os/references/review.md`): inside a round only light checks; at a milestone one
-  blue-team session per bundle (a theorem and the lemmas it uses), theorems with their separate independent
-  review; minor issues are listed, not fixed; one re-review reads only the open critical and major issues,
-  then the ledger records no further report and a disagreement goes to `ledger.py dispute`; `reviews.py`
-  stops new reviews once they pass a budget (4 sessions, or 30% of the tokens since the last progress spent on
-  reviews and the fixes they asked for: `usage.py split`); the one re-review goes to the narrow `recheck`
-  subagent. `lean_audit.py toolchain` picks the Lean version from the release pages: the newest stable release
-  that Mathlib has a release for, never a release candidate. On a sample project of 24 rounds this takes the review sessions from 58 to 28
-  (`extras/research-os/examples/review-load/`), with every check the old flow made still made
-  (`tests/research-os/test_review.py`).
+- Reviews (`research-os/references/review.md`): inside a round only light checks. When a claim is to be promoted, one
+  blue-team session covers it with the lemmas it uses, and a theorem gets an independent review in parallel. Only
+  issues that affect correctness are fixed, in one pass, in the proof itself; one narrow `recheck` reads the changed
+  lines and brings the earlier reviews up to the new text, so nothing is reviewed twice, and a proof that changed
+  without being read again is refused. After that a disagreement goes to `ledger.py dispute`. `reviews.py` stops new
+  reviews at 4 sessions, or 30% of the tokens, since the last progress. `python tests/research-os/test_fix_flow.py`
+  walks the whole path.
+- The rules every session reads are in the project's `CLAUDE.md` (under 11 kB), each stated once;
+  `tests/research-os/test_protections.py` lists what they protect and which tool enforces each.
+- The Lean version comes from the release pages (`lean_audit.py toolchain`): the newest stable release that Mathlib has
+  a release for, never a release candidate.
 - Self-test: `python tests/research-os/test_tools.py` (104 checks), `python tests/research-os/test_keep.py`
   (33 checks: kept files, tidy, archive, runs, the hook, migration) and `python tests/research-os/test_bets.py`
-  (budgets, the reason a line could work, verdicts, parking, the probe limit, the hard cap, the exploration warning)
+  (budgets, the reason a line could work, verdicts, parking, the probe limit, the hard cap)
   and `python tests/research-os/test_lock_seed.py` (locked statements, reviewed unlocks, weakened claims and the
   goal, seeded-error trials: planting, sealed keys, scoring, misses that stop theorem promotion) and
   `python tests/research-os/test_lean_review.py` (one re-review, disputes and how they are settled, the review
@@ -218,19 +219,19 @@ python $R/ledger.py calibration         # Brier score of the credences
   copy before an overwrite, cited files that are gone, salvage, derivations and reports) and
   `python tests/research-os/test_lean_version.py` (the Lean version: newest stable release with a Mathlib
   release, read from the release pages, never a release candidate, nothing written from memory offline).
-- Locked statements and seeded-error trials (`research-os/references/review.md` §8): a claim's statement is
+- Locked statements and seeded-error trials (`research-os/references/review.md` §5): a claim's statement is
   locked when its proof starts, and changing it needs a red-team unlock review that says whether the change is
-  weaker; a weakened claim is stamped and does not meet the goal. Before a theorem is promoted, a copy of a proof
+  weaker; a weakened claim is stamped and does not meet the goal. Before the first theorem is promoted, and once every three after it, a short proof
   with one known error (`plant.py`) rides along in the milestone review and the report is scored against a
   sealed key; a reviewer that missed it is not trusted until a new trial is caught.
 
 ### Upstream skills (optional)
 
 The 23 repositories the owner listed were each checked (existence, licence, version); see
-[`research-os/references/integrations.md`](research-os/references/integrations.md). This repository does
+[`extras/upstream/integrations.md`](extras/upstream/integrations.md). This repository does
 **not** contain their files, and research-os no longer needs them: what the 23 default ones were installed
 for is written, in our own words, into the `methods`, `math-check` and `lean` modules (the table is in
-`integrations.md`). `research-os/scripts/install_upstream.py` still installs the originals at pinned commits
+`integrations.md`). `extras/upstream/install_upstream.py` still installs the originals at pinned commits
 for anyone who wants them, except repositories that carry no licence, which it no longer installs; each
 installed skill adds its description to every request.
 
@@ -284,11 +285,11 @@ where it comes from, what it feeds) that the derivation builds box by box, and o
 ```
 research-os/                       # the one skill: install this folder
 ├── SKILL.md                       # a short router: start, phases and what to read at each, modules, rules, reviews, quota
-├── references/                    # workflow (full text) / review (when reviews run) / budget (quota and cache) / project-layout /
+├── references/                    # review (when reviews run, how a fix is handled) / budget (quota and cache) / project-layout /
 │                                  # research-log / roles / write-rules / verification / computation / exploration / knowledge /
-│                                  # generalization / persistence / integrity / methodology / integrations
+│                                  # generalization / persistence / integrity / sources / agents / codex
 ├── scripts/                       # rinit.py, state.py, rlog.py, bets.py, goal.py, stop_gate.py, generalize.py, paper_claims.py,
-│                                  # ledger.py, kb.py, keep.py, guard_writes.py, lean_audit.py, install_upstream.py, _store.py, seeds/,
+│                                  # ledger.py, kb.py, keep.py, guard_writes.py, lean_audit.py, survey.py, plant.py, reviews.py, _store.py, seeds/,
 │                                  # cross_review.py (second opinion from another model family), watch.py (new-paper watch),
 │                                  # hook.py (one hook entry point for every agent tool), adapters.py (`rinit.py adapt`, `tools`)
 ├── agents/openai.yaml             # Codex metadata for the skill
@@ -296,14 +297,13 @@ research-os/                       # the one skill: install this folder
 ├── templates/project/             # every file of a new project: CLAUDE.md, AGENTS.md, GEMINI.md, policy.toml, RESEARCH.md,
 │                                  # hooks, red-team, blue-team, synthesizer, librarian and reader subagents, the same for
 │                                  # Codex in .codex/ (hooks.json, agents/*.toml), plan/questions.md, …
-├── upstream.lock.json             # optional upstream skills (pinned commits, licences, purpose)
 └── modules/                       # each module: GUIDE.md (read on entering its phase) + its references, scripts, templates
     ├── methods/                   # clarify, plan, run, debug, finish, subagents, smallest change
     ├── math-check/                # checking methods A-K, exact and symbolic computation, counterexamples, conjectures
     ├── lean/                      # GUIDE.md (rules, freeze, audit), references/proving.md (technique)
     ├── blueteam/  redteam/        # review rules and report templates
     ├── paper/                     # references/ (journals, writing, design, figures), templates/, styles/, scripts/
-    │                              # (figstyle, design_audit, ref_audit, package_check, storyboard, check_figure, cvd_check,
+    │                              # (paper_check runs every check; figstyle, design_audit, ref_audit, package_check, storyboard, check_figure, cvd_check,
     │                              # intro_audit, symbol_map, pdf_audit, figure_text_check, figure_plan, diagram, concrete, make_mplstyles)
     ├── venue/                     # house styles, corpus, data/corpus.json, scripts/style_match.py
     ├── model-paper/               # references/, scripts/datasheet.py + decision_audit.py, examples/suppliers/
@@ -319,6 +319,7 @@ extras/                            # not installed: pictures, sample papers and 
 ├── latex/gallery/  data/gallery/  blender/gallery/
 └── research-os/                   # figures/, examples/: strassen-demo, methodology-demo, session-start, review-load
 
+extras/upstream/                   # where the ideas came from: upstream skills, licences, an optional installer
 extras/benchmark/                  # known-answer problems and planted-error proofs, a runner for `claude -p` and a grader
 extras/maintainer/                 # template_history.py: hashes of every released template, for `rinit.py upgrade`;
                                    # gen_agents.py: Codex, Gemini CLI and OpenCode subagents generated from .claude/agents/*.md
@@ -346,7 +347,7 @@ tests/                             # not installed: research-os/, paper/, venue/
   rules; `research-os/references/agents.md` explains it.
 - A project made with an earlier version: `python research-os/scripts/rinit.py upgrade <project>` between
   sessions (`--dry-run` shows the plan). Changed files are copied to `archive/upgrade-<time>/` first.
-- Upstream skills (optional, not needed): `python research-os/scripts/install_upstream.py --list`.
+- Upstream skills (optional, not needed): `python extras/upstream/install_upstream.py --list`.
 - Lean (optional): elan + Mathlib (`lake new formal math`); `claude mcp add lean-lsp uvx lean-lsp-mcp`;
   on Linux also bubblewrap, for the sandboxed kernel replay (`apt-get install bubblewrap`).
   Without Lean installed, formal evidence cannot be recorded: `lean_audit.py verify` reports NOT COMPILED.

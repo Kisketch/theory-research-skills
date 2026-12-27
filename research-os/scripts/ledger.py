@@ -19,6 +19,7 @@
                                              # claim needs an unlock first, and the new statement is locked
     ledger.py evidence C007 --kind independent-review --by agent-B --level V2 \
               --artifact evidence/C007/review.md [--note "..."] [--open-critical 0 --open-major 0]
+              [--reviewed evidence/C007/proof.md]   # what a review read; default: the files the self-check names
     ledger.py dispute C007 --report blueteam/BT012-C007.md --issue I3 --severity critical|major \
               --author-says "..." --reviewer-says "..." [--check "the computation that would settle it"]
                                   # the re-review kept an issue the author rebutted: no further fix round;
@@ -31,8 +32,15 @@
     ledger.py reopen C007 --why "..."         # after a retraction; all earlier evidence is void
     ledger.py belief C007 --p 0.7 --why "..." [--by agent-A]   # credence that it is true; never counted by the gate
     ledger.py calibration                     # how good were the credences of claims that have been settled?
+    ledger.py changes C007        # what changed in the proof since it was last reviewed: the lines a re-review reads
     ledger.py show C007 | status | check
     ledger.py count [--status verified] [--type lemma]   # one number, for `% count:` markers in the paper
+
+A review records the hash of every proof file it read, so a proof changed afterwards no longer counts as
+reviewed. After a fix, one blue-team re-review of the changed lines brings the claim's earlier self-check and
+independent review up to the new text (they are not repeated), as long as the fix changed at most
+[review] recheck_max_change of the file. An independent review with open issues counts once a later blue-team
+report has none open.
 
 Source of truth: ledger/claims.jsonl (hash-chained, append-only). results/ is
 written only by `promote` and `demote`; `check` reports any file there that the
@@ -178,7 +186,10 @@ def formal_report_ok(path: Path, cid: str) -> bool:
             and cid in [c.strip() for c in claims_line[len("claims:"):].split(",")])
 
 
-REVIEW_DEFAULTS = {"merge_types": ["lemma", "computation"], "max_fix_rounds": 1}
+REVIEW_DEFAULTS = {"merge_types": ["lemma", "computation"], "max_fix_rounds": 1, "recheck_max_change": 0.5}
+REVIEW_KINDS = ("blue-team", "independent-review")
+# evidence that rests on reading the argument: a re-review of the changed lines keeps it valid after a fix
+READ_KINDS = ("self-check",) + REVIEW_KINDS
 SETTLE = ("author", "reviewer", "review-again")
 
 
@@ -228,6 +239,7 @@ def claims(root):
             elif k == "settle":
                 if e.get("decision") in ("review-again", "reviewer"):
                     c["review_again"] += 1          # one more round: to try again, or to check the fix
+                    c["review_again_at"] = e["seq"]
                 for d in c["disputes"]:
                     if d["settled"] is None and (e.get("issue") in (None, "", d["issue"])) \
                             and e.get("decision") != "review-again":
@@ -249,8 +261,34 @@ def claims(root):
     return C
 
 
+def current_evidence(c):
+    """Evidence on the present statement, since the last reopen (its files may have changed)."""
+    return [e for e in c["evidence"] if e["shash"] == c["shash"] and e["seq"] >= c.get("reopened_at", 0)]
+
+
+def seen_files(e):
+    """[{path, sha256}] an evidence record rests on: its artifacts, and for a review the files it read."""
+    return [*e["artifacts"], *(e.get("reviewed") or [])]
+
+
+def still_seen(c, path, old, now):
+    """Is the text NOW covered by a check of the text OLD? Yes if equal, or if later blue-team reports read the
+    file after each change in between (their `carries` say from which text to which)."""
+    reach, todo = {old}, [old]
+    while todo:
+        h = todo.pop()
+        if h == now:
+            return True
+        for e in current_evidence(c):
+            for x in e.get("carries") or []:
+                if x["path"] == path and x["from"] == h and x["to"] not in reach:
+                    reach.add(x["to"])
+                    todo.append(x["to"])
+    return False
+
+
 def live_evidence(root, c):
-    """Evidence that still counts: same statement hash, artifacts unchanged."""
+    """Evidence that still counts: same statement, files unchanged or their changes re-reviewed."""
     good, stale = [], []
     for e in c["evidence"]:
         why = None
@@ -258,14 +296,106 @@ def live_evidence(root, c):
             why = "statement changed after this evidence"
         elif e["seq"] < c.get("reopened_at", 0):
             why = "recorded before the claim was withdrawn and reopened"
-        for art in e["artifacts"]:
-            p = root / art["path"]
-            if not p.exists():
-                why = f"artifact {art['path']} is gone"
-            elif art["sha256"] and st.sha256_file(p) != art["sha256"]:
-                why = f"artifact {art['path']} changed after this evidence"
+        else:
+            for f in seen_files(e):
+                p = root / f["path"]
+                if not p.exists():
+                    why = f"artifact {f['path']} is gone"
+                elif f["sha256"]:
+                    now = st.sha256_file(p)
+                    if now != f["sha256"] and not (e["ev_kind"] in READ_KINDS
+                                                   and still_seen(c, f["path"], f["sha256"], now)):
+                        why = f"artifact {f['path']} changed after this evidence"
         (stale if why else good).append((e, why))
     return [e for e, _ in good], stale
+
+
+def proof_files(root, c):
+    """The files that hold the claim's argument: what its self-checks name and what earlier reviews read."""
+    out = []
+    for e in current_evidence(c):
+        if e["ev_kind"] == "self-check":
+            out += [a["path"] for a in e["artifacts"]]
+        elif e["ev_kind"] in REVIEW_KINDS:
+            out += [a["path"] for a in e.get("reviewed") or []] + [a["path"] for a in e["artifacts"][1:]]
+    if not out:
+        out = [p.relative_to(root).as_posix() for p in sorted((root / "evidence" / c["id"]).glob("proof*"))]
+    return [x for x in dict.fromkeys(out) if (root / x).is_file()]
+
+
+def change_share(root, sha, path):
+    """Share of the words of PATH that differ from its earlier text SHA (0..1), or None if that text is not in
+    the backup store (keep.py)."""
+    try:
+        import difflib
+        import keep
+        old_f = keep._obj(keep.store_dir(root), sha)
+        if not old_f.is_file():
+            return None
+        old = old_f.read_text(encoding="utf-8", errors="replace").split()
+        new = (root / path).read_text(encoding="utf-8", errors="replace").split()
+        same = sum(b.size for b in difflib.SequenceMatcher(None, old, new, autojunk=False).get_matching_blocks()) \
+            if len(old) * len(new) < 4_000_000 else len(set(old) & set(new)) / max(1, len(set(old) | set(new))) * max(len(old), len(new))
+        return 1 - same / max(1, len(old), len(new))
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def changes(root, c):
+    """Unified diff of each proof file from the text its last review read to the present one."""
+    import difflib
+    last = {}
+    for e in current_evidence(c):
+        if e["ev_kind"] in REVIEW_KINDS:
+            last.update({f["path"]: (f["sha256"], e["artifacts"][0]["path"] if e["artifacts"] else f"#{e['seq']}")
+                         for f in e.get("reviewed") or []})
+    if not last:
+        return [f"{c['id']}: no review of the present statement has recorded which files it read"]
+    out = []
+    for path, (sha, rep) in last.items():
+        p = root / path
+        if not p.is_file():
+            out.append(f"{path}: gone since {rep}")
+        elif st.sha256_file(p) == sha:
+            out.append(f"{path}: unchanged since {rep}")
+        else:
+            try:
+                import keep
+                old = keep._obj(keep.store_dir(root), sha).read_text(encoding="utf-8", errors="replace")
+            except (OSError, ImportError):
+                out.append(f"{path}: changed since {rep}, but that text is not in the backup store; try `git diff`")
+                continue
+            out += [x.rstrip("\n") for x in difflib.unified_diff(
+                old.splitlines(True), p.read_text(encoding="utf-8", errors="replace").splitlines(True),
+                f"{path} (read by {rep})", f"{path} (now)", n=2)]
+    return out
+
+
+def carries(root, c, reviewed, limit):
+    """For a new blue-team report: from which earlier texts of the files it read to the present one it carries
+    the claim's other checks, and notes on the changes that are too large for that."""
+    out, notes = [], []
+    for f in reviewed:
+        olds = {x["sha256"] for e in current_evidence(c) if e["ev_kind"] in READ_KINDS for x in seen_files(e)
+                if x["path"] == f["path"] and x["sha256"] and x["sha256"] != f["sha256"]}
+        for h in sorted(olds):
+            share = change_share(root, h, f["path"])
+            if share is not None and share > limit:
+                notes.append(f"{f['path']}: {share:.0%} of it changed since an earlier check of this claim (more than "
+                             f"recheck_max_change = {limit:.0%}), so that check is not carried over: record the "
+                             "self-check again and have the new text reviewed in full")
+            else:
+                out.append({"path": f["path"], "from": h, "to": f["sha256"]})
+    return out, notes
+
+
+def store_texts(root, paths):
+    """Keep the text a review read in the backup store, so that a later fix can be measured against it."""
+    try:
+        import keep
+        keep.backup_paths(root, paths, "reviewed")
+    except Exception:  # noqa: BLE001  the ledger never fails because the store did
+        pass
 
 
 def counted(pol, c, ev):
@@ -299,6 +429,12 @@ def counted(pol, c, ev):
                            f"(critical {oc}, major {om})")
         else:
             usable.append(last)
+    for e in [x for x in usable if x["ev_kind"] == "independent-review"
+              and (x.get("open_critical") or x.get("open_major"))]:
+        if not any(b["seq"] > e["seq"] and b in usable for b in bts):
+            usable.remove(e)
+            reasons.append(f"independent review #{e['seq']} left open issues (critical {e.get('open_critical')}, major "
+                           f"{e.get('open_major')}): fix them, then one blue-team re-review (the `recheck` subagent)")
     return usable, reasons
 
 
@@ -378,8 +514,18 @@ def gate(root, C, cid):
 
 def bt_reports(c):
     """Blue-team reports recorded for the current statement since the last reopen."""
-    return [e for e in c["evidence"] if e.get("ev_kind") == "blue-team" and e["shash"] == c["shash"]
-            and e["seq"] >= c.get("reopened_at", 0)]
+    return [e for e in current_evidence(c) if e.get("ev_kind") == "blue-team"]
+
+
+def fix_loop(c):
+    """The reports of the present fix loop: blue-team reports since the last one that left nothing open."""
+    run = {}
+    for e in bt_reports(c):
+        if e.get("open_critical") or e.get("open_major"):
+            run[tuple(a["path"] for a in e["artifacts"])] = e
+        else:
+            run = {}
+    return run
 
 
 def open_disputes(root, C):
@@ -411,6 +557,11 @@ def write_result(root, c, level, note, banner=None):
         stamp.append("SUPPORTED (numerical evidence, not a proof)")
     if c.get("assumes"):
         stamp.append("CONDITIONAL on " + ", ".join(c["assumes"]))
+    try:
+        import survey
+        stamp += [x for x in [survey.known_stamp(root, c)] if x]
+    except ImportError:
+        pass
     for x in weakened(c):
         stamp.append(f"WEAKENED after the statement was locked ({x['review']})")
     if prefer and prefer not in kinds:
@@ -495,6 +646,7 @@ def main(argv=None):
     e.add_argument("--by", required=True); e.add_argument("--note", default="")
     e.add_argument("--artifact", action="append"); e.add_argument("--open-critical", type=int)
     e.add_argument("--open-major", type=int)
+    e.add_argument("--reviewed", action="append", help="a file the review read (default: the files the self-check names)")
     e.add_argument("--also", choices=["independent-review"],
                    help="the blue-team report also read every line; counts as independent-review for the claim types in [review] merge_types")
     dp = sub.add_parser("dispute"); dp.add_argument("id"); dp.add_argument("--report", required=True)
@@ -511,6 +663,7 @@ def main(argv=None):
     b = sub.add_parser("belief"); b.add_argument("id"); b.add_argument("--p", type=float, required=True)
     b.add_argument("--why", required=True); b.add_argument("--by", default="")
     s = sub.add_parser("show"); s.add_argument("id")
+    ch = sub.add_parser("changes"); ch.add_argument("id")
     sub.add_parser("status"); sub.add_parser("check"); sub.add_parser("calibration")
     cn = sub.add_parser("count"); cn.add_argument("--status"); cn.add_argument("--type")
     o = ap.parse_args(argv)
@@ -653,11 +806,19 @@ def main(argv=None):
             if o.kind == "blue-team" and (o.open_critical is None or o.open_major is None):
                 die("blue-team evidence needs --open-critical N --open-major N from the report")
             if o.kind == "blue-team":
-                done = {tuple(a["path"] for a in e["artifacts"]) for e in bt_reports(c)}
                 this = tuple(str((root / q).resolve().relative_to(root)) for q in o.artifact or [])
+                done = set(fix_loop(c))
+                last = (bt_reports(c) or [None])[-1]
+                if last and not done and not o.open_critical and not o.open_major \
+                        and c.get("review_again_at", 0) < last["seq"] and last in live_evidence(root, c)[0] \
+                        and this != tuple(a["path"] for a in last["artifacts"]) and not any(
+                        e["ev_kind"] == "independent-review" and e["seq"] > last["seq"]
+                        and (e.get("open_critical") or e.get("open_major")) for e in current_evidence(c)):
+                    die(f"{cid}: {last['artifacts'][0]['path']} left nothing open and still counts (same statement, same "
+                        "files), so no further review of it is recorded. Promote the claim")
                 allowed = 1 + int(rcfg["max_fix_rounds"]) + c.get("review_again", 0)
                 if this not in done and len(done) >= allowed:
-                    die(f"{cid} already has {len(done)} blue-team reports on this statement (one review and "
+                    die(f"{cid} already has {len(done)} blue-team reports with open issues on this statement (one review and "
                         f"max_fix_rounds = {rcfg['max_fix_rounds']} re-review): no further fix round. Record what is "
                         f"still open: `ledger.py dispute {cid} ...` for an issue you rebutted, or leave the claim "
                         "unpromoted and work elsewhere. A human can allow one more round: "
@@ -687,16 +848,38 @@ def main(argv=None):
                     "'lean_audit verify: PASS'. A Lean file that was not compiled and audited is not evidence")
             rec = {"kind": "evidence", "id": cid, "ev_kind": o.kind, "by": o.by, "note": o.note,
                    "shash": c["shash"], "artifacts": arts}
+            if o.kind in REVIEW_KINDS:
+                read = o.reviewed or proof_files(root, c)
+                gone = [x for x in read if not (root / x).is_file()]
+                if gone:
+                    die(f"--reviewed file not found: {', '.join(gone)}")
+                rec["reviewed"] = [{"path": str((root / x).resolve().relative_to(root)),
+                                    "sha256": st.sha256_file(root / x)} for x in read]
+                store_texts(root, [x["path"] for x in rec["reviewed"]])
+                if o.open_critical is not None or o.open_major is not None:
+                    rec.update(open_critical=o.open_critical or 0, open_major=o.open_major or 0)
             if o.kind == "blue-team":
-                rec.update(open_critical=o.open_critical, open_major=o.open_major)
+                if any(e["ev_kind"] in REVIEW_KINDS and e["artifacts"] != arts for e in current_evidence(c)):
+                    rec["recheck"] = True          # a review of this statement ran before: reviews.py counts it as its fix
+                rec["carries"], notes_ = carries(root, c, rec["reviewed"], float(rcfg["recheck_max_change"]))
+                for n_ in notes_:
+                    print(f"note: {n_}")
+            elif o.kind == "self-check":
+                store_texts(root, [a["path"] for a in arts])
             st.append(lpath(root), rec)
-            print(f"evidence recorded for {cid}: {o.kind} ({KIND_LEVEL[o.kind]}) by {o.by}")
-            if o.also and o.open_critical == 0 and o.open_major == 0:
+            print(f"evidence recorded for {cid}: {o.kind} ({KIND_LEVEL[o.kind]}) by {o.by}"
+                  + (f"; read: {', '.join(x['path'] for x in rec['reviewed'])}" if rec.get("reviewed") else ""))
+            if o.kind in REVIEW_KINDS and not rec["reviewed"]:
+                print(f"note: no proof file is on record for {cid}, so a later change to it would go unnoticed: name "
+                      "what the review read with --reviewed FILE")
+            if o.also:
                 st.append(lpath(root), {**rec, "ev_kind": o.also, "note": (o.note + " " if o.note else "")
                                         + "same fresh-context session as the blue-team report, which read every line"})
-                print(f"evidence recorded for {cid}: {o.also} ({KIND_LEVEL[o.also]}) by {o.by}, same session")
-            elif o.also:
-                print(f"{cid}: the report has open critical or major issues, so it does not count as independent-review")
+                print(f"evidence recorded for {cid}: {o.also} ({KIND_LEVEL[o.also]}) by {o.by}, same session"
+                      + ("; it does not count until a re-review leaves no critical or major issue open"
+                         if o.open_critical or o.open_major else ""))
+    elif o.cmd == "changes":
+        print("\n".join(changes(root, C.get(o.id) or die(f"no claim {o.id}"))))
     elif o.cmd == "dispute":
         c = C.get(o.id) or die(f"no claim {o.id}")
         rp = (root / o.report).resolve()
@@ -746,10 +929,13 @@ def main(argv=None):
                 print("  -", r)
             return 2
         c = C[o.id]
+        files = {f["path"]: st.sha256_file(root / f["path"]) for e in live_evidence(root, c)[0] for f in seen_files(e)
+                 if (root / f["path"]).is_file()}
         c["status"] = "verified"
         h = write_result(root, c, level, o.note)
         st.append(lpath(root), {"kind": "promote", "id": o.id, "level": level, "result_sha256": h,
-                                "shash": c["shash"]})
+                                "shash": c["shash"], "files": files})          # from now on these are frozen (keep.py)
+        store_texts(root, list(files))
         C = claims(root)
         write_index(root, C)
         for r in reasons:

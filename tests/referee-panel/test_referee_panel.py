@@ -3,15 +3,15 @@
 should, the cross-examination settles each case of its table, the gate gives 0 on a confirmed fatal point and
 keeps the design panel closed, scoring, merged findings, re-review, staleness, the Lean scan, seeded errors and
 calibration, the external seat's consent rule, and the four trial runs score right against their keys.
-Run: python tests/referee-panel/test_referee_panel.py (no pytest needed)."""
+Run this file with Python (no pytest needed). It is the same file in the suite and in the standalone repository."""
 import json, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = next(p for p in Path(__file__).resolve().parents if (p / "referee-panel" / "SKILL.md").is_file())
 SK = REPO / "referee-panel"
 P = SK / "scripts"
-EX = REPO / "extras" / "referee-panel" / "examples"
-sys.path.insert(0, str(REPO / "tests" / "install"))
+EX = next(p for p in (REPO / "worked-examples", REPO / "extras" / "referee-panel" / "examples") if p.is_dir())
+sys.path[:0] = [str(REPO / "tests"), str(REPO / "tests" / "install")]
 import linkcheck  # noqa: E402
 
 fails = 0
@@ -142,6 +142,36 @@ with tempfile.TemporaryDirectory() as tmp:
            "0 分，打回重做" in rep and "不成立的结论：T1" in rep and "proof-F2" in rep.split("被复核推翻")[1]
            and "已跳过" in rep, rep[:600])
     expect("found by both seats is shown", "proof + statement" in rep, rep[:900])
+
+    # --- one session checks several points; merging looks after itself
+    rc, out, subb, db = new_review(tmp)
+    report(db, "proof", "".join(FATAL.format(n=n) for n in range(1, 7)))
+    report(db, "statement", FATAL.format(n=1) + FATAL.format(n=2).replace("severity: fatal", "severity: major"))
+    rc, out = run(P / "rp.py", "--dir", db, "xexam", "plan")
+    expect("likely duplicates are one line per claim", "T1: proof-F1" in out and out.count(" ~ ") == 0, out)
+    rc, out = run(P / "rp.py", "--dir", db, "merge", "proof-F1", "statement-F2")
+    expect("a fatal point is not hidden under a major one", rc == 1 and "keep the graver" in out, out)
+    rc, out = run(P / "rp.py", "--dir", db, "merge", "proof-F1", "nothing-F9")
+    expect("merging into an unknown point is refused", rc == 1 and "no finding" in out, out)
+    run(P / "rp.py", "--dir", db, "merge", "statement-F2", "statement-F1")
+    rc, out = run(P / "rp.py", "--dir", db, "merge", "statement-F1", "proof-F1")
+    m = json.loads((db / "xexam" / "merges.json").read_text())
+    expect("merged points follow the one that stays, and the plan is made again",
+           m == {"statement-F2": "proof-F1", "statement-F1": "proof-F1"} and "6 findings" in out
+           and "found independently by proof, statement" in out, (m, out))
+    rc, out = run(P / "rp.py", "--dir", db, "xexam", "brief")
+    files = [ln.split("   (")[0].strip() for ln in out.splitlines() if ".txt" in ln]
+    names = [Path(f).name for f in files]
+    expect("six points: two verifier sessions and two for the defender, not eleven",
+           names == ["xexam-verifier-statement-1.txt", "xexam-verifier-statement-2.txt", "xexam-defender-1.txt",
+                     "xexam-defender-2.txt"], out)
+    one = Path(files[0]).read_text()
+    expect("a batch brief gives each point its own evidence and its own answer file",
+           one.count("Write your answer to") == 4 and "proof-F2.verifier.md" in one and "proof-F1" not in one
+           and one.count("evidence: an 11-vertex") == 4, one)
+    answer(db, "proof-F2", "verifier", "confirm")
+    rc, out = run(P / "rp.py", "--dir", db, "xexam", "brief")
+    expect("an answered point is not asked again", "(proof-F3, proof-F4, proof-F5, proof-F6)" in out, out)
 
     # settle table, directly
     sys.path.insert(0, str(P))

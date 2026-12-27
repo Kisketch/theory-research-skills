@@ -20,11 +20,11 @@ A report that finds no problems is acceptable, but it MUST list which attacks we
    - if the claim is false, where it is most likely to be wrong.
 3. **Independent recomputation.** Rerunning the author's script is not a check. Write your own minimal
    checking code and put it in `evidence/C###/bt/`.
-4. **Write only to your own places.** The report goes in `blueteam/BT###-C###.md`, recomputation code in
-   `evidence/C###/bt/`. MUST NOT write to `results/`, the research log or the claims ledger (the ledger
+4. **Write only to your own places.** The report goes in `blueteam/BT###-C###.md` (an independent review in
+   `IR###-C###.md`), recomputation code in `evidence/C###/bt/`. MUST NOT write to `results/`, the research log or the claims ledger (the ledger
    entry in section 6 is made with `ledger.py evidence`, not by editing files).
 5. **Review every item in full, re-check items too.** A batch may hold a copy of a proof with a planted error
-   (`plant.py`, `../../references/review.md` §8); your report is scored against a sealed key. Name the file and
+   (`plant.py`, `../../references/review.md` §5); your report is scored against a sealed key. Name the file and
    line of every issue. Never open `log/seeded.jsonl` or the folder of sealed keys.
 6. **The statement in the ledger is the one to prove.** It was locked when the proof started. A proof of a
    weaker statement (an added hypothesis, a narrower range, an exception, a changed constant) is a critical
@@ -147,74 +147,44 @@ Use `templates/blueteam-report.md`. For each issue write: ID, level, location (f
 step of the proof), what the problem is, how to reproduce or test it, and a suggested fix. The last
 section states the **number of open critical and open major issues**.
 
-## 5. Author's response
+## 5. The author's side
 
-The author responds to every issue. Only three responses are acceptable:
+The author answers every critical and major issue, in `evidence/C###/response-BT###.md` (reports are not edited). Only
+three responses are acceptable:
 
-- **Fixed**: say what was changed and attach new evidence. If the statement changed, run
-  `ledger.py restate` (all earlier evidence becomes void).
+- **Fixed**: say what was changed and attach new evidence. Fix all listed issues in one pass, in the proof file itself,
+  changing only the failing step. If the statement changed, run `ledger.py restate` (all earlier evidence becomes void).
 - **Rebutted with evidence**: give a computation, citation or derivation showing it is not a problem.
   "I think it is fine" does not count.
 - **Accepted as a limitation**: narrow the scope of the statement (restate), or state the limitation in
   the result. Only minor and note issues may be accepted without narrowing the statement.
 
-Respond to critical and major issues now. Minor issues and notes are **listed, not fixed**: copy them to the
-report's "Deferred" section (or `paper/revision-notes.md`) with one line each; they are taken up once, when
-the paper is revised, or never. Do not edit a reviewed proof file to fix wording: the change voids the
-claim's evidence (its hash changes) and calls for a new review of unchanged mathematics.
+Minor issues and notes are **listed, not fixed**: they stay in the report's "Deferred" section and are taken up once,
+when the paper is revised, or never.
 
 ## 6. Re-review
 
-After the author responds, the blue team (preferably the same blue-team agent, or another fresh-context
-agent) re-reviews: mark each critical and major issue "resolved / still open" and write a new report (new
-number). **Only the latest report counts.** A re-review reads the previous report, the responses and the
-files changed since it, and reviews those changes and what depends on them; it does not redo attacks that
-found nothing on unchanged material, and it raises no new minor issues. A new critical or major issue in a
-re-review must be in the changed lines or in what depends on them.
+One re-review by the `recheck` subagent, or another fresh-context agent: mark each critical and major issue "resolved /
+still open" and write a new report (new number). **Only the latest report counts.** It reads the previous report, the
+responses and the files changed since it, and reviews those changes and what depends on them; it does not redo attacks
+that found nothing on unchanged material, and it raises no new minor issues. A new critical or major issue in a
+re-review must be in the changed lines or in what depends on them. A rewrite is not a fix: say so and stop, the claim
+needs a full review.
 
-One re-review (`max_fix_rounds` in `policy.toml` `[review]`, default 1). If it still leaves a critical or
-major issue open, the fix loop stops: the claim stays unpromoted, the open issues go into the round summary
-(`../../references/review.md` section 5), and `ledger.py` records no further report on that statement.
+If it still leaves a critical or major issue open, the fix loop stops (`max_fix_rounds`). When the author rebutted an
+issue with evidence and the re-review still holds it, nobody argues a second round: `ledger.py dispute`, settled by a
+named check or by the human. What the author does next, the commands and the budget: `../../references/review.md` §2-4.
 
-**When the author and the reviewer disagree.** The author rebutted an issue with evidence and the
-re-review still holds it. Nobody argues a second round. Record the disagreement once:
-
-```bash
-python tools/research-os/ledger.py dispute C### --report blueteam/BT###-C###.md --issue I3 --severity major \
-  --author-says "..." --reviewer-says "..." [--check "the small case or computation whose result decides it"]
-```
-
-If a check can decide it, run the check and settle by its result
-(`ledger.py settle C### --issue I3 --decision author|reviewer --by check:<file> --why ...`). Otherwise the
-human decides (`--by human:<name>`); until then the claim stays unpromoted and the work goes elsewhere. A
-disagreement about how much to write, how to phrase or what to shorten is not a dispute: it is a minor issue
-and is not fixed now. Record each report in the ledger:
-
-```bash
-python tools/research-os/ledger.py evidence C### --kind blue-team --by blue-team-<session or name> \
-  --artifact blueteam/BT###-C###.md --open-critical 0 --open-major 0
-```
-
-`--by` cannot be the claim's author; the ledger refuses it.
-
-**One report for a bundle.** Review a theorem together with the open lemmas it uses, in one session, at a
-milestone, not one lemma at a time. Give every claim of the bundle its own section in the report (statement,
-attacks, issues) and record the report for all of them at once:
+## 7. Recording
 
 ```bash
 python tools/research-os/ledger.py evidence C010,C011,C012 --kind blue-team --by blue-team-<session> \
   --artifact blueteam/BT###-C010.md --open-critical 0 --open-major 0 [--also independent-review]
 ```
 
-`--also independent-review` says the session also read every line of each proof; it is accepted for lemmas
-and computations (`[review] merge_types`) and only when the report has no open critical or major issue.
-Theorems and nonexistence claims still get a separate independent review.
+`--by` cannot be the claim's author; the ledger refuses it. One report covers a theorem together with the open lemmas it
+uses, each claim with its own section (statement, attacks, issues). `--also independent-review` says the session also read
+every line of each proof; it is accepted for lemmas and computations. Theorems and nonexistence claims still get a
+separate independent review.
 
-## 7. When a blue-team review is required
-
-- Before every `promote` (for the claim types that policy requires), batched at a milestone
-  (`../../references/review.md`): not after each lemma, and not again while the claim's evidence is still
-  valid (same statement, same files);
-- Before a claim is written into a paper, if it has changed since the last blue-team review;
-- When a result contradicts the literature or intuition (the larger the contradiction, the more you must
-  attack your own result first).
+A result that contradicts the literature or intuition is attacked first, and the larger the contradiction, the harder.

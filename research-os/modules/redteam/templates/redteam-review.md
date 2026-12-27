@@ -40,7 +40,5 @@
 - For REVISE: exactly what must change:
 - For KILL: the test that would show the objection wrong (the explorer may revise only with a new reason it could work):
 
-## 6. Explorer's response (filled in by the explorer)
-
-| # | Response (revised with a new reason / dropped / accepted) | What was done and what it showed |
-|---|---|---|
+This report is not edited afterwards. The explorer answers with `bets.py respond` (a bet) or in `plan/decisions.md` (a plan, a
+paper), one line per objection: revised with a new reason, dropped or accepted, and what it showed.

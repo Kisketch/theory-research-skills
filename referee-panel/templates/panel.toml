@@ -11,7 +11,7 @@ seats = [{seats}]
 [limits]
 max_minor_per_seat = 6     # more than this is a referee sending everything they noticed
 max_presentation = 10      # the presentation seat's whole list
-xexam_rounds = 1           # one verifier + the defender per fatal/major point, at most one reply. No more.
+xexam_batch = 4            # findings one verifier or defender session checks (each on its own); 1 = a session per finding
 rereview_rounds = 2        # after two re-reviews that leave a point open, it goes to the human
 
 [score]

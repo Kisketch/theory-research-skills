@@ -87,9 +87,17 @@ with tempfile.TemporaryDirectory() as tmp:
     rc, out = run(p, L, "promote", "T1")
     expect("a theorem is refused before any seeded-error trial of the blue team",
            rc != 0 and "no seeded-error trial" in out, out)
-    proof = p / "evidence/T1/proof.md"
-    proof.write_text("# Proof\n\nStep 1. Since x <= 1 for all x in S, we get f(x) <= 2.\nStep 2. Hence the bound holds.\n")
+    # the source of a trial is the proof of a claim that is already verified (here the lemma C0)
+    run(p, L, "add", "C0", "--type", "lemma", "--statement", "the auxiliary bound holds", "--author", "author-a")
+    full_evidence("C0")
+    rc, out = run(p, L, "promote", "C0")
+    expect("a lemma promotes without a trial", rc == 0, out)
+    (p / "evidence/T1/proof.md").write_text("# Proof\n\nStep 1. Since y <= 1, the bound holds for all y in S.\n")
     rc, out = run(p, P, "make", "--claim", "T1", "--source", "evidence/T1/proof.md", "--auto", "sign", "--seed", "3")
+    expect("a copy of the proof under review is refused as a trial, with the way out", rc != 0 and "--builtin" in out, out)
+    proof = p / "evidence/C0/proof.md"
+    proof.write_text("# Proof\n\nStep 1. Since x <= 1 for all x in S, we get f(x) <= 2.\nStep 2. Hence the bound holds.\n")
+    rc, out = run(p, P, "make", "--claim", "T1", "--source", "evidence/C0/proof.md", "--auto", "sign", "--seed", "3")
     copy = p / "review/S001/proof.md"
     diff = [a for a, b in zip(proof.read_text().splitlines(), copy.read_text().splitlines()) if a != b] if copy.exists() else []
     expect("make writes a copy with exactly one changed line", rc == 0 and len(diff) == 1, out)
@@ -115,7 +123,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     run(p, L, "add", "T2", "--type", "theorem", "--statement", "the second bound holds", "--author", "author-a")
     full_evidence("T2")
-    run(p, P, "make", "--claim", "T2", "--source", "evidence/T1/proof.md", "--auto", "quantifier", "--seed", "1")
+    run(p, P, "make", "--claim", "T2", "--source", "evidence/C0/proof.md", "--auto", "quantifier", "--seed", "1")
     rep2 = p / "blueteam/BT010-T2.md"
     rep2.write_text("No issues found. open critical 0, open major 0\n")
     rc, out = run(p, P, "score", "S002", "--report", "blueteam/BT010-T2.md", "--missed")
@@ -131,17 +139,31 @@ with tempfile.TemporaryDirectory() as tmp:
     rc, out = run(p, L, "promote", "C4")
     expect("lemmas are not held up by the trials (no review for every small step)", rc == 0, out)
 
-    run(p, P, "make", "--claim", "T2", "--source", "evidence/T1/proof.md", "--control")
+    run(p, P, "make", "--claim", "T2", "--source", "evidence/C0/proof.md", "--control")
     rep3 = p / "blueteam/BT011-T2.md"
     rep3.write_text("Line 2: this step is wrong.\n")
     rc, out = run(p, P, "score", "S003", "--report", "blueteam/BT011-T2.md", "--found", "--quote", "this step is wrong")
     expect("an alarm on an unchanged copy counts as a false alarm", rc == 0 and "false-alarm" in out, out)
 
-    run(p, P, "make", "--claim", "T2", "--source", "evidence/T1/proof.md", "--auto", "sign", "--seed", "5")
+    run(p, P, "make", "--claim", "T2", "--source", "evidence/C0/proof.md", "--auto", "sign", "--seed", "5")
     kf = next(keys.rglob("S004.json"))
     kf.write_text(kf.read_text().replace("sign", "number"))
     rc, out = run(p, P, "score", "S004", "--report", "blueteam/BT011-T2.md", "--missed")
     expect("a key changed after planting cannot be scored", rc != 0 and "changed" in out, out)
+
+    # the built-in proofs: no answer in the project, five different ones before any repeats
+    seen = set()
+    for i in range(5, 10):
+        rc, out = run(p, P, "make", "--claim", "T2", "--builtin")
+        f = next((p / f"review/S{i:03d}").glob("*.md"), None)
+        seen.add(f.name if f else None)
+        ok_ = rc == 0 and f is not None and "error" not in out.split("next:")[0]
+        if not ok_:
+            break
+    expect("--builtin plants a short proof from the skill, a new one each time", ok_ and len(seen) == 5 and None not in seen, out)
+    expect("the project holds no copy of the built-in answers", not any(p.rglob("trials.json")))
+    k = json.loads(next(keys.rglob("S005.json")).read_text())
+    expect("the sealed key says what is wrong", k["kind"] == "builtin" and len(k["what"].split()) > 10, k)
 
     # weakened claim: stamped, and the goal does not count it
     full_evidence("C1")

@@ -304,7 +304,7 @@ def cmd_induce(a, root):
 
 
 def found(root):
-    """(uncovered families, repeated methods): what a synthesis review would have to work on."""
+    """(uncovered families, repeated methods no induction card covers): what a synthesis review would work on."""
     pol = policy(root)
     C, events = load(root)
     cov = covered(C)
@@ -312,7 +312,9 @@ def found(root):
             if c["type"] not in ("literature", "numerical") and c["status"] not in ("refuted", "retracted")
             and not c.get("generalizes")]
     fams = [f for f in families(pool, pol["similarity"], pol["min_family"]) if not all(x in cov for x in f)]
-    return fams, method_repeats(events, pol["repeat_method"], pol)
+    done = {x for e in inductions(events) for x in e.get("members", [])}
+    return fams, [(k, ids) for k, ids in method_repeats(events, pol["repeat_method"], pol)
+                  if not any(x in done for x in ids)]
 
 
 def due(root):

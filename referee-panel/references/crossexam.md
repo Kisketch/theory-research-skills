@@ -43,5 +43,9 @@ puts the verdict on hold ("0 if it holds") instead of starting another round. Th
 Two seats that found the same problem are merged before the briefs (`rp.py merge LATER EARLIER`); the
 report shows it as found by both, which is stronger evidence than any verdict.
 
+One session checks up to `xexam_batch` (4) points of the same reader, each on its own evidence and with its own
+answer file, because the cost of a session is reading the paper, not answering. The verifier is still another seat than
+the finder, and the defender is never a verifier.
+
 Minor and presentation points are not cross-examined: they do not change the verdict, and checking them
 would cost more than they are worth.

@@ -1,16 +1,21 @@
 #!/usr/bin/env python3
 """Look before you work: what is already known about a step, and is an own theorem new?
 
-    survey.py step S03 --searched KS004,KS005 --verdict new|partly-known|known \
-              --reuse "KT003 method on the quadratic field; adopt C012 as literature" [--known-in "Ref, Thm 2"] \
-              [--still "why work on it although it is known"]
+    survey.py step S03 --search "border rank 3x3 | arXiv | 4 papers, none on char 2" --search "... | zbMATH | ..." \
+              --verdict new|partly-known|known --reuse "KT003 method on the quadratic field; adopt C012 as literature" \
+              [--known-in "Ref, Thm 2"] [--still "why work on it although it is known"]
     survey.py step S04 --covered-by S03 --why "same question, n=4 instead of 3"
     survey.py step S05 --not-needed "computation on our own definitions only"
-    survey.py novelty C012 --searched KS007,KS008 --verdict new|variant|known [--known-in "Ref, Thm 2"]
+    survey.py novelty C012 --search "query | where | found" ... --verdict new|variant|known [--known-in "Ref, Thm 2"] \
+              [--still "why it is proved here although it is known: another proof, a formalization, a course"]
     survey.py status
 
+--search "query | where | found" records one search and uses it (repeat it); --searched KS004,KS005 names searches
+recorded before with `kb.py add search`. Both may be given.
+
 `rlog.py round open` refuses a round of a step with no survey, and `ledger.py promote` refuses an own claim of a
-type in `policy.toml [survey] novelty_types` with no novelty check for its current statement. A survey counts only
+type in `policy.toml [survey] novelty_types` with no novelty check for its current statement. A known theorem that is
+proved here on purpose (`--still`) is promoted with the stamp KNOWN RESULT and its source. A survey counts only
 with `min_searches` recorded searches (`kb.py add search`) in different words, at least one of them outside the
 project. Grades of sources and where to search: references/sources.md. Store: methodology/prior/surveys.jsonl.
 """
@@ -76,6 +81,25 @@ def searches(root, ids):
     return out
 
 
+def record_searches(root, specs, given):
+    """The ids of --searched plus one new KS entry for each --search 'query | where | found'."""
+    import kb
+    parsed = []
+    for sp in specs or []:
+        parts = [x.strip() for x in sp.split("|", 2)]
+        if len(parts) != 3 or not all(parts):
+            die(f"--search {sp!r}: write it as 'query | where you searched | what you found'")
+        parsed.append(parts)
+    out = [x for x in (given or "").split(",") if x]
+    for q, w, f in parsed:
+        rid = kb.next_id(kb.entries(kb.kpath(root))[0], kb.TYPES["search"][0])
+        kb.kpath(root).parent.mkdir(parents=True, exist_ok=True)
+        st.append(kb.kpath(root), {"kind": "entry", "id": rid, "type": "search", "sources": [], "tags": [], "claim": "",
+                                   "fields": {"query": q, "where": w, "found": f}, "origin": "prior"})
+        out.append(rid)
+    return out
+
+
 def check_searches(root, ids):
     n = int(cfg(root).get("min_searches", 2))
     es = searches(root, ids)
@@ -98,8 +122,8 @@ def gate_step(root, step):
     if not r:
         return False, (f"{step} has no survey. Look first for what is already known: `kb.py prior <words>`; search "
                        f"at least {c.get('min_searches', 2)} times in different words, at least once outside the "
-                       "project, and record each search with `kb.py add search`; grade what you find "
-                       f"(references/sources.md); then `survey.py step {step} --searched KS..,KS.. --verdict "
+                       "project; grade what you find (references/sources.md); then "
+                       f"`survey.py step {step} --search \"query | where | found\" --search \"...\" --verdict "
                        "new|partly-known|known --reuse \"methods and results to take over\"`. A step that only "
                        f"computes on the project's own definitions: `survey.py step {step} --not-needed \"why\"`")
     if r.get("verdict") == "known" and not r.get("still"):
@@ -127,10 +151,19 @@ def novelty_reasons(root, c) -> list[str]:
     r = records(root)[1].get(c["id"])
     if not r or r.get("shash") != c.get("shash"):
         return [f"no novelty check for the current statement of {c['id']}: search whether it is already known, "
-                f"then `survey.py novelty {c['id']} --searched KS..,KS.. --verdict new|variant|known`"]
-    if r["verdict"] == "known":
-        return [f"{c['id']} is already known ({r['known_in']}): register it as a `literature` claim and cite it"]
+                f"then `survey.py novelty {c['id']} --search \"query | where | found\" ... --verdict new|variant|known`"]
+    if r["verdict"] == "known" and not r.get("still"):
+        return [f"{c['id']} is already known ({r['known_in']}): register it as a `literature` claim and cite it. If the "
+                "goal is to prove or formalize this known result, say so: the same command with --still \"why\""]
     return []
+
+
+def known_stamp(root, c) -> str:
+    """The stamp of a known theorem that was proved here on purpose, or ""."""
+    r = records(root)[1].get(c["id"])
+    if r and r.get("shash") == c.get("shash") and r["verdict"] == "known":
+        return f"KNOWN RESULT ({r['known_in']}), proved here again: {r['still']}"
+    return ""
 
 
 def cmd_step(a, root):
@@ -148,17 +181,18 @@ def cmd_step(a, root):
             die("--why: how the earlier survey covers this step")
         rec.update(covered_by=a.covered_by, why=a.why)
     else:
-        if not a.searched or not a.verdict:
-            die("--searched KS..,KS.. and --verdict are required (or --covered-by / --not-needed)")
+        if not (a.searched or a.search) or not a.verdict:
+            die("--search \"query | where | found\" (or --searched KS..) and --verdict are required (or --covered-by / "
+                "--not-needed)")
         if a.verdict not in VERDICTS["step"]:
             die(f"--verdict: one of {', '.join(VERDICTS['step'])}")
-        ids = [x for x in a.searched.split(",") if x]
-        check_searches(root, ids)
         if not a.reuse:
             die("--reuse: the methods to try first and the results to take over (as `literature` claims), or "
                 "\"none: <why nothing applies>\"")
         if a.verdict != "new" and not a.known_in:
             die("--known-in: the source (with theorem number) that has it")
+        ids = record_searches(root, a.search, a.searched)
+        check_searches(root, ids)
         rec.update(searched=ids, verdict=a.verdict, reuse=a.reuse, known_in=a.known_in or "", still=a.still or "")
     st.append(spath(root), rec)
     print(step_line(root, a.id))
@@ -173,12 +207,14 @@ def cmd_novelty(a, root):
         die(f"no claim {a.id}")
     if a.verdict not in VERDICTS["novelty"]:
         die(f"--verdict: one of {', '.join(VERDICTS['novelty'])}")
-    ids = [x for x in a.searched.split(",") if x]
-    check_searches(root, ids)
     if a.verdict != "new" and not a.known_in:
         die("--known-in: the source (with theorem number) that has it or something close")
+    if a.still and (a.verdict != "known" or len(a.still.split()) < 3):
+        die("--still goes with --verdict known and says in a few words why it is proved here anyway")
+    ids = record_searches(root, a.search, a.searched)
+    check_searches(root, ids)
     st.append(spath(root), {"kind": "novelty", "id": a.id, "shash": C[a.id]["shash"], "searched": ids,
-                            "verdict": a.verdict, "known_in": a.known_in or ""})
+                            "verdict": a.verdict, "known_in": a.known_in or "", "still": a.still or ""})
     print(f"novelty {a.id}: {a.verdict}" + (f" ({a.known_in})" if a.known_in else ""))
     if a.verdict == "variant":
         print("cite it where the claim is stated, and say what this claim adds")
@@ -202,8 +238,10 @@ def main(argv=None):
     s = sub.add_parser("step"); s.add_argument("id")
     for f in ("--searched", "--verdict", "--reuse", "--known-in", "--still", "--covered-by", "--why", "--not-needed"):
         s.add_argument(f)
-    n = sub.add_parser("novelty"); n.add_argument("id"); n.add_argument("--searched", required=True)
-    n.add_argument("--verdict", required=True); n.add_argument("--known-in")
+    n = sub.add_parser("novelty"); n.add_argument("id"); n.add_argument("--searched")
+    n.add_argument("--verdict", required=True); n.add_argument("--known-in"); n.add_argument("--still")
+    for q in (s, n):
+        q.add_argument("--search", action="append", help="'query | where | found': record a search and use it")
     sub.add_parser("status")
     a = ap.parse_args(argv)
     root = Path(a.root).resolve() if a.root else find_root(Path.cwd())

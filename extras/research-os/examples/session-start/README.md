@@ -36,22 +36,20 @@ prints one line per check (failures in full, the rest only their count; everythi
 ## Counts      claims by status, attempts, rounds
 ```
 
-The skill is an 8 KB router: how to start, a table of phases with what each must produce and which file to
-read on entering it, the rules that hold everywhere, quota and cache rules. The full text is
-`references/workflow.md`.
+The skill is a 7 kB router: how to start, a table of phases with what each must produce and which file to read on
+entering it, the modules, one round, and the commands from a proof to a promoted theorem. The rules are in the
+project's `CLAUDE.md`, each stated once.
 
 ## Measured (`measure.py`, 40 rounds)
 
-| Read fresh at session start | Before | After |
-|---|---|---|
-| research-os `SKILL.md` | 22,020 bytes, ~5,500 tokens | 8,780 bytes, ~2,200 tokens |
-| start routine | 8,495 bytes, ~2,100 tokens | 1,617 bytes, ~400 tokens |
-| together | ~7,600 tokens | ~2,600 tokens (66% less) |
-| skill names and descriptions sent with every request | 33 skills (10 own, 23 upstream defaults), 16,206 bytes, ~4,000 tokens | 1 skill, 1,005 bytes, ~250 tokens |
+| Read at session start | First version (2026-12-19) | 2026-12-27, before | Now |
+|---|---|---|---|
+| research-os `SKILL.md` | 22,020 bytes | 8,997 bytes | 7,326 bytes |
+| start routine | 8,495 bytes | 1,957 bytes | 1,822 bytes |
+| `CLAUDE.md`, sent with every request | 13,664 bytes | 24,046 bytes, ~6,000 tokens | 10,400 bytes, ~2,600 tokens |
 
-`CLAUDE.md` (the project's rules, read automatically) grew from 13,664 to 15,640 bytes; it is the stable
-prefix of every request, so it is served from the cache after the first turn. Token counts are estimated at
-four bytes per token.
+`CLAUDE.md` is the stable prefix of every request, so it is served from the cache after the first turn. Token counts
+are estimated at four bytes per token.
 
 ## Keeping the cache warm
 

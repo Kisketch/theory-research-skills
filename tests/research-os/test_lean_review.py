@@ -139,7 +139,7 @@ with tempfile.TemporaryDirectory() as tmp:
     rc, out = ev("C2", "blue-team", "bt-6", "blueteam/BT006-C2.md", 0, 0)
     expect("a ruling for the reviewer allows one re-review of the fix", rc == 0, out)
     rc, out = ev("C2", "blue-team", "bt-7", "blueteam/BT007-C2.md", 0, 0)
-    expect("and only one", rc != 0 and "no further fix round" in out, out)
+    expect("and only one: a clean report that still counts is not repeated", rc != 0 and "left nothing open" in out, out)
     rc, out = run(p, L, "settle", "C2", "--decision", "review-again", "--by", "check:evidence/C1/n7.py", "--why", "x",
                   env=env)
     expect("review-again needs the human", rc != 0 and "human:" in out, out)

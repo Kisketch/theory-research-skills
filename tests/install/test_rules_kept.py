@@ -56,6 +56,14 @@ CHANGED = {
     # 2026-12-26: the issue table of a blue-team report gains an Impact column (what stops holding if it is real)
     "| ID | Level | Location | Problem | How to reproduce | Suggested fix | Status |": "blueteam-report.md: same columns plus Impact",
     "| BT###-1 | major | proof.md, step 3 | | | | open |": "blueteam-report.md: the example row with the Impact column",
+    # 2026-12-27: one path from a review to a promoted claim (references/review.md section 2); reports are never edited
+    "4. **Write only to your own places.** The report goes in": "same rule, and an independent review goes in IR###-C###.md",
+    "- **Fixed**: say what was changed and attach new evidence.": "same rule, and all issues are fixed in one pass, in place",
+    "- Before every `promote` (for the claim types that policy requires)": "references/review.md section 1 (when)",
+    "- Before a claim is written into a paper, if it has changed": "ledger.py promote: a proof changed after its last review is refused",
+    "- When a result contradicts the literature or intuition": "blueteam GUIDE section 7, last paragraph",
+    "- Run the three checkers and fix every finding": "paper GUIDE section 5: paper_check.py runs every checker",
+    "| ID | Response type (fixed / rebutted / accepted as limitation) |": "the answer goes in evidence/C###/response-BT###.md",
 }
 RULE = re.compile(r"(MUST|NEVER|never|must not|\bdo not\b|^\s*\d+\.|^\s*[-*] |^\s*\|)")
 fails, checked = 0, 0

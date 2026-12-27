@@ -1,7 +1,5 @@
 # Generalization: from many small results to few reusable ones
 
-![Synthesis loop](figures/synthesis-loop.png)
-
 ## The failure this prevents
 
 An agent is good at running the same derivation again and again, and that is exactly what goes wrong: it

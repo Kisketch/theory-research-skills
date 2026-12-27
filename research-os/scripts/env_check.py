@@ -57,18 +57,16 @@ def tex_files(root: Path) -> list[Path]:
     return [x for x in p.rglob("*.tex")] if p.is_dir() else []
 
 
-def has_claims(root: Path, types: tuple[str, ...]) -> bool:
-    led = root / "ledger" / "claims.jsonl"
-    if not led.exists():
-        return False
-    import json
-    for ln in led.read_text(encoding="utf-8", errors="replace").splitlines():
-        try:
-            e = json.loads(ln)
-        except ValueError:
-            continue
-        if e.get("kind") == "claim_add" and e.get("type") in types:
-            return True
+def imports(root: Path, mod: str) -> bool:
+    """Does the project's own code use this library?"""
+    rx = re.compile(rf"^\s*(import|from)\s+{mod}\b", re.M)
+    for d in ("code", "evidence", "scratch"):
+        for p in (root / d).rglob("*.py"):
+            try:
+                if rx.search(p.read_text(encoding="utf-8", errors="replace")):
+                    return True
+            except OSError:
+                continue
     return False
 
 
@@ -77,15 +75,14 @@ def items(root: Path):
     out = []
     lean_now = bool(lean_files(root))
     tex_now = bool(tex_files(root))
-    proofs = has_claims(root, ("lemma", "theorem", "computation", "nonexistence"))
 
     ok = sys.version_info >= (3, 11)
     out.append(("Python 3.11+", ok, platform.python_version(), True, "always (tomllib)",
                 "install Python 3.11 or later"))
-    libs = [("sympy", "sympy", proofs, "exact checks and counterexample searches (P3-P6)"),
-            ("numpy", "numpy", False, "numerics and figures (P3, P8)"),
-            ("matplotlib", "matplotlib", False, "figures (P3, P8)"),
-            ("networkx", "networkx", False, "graph computations (P3), if the problem has graphs"),
+    libs = [("sympy", "sympy", imports(root, "sympy"), "exact checks and counterexample searches (P3-P6)"),
+            ("numpy", "numpy", imports(root, "numpy"), "numerics and figures (P3, P8)"),
+            ("matplotlib", "matplotlib", imports(root, "matplotlib"), "figures (P3, P8)"),
+            ("networkx", "networkx", imports(root, "networkx"), "graph computations (P3), if the problem has graphs"),
             ("PyMuPDF", "fitz", tex_now, "pdf_audit.py and design_audit.py on the paper (P8)"),
             ("pypdf", "pypdf", False, "package_check.py on a submission archive (P8)")]
     for label, mod, now, when in libs:

@@ -200,7 +200,7 @@ with tempfile.TemporaryDirectory() as tmp:
     ev.write_text(good)
 
     # Exploration warning and the hard cap.
-    q = new_project(tmp, "proj2", "max_rounds_per_bet = 3\nexploration_window = 3")
+    q = new_project(tmp, "proj2", "max_rounds_per_bet = 3")
     Bq, Rq = q / "tools/research-os/bets.py", q / "tools/research-os/rlog.py"
     run(q, Rq, "step", "open", "S01", "--title", "t", "--goal", "g")
     run(q, Rq.parent / "survey.py", "step", "S01", "--not-needed", "test fixture")
@@ -211,9 +211,6 @@ with tempfile.TemporaryDirectory() as tmp:
         "--test", "t", "--relied-on", "small cases")
     for _ in range(2):
         rc, out = run(q, Rq, "round", "open", "S01", "--goal", "g", "--bet", "B01")
-    rc, out = run(q, Bq, "status")
-    expect("status warns when every recent round went to one bet, and asks for a reason, not a switch",
-           "warn" in out and "best use of time" in out and "not required" in out, out)
     rc, out = run(q, Rq, "round", "open", "S01", "--goal", "g", "--bet", "B01")
     expect("hard cap stops a bet even inside its GO", rc != 0 and "hard cap" in out, out)
     rc, out = run(q, Bq, "extend", "B01", "--by", "agent", "--rounds", "2", "--reason", "r")

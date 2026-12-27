@@ -12,7 +12,7 @@ re-reading files that changed defeats the prompt cache. This tool keeps the star
                             # only the failing lines and the last line (for audits and builds that print a lot)
 
 What a session reads, in this order (the order is what keeps the cache warm):
-  1. stable, read by every session: CLAUDE.md (and AGENTS.md / GEMINI.md), the research-os skill, policy.toml
+  1. stable, read by every session: CLAUDE.md (and AGENTS.md / GEMINI.md) and the research-os SKILL.md
   2. volatile, read last: the output of `state.py start`, which ends with STATE.md
 Everything else (the log, the ledger, the handbook, the references, the other skills) is read only when the
 current step needs it.
@@ -36,11 +36,9 @@ import _store as st  # noqa: E402
 
 CHECKS = [("log", "rlog.py", ["check"]), ("ledger", "ledger.py", ["check"]), ("methodology", "kb.py", ["check"]),
           ("bets", "bets.py", ["check"]), ("goal", "goal.py", ["check"]), ("kept files", "keep.py", ["check"])]
-# read by every session before any work: they must not change during a session (the cache prefix)
-STABLE = ["CLAUDE.md", "AGENTS.md", "GEMINI.md", "policy.toml", ".claude/settings.json", ".claude/agents/red-team.md",
-          ".claude/agents/blue-team.md", ".claude/agents/librarian.md", ".claude/agents/synthesizer.md",
-          ".claude/agents/reader.md", ".codex/hooks.json", ".codex/agents/red-team.toml", ".codex/agents/blue-team.toml",
-          ".codex/agents/librarian.toml", ".codex/agents/synthesizer.toml", ".codex/agents/reader.toml"]
+# read by every session or subagent before any work: they must not change during a session (the cache prefix)
+STABLE = ["CLAUDE.md", "AGENTS.md", "GEMINI.md", "policy.toml", ".claude/settings.json", ".claude/agents/*.md",
+          ".codex/hooks.json", ".codex/agents/*.toml"]
 VOLATILE = re.compile(r"\b20\d\d-[01]\d-[0-3]\d\b|\b[0-2]\d:[0-5]\d(:[0-5]\d)?\b|\b(today|yesterday|this week|"
                       r"last updated|as of)\b|\b\d+ (entries|claims|attempts|rounds|files|runs) (so far|now|currently)\b",
                       re.I)
@@ -77,9 +75,8 @@ def fix_loop_stops(root):
     for c in C.values():
         if c["status"] != "open":
             continue
-        bt = ledger.bt_reports(c)
-        if len(bt) > int(cfg["max_fix_rounds"]) + c.get("review_again", 0) and \
-                (bt[-1].get("open_critical") or bt[-1].get("open_major")):
+        bt = ledger.fix_loop(c)
+        if len(bt) > int(cfg["max_fix_rounds"]) + c.get("review_again", 0):
             out.append(f"{c['id']}: {len(bt)} blue-team reports and the last still has open critical or major issues; "
                        "stop the fix loop, write what is open in the round summary (`ledger.py dispute` for an issue "
                        "you rebutted), work elsewhere or ask the human")
@@ -150,9 +147,6 @@ def card(root) -> str:
             ok, why, need = bt.allowance(b, pol)
             if not ok:
                 B.append(f"bet {bid} blocked: {why}" + (f"; next: {need}" if need else ""))
-        w = bt.exploration_warning(root, pol)
-        if w:
-            B.append(w)
     except Exception:  # noqa: BLE001
         pass
     try:
@@ -270,7 +264,10 @@ def tools_lines(root):
     here = root / "tools" / "research-os"
     old = sorted(p.name for p in here.glob("*.py")
                  if (src / p.name).exists() and (src / p.name).read_bytes() != p.read_bytes())
-    new = sorted(p.name for p in src.glob("*.py") if p.name in TOOL_NAMES and not (here / p.name).exists())
+    m = re.search(r"^TOOLS = \[(.*?)\]", (src / "rinit.py").read_text(encoding="utf-8"), re.M | re.S) \
+        if (src / "rinit.py").exists() else None        # the one list of what a project gets
+    new = sorted(t for t in re.findall(r'"([\w]+\.py)"', m.group(1) if m else "")
+                 if (src / t).exists() and not (here / t).exists())
     if not old and not new:
         return 0, ["ok   tools       match the installed skill"]
     return 0, [f"WARN tools       {len(old) + len(new)} script(s) are older than the installed skill, so its newer limits "
@@ -279,13 +276,14 @@ def tools_lines(root):
                "moves settings still at an old default to the new one)"]
 
 
-TOOL_NAMES = {"_store.py", "rlog.py", "ledger.py", "kb.py", "lean_audit.py", "bets.py", "goal.py", "generalize.py",
-              "paper_claims.py", "guard_writes.py", "stop_gate.py", "keep.py", "state.py", "env_check.py",
-              "usage.py", "plant.py", "reviews.py"}
+
+
+def stable_files(root):
+    return [p.relative_to(root).as_posix() for g in STABLE for p in sorted(root.glob(g)) if p.is_file()]
 
 
 def stable_hashes(root):
-    return {f: hashlib.sha256((root / f).read_bytes()).hexdigest() for f in STABLE if (root / f).exists()}
+    return {f: hashlib.sha256((root / f).read_bytes()).hexdigest() for f in stable_files(root)}
 
 
 def cmd_start(a, root):
@@ -320,10 +318,8 @@ def cmd_start(a, root):
 
 def stable_findings(root):
     out = []
-    for f in STABLE:
+    for f in stable_files(root):
         p = root / f
-        if not p.exists():
-            continue
         text = p.read_text(encoding="utf-8", errors="replace")
         for i, line in enumerate(text.splitlines(), 1):
             m = VOLATILE.search(line)
@@ -349,7 +345,7 @@ def cmd_stable(a, root):
     f = stable_findings(root)
     for code, msg in f:
         print(f"FLAG [{code}] {msg}")
-    print(f"stable prefix: {len([x for x in STABLE if (root / x).exists()])} file(s), {len(f)} finding(s)")
+    print(f"stable prefix: {len(stable_files(root))} file(s), {len(f)} finding(s)")
     return 1 if f else 0
 
 

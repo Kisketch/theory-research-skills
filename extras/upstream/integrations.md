@@ -3,7 +3,7 @@
 Checked on 2026-12-16 (GitHub search API, plus a shallow clone to read each README and licence file). Star
 counts are the numbers on that day and will change.
 
-**This repository contains no upstream files.** `scripts/install_upstream.py` downloads each upstream skill
+**This repository contains no upstream files.** `extras/upstream/install_upstream.py` downloads each upstream skill
 from its original repository, at the commit pinned in `upstream.lock.json`, into your skills folder, and
 writes an `UPSTREAM.txt` in each folder (source, commit, licence). Upstream content is other people's code
 that an agent will execute as instructions: read it before using it.
@@ -13,19 +13,19 @@ default upstream skills were installed for is written, in this suite's own words
 
 | Upstream skills (default set) | Now covered by |
 |---|---|
-| brainstorming, grilling | `../modules/methods/GUIDE.md` §1 (clarify, one round of questions with recommended answers) |
-| writing-plans, executing-plans | `../modules/methods/GUIDE.md` §2-3 |
-| systematic-debugging | `../modules/methods/GUIDE.md` §4 |
-| verification-before-completion | `../modules/methods/GUIDE.md` §5 |
-| dispatching-parallel-agents, subagent-driven-development | `../modules/methods/GUIDE.md` §6, `budget.md` §3 |
-| ponytail (and the ideas of karpathy-guidelines, not installed) | `../modules/methods/GUIDE.md` §7 |
-| math-skill (verification methods A-K) | `../modules/math-check/GUIDE.md` §1 |
-| sympy, symbolic-computation | `../modules/math-check/GUIDE.md` §2, `computation.md` |
-| counterexample-search, numerical-verification | `../modules/math-check/GUIDE.md` §3-4, `computation.md` §5-6 |
-| conjecture-formulation, hypothesis-generation | `../modules/math-check/GUIDE.md` §5-6, `exploration.md` §3 |
-| scientific-critical-thinking | `../modules/math-check/GUIDE.md` §7, the blue-team module |
-| literature-review | `knowledge.md` §1 (search once, record each search, read the original) |
-| lean-proof, lean-mwe, lean4 | `../modules/lean/references/proving.md`, `../modules/lean/GUIDE.md` |
+| brainstorming, grilling | `../../research-os/modules/methods/GUIDE.md` §1 (clarify, one round of questions with recommended answers) |
+| writing-plans, executing-plans | `../../research-os/modules/methods/GUIDE.md` §2-3 |
+| systematic-debugging | `../../research-os/modules/methods/GUIDE.md` §4 |
+| verification-before-completion | `../../research-os/modules/methods/GUIDE.md` §5 |
+| dispatching-parallel-agents, subagent-driven-development | `../../research-os/modules/methods/GUIDE.md` §6, `../../research-os/references/budget.md` §3 |
+| ponytail (and the ideas of karpathy-guidelines, not installed) | `../../research-os/modules/methods/GUIDE.md` §7 |
+| math-skill (verification methods A-K) | `../../research-os/modules/math-check/GUIDE.md` §1 |
+| sympy, symbolic-computation | `../../research-os/modules/math-check/GUIDE.md` §2, `../../research-os/references/computation.md` |
+| counterexample-search, numerical-verification | `../../research-os/modules/math-check/GUIDE.md` §3-4, `../../research-os/references/computation.md` §5-6 |
+| conjecture-formulation, hypothesis-generation | `../../research-os/modules/math-check/GUIDE.md` §5-6, `../../research-os/references/exploration.md` §3 |
+| scientific-critical-thinking | `../../research-os/modules/math-check/GUIDE.md` §7, the blue-team module |
+| literature-review | `../../research-os/references/knowledge.md` §1 (search once, record each search, read the original) |
+| lean-proof, lean-mwe, lean4 | `../../research-os/modules/lean/references/proving.md`, `../../research-os/modules/lean/GUIDE.md` |
 | lean4-setup | not included: it is for building the Lean compiler itself, not for proving with Mathlib |
 
 Installing upstream skills is now optional, for anyone who wants the originals. Each installed skill adds its
@@ -84,16 +84,16 @@ context/memory tools were also checked as optional complements; their pinned ver
 | basicmachines-co/basic-memory | 4,970 | AGPL-3.0 | Only as a separate program |
 | mem0ai/mem0, getzep/graphiti, letta-ai/letta, topoteretes/cognee | 25,746–70,577 | Apache-2.0 | Application-level memory frameworks, for reference |
 
-All of them provide clues, never evidence. A detailed comparison is in `knowledge.md`, section 7.
+All of them provide clues, never evidence. A detailed comparison is in `../../research-os/references/knowledge.md`, section 7.
 
 ## 2. Installation
 
 ```bash
-python <this skill>/scripts/install_upstream.py --list          # the manifest and what each entry is for
-python <this skill>/scripts/install_upstream.py --dry-run
-python <this skill>/scripts/install_upstream.py                 # the 23 defaults -> ~/.claude/skills (optional)
-python <this skill>/scripts/install_upstream.py --all           # all 39
-python <this skill>/scripts/install_upstream.py --only lean4 lean-proof sympy --target ./.claude/skills
+python extras/upstream/install_upstream.py --list          # the manifest and what each entry is for
+python extras/upstream/install_upstream.py --dry-run
+python extras/upstream/install_upstream.py                 # the 23 defaults -> ~/.claude/skills (optional)
+python extras/upstream/install_upstream.py --all           # all 39
+python extras/upstream/install_upstream.py --only lean4 lean-proof sympy --target ./.claude/skills
 ```
 
 Other flags: `--force` replaces existing folders of the same name; `--cache` sets the download cache

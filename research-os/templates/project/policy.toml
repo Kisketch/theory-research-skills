@@ -84,8 +84,8 @@ novelty_types = ["theorem"]    # own claims of these types need `survey.py novel
 extra_packages = []
 
 [budget]
-# After this many rounds in one step without the step's check passing, rlog.py warns:
-# stop, review the plan, and either change approach or record the step as abandoned.
+# After this many rounds in one step, `kb.py stuck` suggests narrowing or abandoning it. (The hard limits are
+# [bets] max_probes_per_step and max_rounds_per_bet, and [goal] max_rounds_without_progress.)
 rounds_per_step = 5
 
 [knowledge]
@@ -111,7 +111,6 @@ min_objections = 3        # objections the red team MUST raise in a first review
 min_objections_rereview = 1  # a re-review reads only what changed since the last review and objects to that
 kills_before_park = 2     # this many KILL verdicts in a row park the bet (close it with a revive-if)
 max_rounds_per_bet = 12   # hard cap; past it only the human can extend (bets.py extend --by human:<name>)
-exploration_window = 4    # warn when this many rounds in a row went to the same bet
 max_probes_per_step = 4   # probes in a row on one step with no attempt that worked; then a bet (with a reason it
                           # could work) or a step back. 0 = no limit
 
@@ -137,29 +136,19 @@ induce_at = 3           # the use of one method (same --pattern or similar --met
 method_similarity = 0.6 # how alike two --method texts must be to count as one method (parameters ignored)
 
 [review]
-# When fresh-context reviews run (references/review.md). The gate above is unchanged: every kind it requires
-# is still required. These settings decide how many review sessions it takes to supply them.
-# A blue-team report may cover several claims (ledger.py evidence C010,C011,C012 ...): review a theorem
-# together with the lemmas it uses, once, at a milestone, not after each lemma.
-# For these claim types one fresh-context session that read every line and attacked the claim may record both
-# blue-team and independent-review (--also independent-review). Theorems and nonexistence claims still need
-# two separate sessions.
-merge_types = ["lemma", "computation"]
-# Blue-team re-reviews of one claim before the fix loop stops: one review, the author fixes the critical and major
-# issues (minor ones are listed, not fixed), one re-review of those issues only. Then `ledger.py` records no further
-# report on the same statement: an issue the author rebutted becomes `ledger.py dispute` (settled by a named check
-# or by the human), the claim stays unpromoted and work moves on. A human allows one more round with
-# `ledger.py settle C### --decision review-again --by human:<name>`.
-max_fix_rounds = 1
-# Review budget (reviews.py). Review sessions recorded since the last progress (a step closed, a criterion met, a
-# claim promoted, the human's resume): at this number the hook refuses a new blue-team or red-team subagent and the
-# agent stops with `goal.py pause --reason review-budget --report FILE`. 0 = no limit.
-max_reviews_between_progress = 4
-# The same for the share of tokens used by review subagents and by the fixes they asked for (the main agent's work
-# between a report with open issues and the claim's next report: `usage.py split`) since the last progress. Only
-# where the agent leaves session records, and only after min_tokens_for_share tokens. 0 = no limit.
-max_review_share = 0.3
-min_tokens_for_share = 2000000
+# When fresh-context reviews run: references/review.md. The gate above still needs every kind it lists.
+merge_types = ["lemma", "computation"]   # one session that attacked the claim and read every line records both
+                                         # blue-team and independent-review; theorems need two sessions
+max_fix_rounds = 1               # re-reviews of a fix before the loop stops; a human allows one more with
+                                 # `ledger.py settle C### --decision review-again --by human:<name>`
+recheck_max_change = 0.5         # a re-review of the changed lines keeps the claim's earlier self-check and
+                                 # independent review if the fix changed at most this share of the file
+max_reviews_between_progress = 4 # review sessions since the last progress (a step closed, a criterion met, a claim
+                                 # promoted, the human's resume), re-reviews of a fix not counted; then the hook
+                                 # refuses new ones and the agent reports and pauses. 0 = no limit
+max_review_share = 0.3           # the same for the share of tokens used by reviews and the fixes they asked for
+                                 # (`usage.py split`), where the agent keeps session records. 0 = no limit
+min_tokens_for_share = 2000000   # the share counts only after this many tokens
 # Lock a claim's statement once its proof starts (its first evidence, `ledger.py lock`, or a goal criterion that
 # names it). Changing a locked statement needs a red-team unlock review that classifies the change; a weaker
 # statement is stamped WEAKENED and does not meet a goal criterion naming the claim.

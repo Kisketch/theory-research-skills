@@ -34,7 +34,7 @@ with tempfile.TemporaryDirectory() as tmp:
     run(p, R, "step", "open", "S01", "--title", "rank", "--goal", "no rank-22 decomposition over quadratic fields")
     rc, out = run(p, R, "round", "open", "S01", "--goal", "g")
     expect("a round of a step without a survey is refused, and says how to survey",
-           rc != 0 and "no survey" in out and "kb.py add search" in out and "--not-needed" in out, out)
+           rc != 0 and "no survey" in out and "--search" in out and "--not-needed" in out, out)
     rc, out = run(p, ST, "render")
     expect("STATE.md lists the missing survey as a blocker", "no survey for S01" in (p / "STATE.md").read_text())
 

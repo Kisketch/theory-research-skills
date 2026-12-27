@@ -2,9 +2,9 @@
 
 The practices below were distilled from the projects you listed, paraphrased and adapted to research; no
 upstream text is copied. Each section names its source. The full upstream versions can be read after
-installing them with `scripts/install_upstream.py` (optional); licences are listed in `integrations.md`. The
+installing them with `install_upstream.py` (optional); licences are listed in `integrations.md`. The
 table at the end shows where each practice is enforced in research-os. The working versions an agent follows
-are in `../modules/methods/GUIDE.md`, `../modules/math-check/GUIDE.md` and `../modules/lean/references/proving.md`.
+are in `../../research-os/modules/methods/GUIDE.md`, `../../research-os/modules/math-check/GUIDE.md` and `../../research-os/modules/lean/references/proving.md`.
 
 ## 1. Think before acting (Karpathy-style coding guidelines, multica-ai/andrej-karpathy-skills)
 

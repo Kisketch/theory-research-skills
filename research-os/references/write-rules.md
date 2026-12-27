@@ -14,8 +14,8 @@ cannot be mistaken for claims.
 | Methodology, own | `methodology/own/` | Through `kb.py add`, and for an own theorem or method only after the write chain (section 7) | No: an index. A theorem entry's credence is that of the ledger claim it cites |
 | Run zone | `runs/` | Only through `keep.py run`; written once | Yes, as an artifact the log or the ledger cites |
 | Archive | `archive/` | Only through `keep.py archive`; written once | No |
-| Evidence zone | `evidence/C###/`, `blueteam/`, `code/`, `data/derived/`, `formal/` | Any time; once the ledger references a file, MUST NOT change it | Yes, but only for the claim it belongs to |
-| Review zone | `redteam/` | Only the red team, one new file per review; never edited | No: a red-team GO decides time, not truth |
+| Evidence zone | `evidence/C###/`, `code/`, `data/derived/`, `formal/` | Any time. A proof is corrected in place while its claim is open: the ledger drops what the change voids until it is re-reviewed (`review.md` §2). Once the claim is verified, its evidence is frozen | Yes, but only for the claim it belongs to |
+| Review zone | `redteam/`, `blueteam/` | Only the reviewer, one new file per review; never edited (the author answers in `evidence/C###/`) | A blue-team report, yes; a red-team GO decides time, not truth |
 | Results zone | `results/` | Only through `ledger.py promote`, after the gate passes | Yes: may be cited and written into the paper |
 | Read-only zone | `data/raw/` | Written once, at import | Raw facts |
 
@@ -36,8 +36,8 @@ hook cannot see.
 3. Evidence of the kinds that must be independent (`independent-*`, `blue-team`) was not given by the claim's
    author.
 4. The latest blue-team report has 0 open critical and 0 open major issues.
-5. Every piece of evidence was given for the **current statement**, and every file it cites still has the
-   hash recorded with it.
+5. Every piece of evidence was given for the **current statement**, and every file it cites or read is unchanged since,
+   or its change was re-reviewed.
 6. Every claim it depends on is verified.
 7. The claim has not been retracted or refuted; if it was retracted and reopened, only evidence added after
    the reopen counts.
@@ -70,8 +70,9 @@ cases, MUST NOT run `promote` even if the evidence is complete; fix the cause fi
 
 | Trigger | Consequence |
 |---|---|
-| The statement changes (`ledger.py restate`) | All old evidence is void; a verified claim becomes suspended. Once the statement is locked (its proof started), the change needs a red-team unlock review; a weaker statement is stamped WEAKENED and does not meet the goal (`review.md` §8). |
-| An evidence file changes or disappears | That piece of evidence is void; `ledger.py check` reports the verified claim as "no longer passes the gate". |
+| The statement changes (`ledger.py restate`) | All old evidence is void; a verified claim becomes suspended. Once the statement is locked (its proof started), the change needs a red-team unlock review; a weaker statement is stamped WEAKENED and does not meet the goal (`review.md` §5). |
+| A proof changes after a review | The claim cannot be promoted until one re-review of the changed lines; its clean report keeps the earlier self-check and independent review (`review.md` §2). |
+| A script or another evidence file changes or disappears | That piece of evidence is void; `ledger.py check` reports a verified claim as "no longer passes the gate". |
 | A definition changes (`RESEARCH.md`) | Every claim that uses the definition MUST be restated or re-verified. Ask the human before changing a definition. |
 | A claim it depends on is retracted or refuted | The dependent claim is suspended automatically; its banner states the reason. |
 | A tool version change gives a different result (Lean/Mathlib, CAS, solver) | Rerun and record the new run. |
@@ -143,7 +144,7 @@ is a human decision.
 
 Lean files, figures, runs, code, evidence, the paper, drafts, notes and the record are kept. Files leave
 the project only through `keep.py archive` (moved, with the reason), and caches through `keep.py tidy`.
-`keep.py check` flags a kept file that is missing, or a frozen one (runs, evidence, raw data, reviews,
-the archive) that changed; the Stop hook does not let a session end while it does. Details and the list of
+`keep.py check` flags a kept file that is missing, or a frozen one (runs, raw data, reviews, the archive, the
+evidence of verified claims) that changed; the Stop hook sends the agent back while it does. Details and the list of
 caches: `project-layout.md`, "What is kept".
 
